@@ -17,7 +17,9 @@
 
 ## 新電腦怎麼用
 
-前提：macOS，已安裝 [herdr](https://herdr.dev)、python3、node 22.6 以上、git、Claude Code（`claude`，已登入）；要用 codex-reviewer 的話再裝 Codex（`codex`，已登入）。專案本身的開發環境（Flutter 3.47.9、Android SDK、Xcode）另外安裝。
+前提：macOS，已安裝 [herdr](https://herdr.dev)、python3、node 22.6 以上、git、Claude Code（`claude`，已登入）；要用 codex-reviewer 的話再裝 Codex（`codex`，已登入）。以上就足以把團隊建起來。
+
+（選配）只有要讓成員在這台電腦實際編譯、測試或開模擬器時，才需要另外裝 Flutter、Android SDK、Xcode；不裝不影響團隊運作。
 
 ```sh
 # 1. 取得工具包並安裝（可重複執行）
