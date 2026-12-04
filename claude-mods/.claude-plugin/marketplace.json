@@ -1,0 +1,24 @@
+{
+  "name": "local-mods",
+  "owner": {
+    "name": "chengchenchih"
+  },
+  "plugins": [
+    {
+      "name": "usage-band",
+      "source": "./usage-band"
+    },
+    {
+      "name": "handoff",
+      "source": "./handoff"
+    },
+    {
+      "name": "task-wall",
+      "source": "./task-wall"
+    },
+    {
+      "name": "prompt-highlight",
+      "source": "./prompt-highlight"
+    }
+  ]
+}

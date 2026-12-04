@@ -1,0 +1,9 @@
+id = "task-wall-restore"
+name = "Task Wall Restore"
+version = "0.1.0"
+min_herdr_version = "0.8.2"
+description = "herdr 重開後自動在標籤 task-wall 的窗格補跑任務牆"
+platforms = ["macos", "linux"]
+
+[[startup]]
+command = ["./bin/herdr-wall-restore"]

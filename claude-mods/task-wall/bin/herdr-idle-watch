@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+import datetime, json, os, subprocess, sys, time
+
+# herdr-idle-watch: manager idle watch (from webhtv-dev manager-tools, 2026-10-20): one line per idle episode (>= LIMIT s)
+# or stale "working" (>= STALE s) per member. Run it under the Monitor tool: python3 -u ~/.local/bin/herdr-idle-watch <team>
+# Watches every member except human and the manager (codex included: 使用者 2026-11-18「要監看 codex-dev」).
+LIMIT = 300
+STALE = 1800
+TEAM = sys.argv[1] if len(sys.argv) > 1 else None
+# the Monitor tool expires every 30 min; keep state across re-arms so the same idle episode is not reported again
+STATE = os.path.expanduser(f"~/.cache/herdr-idle-watch-{TEAM or 'default'}.json")
+try:
+    _s = json.load(open(STATE))
+    idle_since, alerted = _s["idle_since"], set(_s["alerted"])
+except Exception:
+    idle_since, alerted = {}, set()
+errors = 0
+
+while True:
+    try:
+        cmd = ["herdr-synapse", "who", "--json"] + (["--team", TEAM] if TEAM else [])
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout
+        members = {m["name"]: m for m in json.loads(out)["members"]
+                   if m.get("kind") != "human" and not m.get("manager")}
+    except Exception as e:
+        errors += 1
+        if errors == 3:  # one slow roster call is normal; report only a run of failures
+            print(f"watcher error x3: {e}", flush=True)
+        time.sleep(60)
+        continue
+    errors = 0
+    now = time.time()
+    for name, m in members.items():
+        status = m.get("agent_status")
+        if status in ("idle", "done"):
+            idle_since.setdefault(name, now)
+            if now - idle_since[name] >= LIMIT and name not in alerted:
+                alerted.add(name)
+                print(f"IDLE {name} {int((now - idle_since[name]) / 60)}m headline={m.get('last_headline') or ''}", flush=True)
+        elif status == "working":
+            idle_since.pop(name, None)
+            alerted.discard(name)
+            seen = m.get("hooks_last_seen") or m.get("last_seen_at")
+            try:
+                age = now - datetime.datetime.fromisoformat(seen.replace("Z", "+00:00")).timestamp()
+            except Exception:
+                age = 0
+            key = name + ":stale"
+            if age >= STALE and key not in alerted:
+                alerted.add(key)
+                print(f"STALE {name} working but no activity {int(age / 60)}m headline={m.get('last_headline') or ''}", flush=True)
+            elif age < STALE:
+                alerted.discard(key)
+        else:
+            idle_since.pop(name, None)
+            alerted.discard(name)
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump({"idle_since": idle_since, "alerted": sorted(alerted)}, open(STATE, "w"))
+    time.sleep(60)

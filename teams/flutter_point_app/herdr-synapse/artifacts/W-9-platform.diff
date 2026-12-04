@@ -1,0 +1,565 @@
+diff --git a/.gitignore b/.gitignore
+index 24476c5..6c31954 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,9 +5,11 @@
+ *.swp
+ .DS_Store
+ .atom/
++.build/
+ .buildlog/
+ .history
+ .svn/
++.swiftpm/
+ migrate_working_dir/
+ 
+ # IntelliJ related
+diff --git a/android/.gitignore b/android/.gitignore
+index 6f56801..894a8d6 100755
+--- a/android/.gitignore
++++ b/android/.gitignore
+@@ -11,3 +11,6 @@ GeneratedPluginRegistrant.java
+ key.properties
+ **/*.keystore
+ **/*.jks
++
++# Kotlin 2.x 的編譯快取
++.kotlin/
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+index b912f06..77a5f60 100755
+--- a/android/app/build.gradle
++++ b/android/app/build.gradle
+@@ -1,48 +1,28 @@
+-def localProperties = new Properties()
+-def localPropertiesFile = rootProject.file('local.properties')
+-if (localPropertiesFile.exists()) {
+-    localPropertiesFile.withReader('UTF-8') { reader ->
+-        localProperties.load(reader)
+-    }
+-}
+-
+-def flutterRoot = localProperties.getProperty('flutter.sdk')
+-if (flutterRoot == null) {
+-    throw new GradleException("Flutter SDK not found. Define location with flutter.sdk in the local.properties file.")
+-}
+-
+-def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+-if (flutterVersionCode == null) {
+-    flutterVersionCode = '1'
++plugins {
++    id "com.android.application"
++    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
++    id "dev.flutter.flutter-gradle-plugin"
+ }
+ 
+-def flutterVersionName = localProperties.getProperty('flutter.versionName')
+-if (flutterVersionName == null) {
+-    flutterVersionName = '1.0'
+-}
+-
+-apply plugin: 'com.android.application'
+-apply plugin: 'kotlin-android'
+-apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
+ def keystorePropertiesFile = rootProject.file("key.properties")
+ def keystoreProperties = new Properties()
+-keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
++if (keystorePropertiesFile.exists()) {
++    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
++}
++// keystore 只在有 storeFile 的機器上存在（目前是 Windows 的 C:/KeyStore/）。
++// 不存在時不建立 release 簽章：debug 照常建置，release 建置會因缺簽章而失敗，不會默默改用 debug 簽。
++def releaseKeystoreFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
++def hasReleaseKeystore = releaseKeystoreFile != null && releaseKeystoreFile.exists()
+ 
+ android {
+-    compileSdkVersion 33
++    namespace "com.example.flutter_point_app"
++    // permission_handler_android 14.x 要求至少 37；Flutter 3.47.9 預設是 36。
++    compileSdk 37
+     ndkVersion flutter.ndkVersion
+ 
+     compileOptions {
+-        sourceCompatibility JavaVersion.VERSION_1_8
+-        targetCompatibility JavaVersion.VERSION_1_8
+-    }
+-
+-    kotlinOptions {
+-        jvmTarget = '1.8'
+-    }
+-
+-    sourceSets {
+-        main.java.srcDirs += 'src/main/kotlin'
++        sourceCompatibility JavaVersion.VERSION_17
++        targetCompatibility JavaVersion.VERSION_17
+     }
+ 
+     defaultConfig {
+@@ -50,35 +30,46 @@ android {
+         applicationId "com.example.flutter_point_app"
+         // You can update the following values to match your application needs.
+         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
+-        minSdkVersion 21
+-        targetSdkVersion flutter.targetSdkVersion
+-        versionCode flutterVersionCode.toInteger()
+-        versionName flutterVersionName
++        minSdk flutter.minSdkVersion
++        targetSdk flutter.targetSdkVersion
++        versionCode flutter.versionCode
++        versionName flutter.versionName
+     }
+ 
+     signingConfigs {
+-        release {
+-            keyAlias keystoreProperties['keyAlias']
+-            keyPassword keystoreProperties['keyPassword']
+-            storeFile file(keystoreProperties['storeFile'])
+-            storePassword keystoreProperties['storePassword']
++        if (hasReleaseKeystore) {
++            release {
++                keyAlias keystoreProperties['keyAlias']
++                keyPassword keystoreProperties['keyPassword']
++                storeFile file(keystoreProperties['storeFile'])
++                storePassword keystoreProperties['storePassword']
++            }
+         }
+     }
+ 
+     buildTypes {
+         release {
+-            // TODO: Add your own signing config for the release build.
+-            // Signing with the debug keys for now, so `flutter run --release` works.
+-            signingConfig signingConfigs.debug
+-            signingConfig signingConfigs.release
++            // release 一律用 key.properties 的 keystore 簽章（舊版是先設 debug 再被 release 覆蓋，結果相同）。
++            if (hasReleaseKeystore) {
++                signingConfig signingConfigs.release
++            }
+         }
+     }
+ }
+ 
++kotlin {
++    compilerOptions {
++        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
++    }
++}
++
+ flutter {
+-    source '../..'
++    source = "../.."
+ }
+ 
+-dependencies {
+-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
++// 沒有 keystore 時明確擋下 release 建置，避免產出未簽章或簽錯的 APK（簽錯就無法覆蓋安裝舊版）。
++gradle.taskGraph.whenReady { graph ->
++    if (!hasReleaseKeystore && graph.allTasks.any { it.project == project && it.name.toLowerCase().contains("release") }) {
++        throw new GradleException("找不到 release keystore（key.properties 的 storeFile），無法建置 release。")
++    }
+ }
+diff --git a/android/app/src/debug/AndroidManifest.xml b/android/app/src/debug/AndroidManifest.xml
+index 015366a..399f698 100755
+--- a/android/app/src/debug/AndroidManifest.xml
++++ b/android/app/src/debug/AndroidManifest.xml
+@@ -1,5 +1,4 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.example.flutter_point_app">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <!-- The INTERNET permission is required for development. Specifically,
+          the Flutter tool needs it to communicate with the running application
+          to allow setting breakpoints, to provide hot reload, etc.
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 963fbca..481573a 100755
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -1,5 +1,4 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.example.flutter_point_app">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ 
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+diff --git a/android/app/src/profile/AndroidManifest.xml b/android/app/src/profile/AndroidManifest.xml
+index 015366a..399f698 100755
+--- a/android/app/src/profile/AndroidManifest.xml
++++ b/android/app/src/profile/AndroidManifest.xml
+@@ -1,5 +1,4 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.example.flutter_point_app">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <!-- The INTERNET permission is required for development. Specifically,
+          the Flutter tool needs it to communicate with the running application
+          to allow setting breakpoints, to provide hot reload, etc.
+diff --git a/android/build.gradle b/android/build.gradle
+index 83ae220..e17c488 100755
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -1,16 +1,3 @@
+-buildscript {
+-    ext.kotlin_version = '1.6.10'
+-    repositories {
+-        google()
+-        mavenCentral()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:7.1.2'
+-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+-    }
+-}
+-
+ allprojects {
+     repositories {
+         google()
+@@ -18,14 +5,15 @@ allprojects {
+     }
+ }
+ 
+-rootProject.buildDir = '../build'
++rootProject.layout.buildDirectory.value(rootProject.layout.buildDirectory.dir("../../build").get())
++
+ subprojects {
+-    project.buildDir = "${rootProject.buildDir}/${project.name}"
++    project.layout.buildDirectory.value(rootProject.layout.buildDirectory.dir(project.name).get())
+ }
+ subprojects {
+-    project.evaluationDependsOn(':app')
++    project.evaluationDependsOn(":app")
+ }
+ 
+-task clean(type: Delete) {
+-    delete rootProject.buildDir
++tasks.register("clean", Delete) {
++    delete rootProject.layout.buildDirectory
+ }
+diff --git a/android/gradle.properties b/android/gradle.properties
+index 94adc3a..e96108c 100755
+--- a/android/gradle.properties
++++ b/android/gradle.properties
+@@ -1,3 +1,6 @@
+-org.gradle.jvmargs=-Xmx1536M
++org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
+ android.useAndroidX=true
+-android.enableJetifier=true
++# This newDsl flag was added by the Flutter template
++android.newDsl=false
++# This builtInKotlin flag was added by the Flutter template
++android.builtInKotlin=false
+diff --git a/android/gradle/wrapper/gradle-wrapper.properties b/android/gradle/wrapper/gradle-wrapper.properties
+index cb24abd..a20f2c4 100755
+--- a/android/gradle/wrapper/gradle-wrapper.properties
++++ b/android/gradle/wrapper/gradle-wrapper.properties
+@@ -2,4 +2,4 @@ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-7.4-all.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-all.zip
+diff --git a/android/settings.gradle b/android/settings.gradle
+index 44e62bc..d92e827 100755
+--- a/android/settings.gradle
++++ b/android/settings.gradle
+@@ -1,11 +1,25 @@
+-include ':app'
++pluginManagement {
++    def flutterSdkPath = {
++        def properties = new Properties()
++        file("local.properties").withInputStream { properties.load(it) }
++        def flutterSdkPath = properties.getProperty("flutter.sdk")
++        assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
++        return flutterSdkPath
++    }()
+ 
+-def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
+-def properties = new Properties()
++    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+ 
+-assert localPropertiesFile.exists()
+-localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
++    repositories {
++        google()
++        mavenCentral()
++        gradlePluginPortal()
++    }
++}
+ 
+-def flutterSdkPath = properties.getProperty("flutter.sdk")
+-assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+-apply from: "$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader.gradle"
++plugins {
++    id "dev.flutter.flutter-plugin-loader" version "1.0.0"
++    id "com.android.application" version "9.1.0" apply false
++    id "org.jetbrains.kotlin.android" version "2.4.0" apply false
++}
++
++include ":app"
+diff --git a/ios/Flutter/AppFrameworkInfo.plist b/ios/Flutter/AppFrameworkInfo.plist
+index 9625e10..391a902 100755
+--- a/ios/Flutter/AppFrameworkInfo.plist
++++ b/ios/Flutter/AppFrameworkInfo.plist
+@@ -20,7 +20,5 @@
+   <string>????</string>
+   <key>CFBundleVersion</key>
+   <string>1.0</string>
+-  <key>MinimumOSVersion</key>
+-  <string>11.0</string>
+ </dict>
+ </plist>
+diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
+index 0818dcd..e4dbe49 100755
+--- a/ios/Runner.xcodeproj/project.pbxproj
++++ b/ios/Runner.xcodeproj/project.pbxproj
+@@ -3,7 +3,7 @@
+ 	archiveVersion = 1;
+ 	classes = {
+ 	};
+-	objectVersion = 50;
++	objectVersion = 54;
+ 	objects = {
+ 
+ /* Begin PBXBuildFile section */
+@@ -13,6 +13,7 @@
+ 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
+ 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
+ 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
++		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXCopyFilesBuildPhase section */
+@@ -42,6 +43,7 @@
+ 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+ 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+ 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
++		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -49,6 +51,7 @@
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -58,6 +61,7 @@
+ 		9740EEB11CF90186004384FC /* Flutter */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */,
+ 				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
+ 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
+ 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
+@@ -102,6 +106,9 @@
+ 
+ /* Begin PBXNativeTarget section */
+ 		97C146ED1CF9000F007C117D /* Runner */ = {
++			packageProductDependencies = (
++				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
++			);
+ 			isa = PBXNativeTarget;
+ 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
+ 			buildPhases = (
+@@ -125,9 +132,12 @@
+ 
+ /* Begin PBXProject section */
+ 		97C146E61CF9000F007C117D /* Project object */ = {
++			packageReferences = (
++				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
++			);
+ 			isa = PBXProject;
+ 			attributes = {
+-				LastUpgradeCheck = 1300;
++				LastUpgradeCheck = 1510;
+ 				ORGANIZATIONNAME = "";
+ 				TargetAttributes = {
+ 					97C146ED1CF9000F007C117D = {
+@@ -171,10 +181,12 @@
+ /* Begin PBXShellScriptBuildPhase section */
+ 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
+ 			isa = PBXShellScriptBuildPhase;
++			alwaysOutOfDate = 1;
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 			);
+ 			inputPaths = (
++				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+ 			);
+ 			name = "Thin Binary";
+ 			outputPaths = (
+@@ -185,6 +197,7 @@
+ 		};
+ 		9740EEB61CF901F6004384FC /* Run Script */ = {
+ 			isa = PBXShellScriptBuildPhase;
++			alwaysOutOfDate = 1;
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 			);
+@@ -272,7 +285,7 @@
+ 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+ 				GCC_WARN_UNUSED_FUNCTION = YES;
+ 				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
++				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+ 				MTL_ENABLE_DEBUG_INFO = NO;
+ 				SDKROOT = iphoneos;
+ 				SUPPORTED_PLATFORMS = iphoneos;
+@@ -349,7 +362,7 @@
+ 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+ 				GCC_WARN_UNUSED_FUNCTION = YES;
+ 				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
++				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+ 				MTL_ENABLE_DEBUG_INFO = YES;
+ 				ONLY_ACTIVE_ARCH = YES;
+ 				SDKROOT = iphoneos;
+@@ -398,7 +411,7 @@
+ 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+ 				GCC_WARN_UNUSED_FUNCTION = YES;
+ 				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
++				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+ 				MTL_ENABLE_DEBUG_INFO = NO;
+ 				SDKROOT = iphoneos;
+ 				SUPPORTED_PLATFORMS = iphoneos;
+@@ -476,6 +489,18 @@
+ 			defaultConfigurationName = Release;
+ 		};
+ /* End XCConfigurationList section */
++/* Begin XCLocalSwiftPackageReference section */
++		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
++			isa = XCLocalSwiftPackageReference;
++			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
++		};
++/* End XCLocalSwiftPackageReference section */
++/* Begin XCSwiftPackageProductDependency section */
++		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
++			isa = XCSwiftPackageProductDependency;
++			productName = FlutterGeneratedPluginSwiftPackage;
++		};
++/* End XCSwiftPackageProductDependency section */
+ 	};
+ 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
+-}
+\ No newline at end of file
++}
+diff --git a/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme b/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+index c87d15a..128d576 100755
+--- a/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
++++ b/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+@@ -1,10 +1,28 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <Scheme
+-   LastUpgradeVersion = "1300"
++   LastUpgradeVersion = "1510"
+    version = "1.3">
+    <BuildAction
+       parallelizeBuildables = "YES"
+       buildImplicitDependencies = "YES">
++      <PreActions>
++         <ExecutionAction
++            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
++            <ActionContent
++               title = "Run Prepare Flutter Framework Script"
++               scriptText = "/bin/sh &quot;$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh&quot; prepare&#10;">
++               <EnvironmentBuildable>
++                  <BuildableReference
++                     BuildableIdentifier = "primary"
++                     BlueprintIdentifier = "97C146ED1CF9000F007C117D"
++                     BuildableName = "Runner.app"
++                     BlueprintName = "Runner"
++                     ReferencedContainer = "container:Runner.xcodeproj">
++                  </BuildableReference>
++               </EnvironmentBuildable>
++            </ActionContent>
++         </ExecutionAction>
++      </PreActions>
+       <BuildActionEntries>
+          <BuildActionEntry
+             buildForTesting = "YES"
+@@ -48,6 +66,7 @@
+       ignoresPersistentStateOnLaunch = "NO"
+       debugDocumentVersioning = "YES"
+       debugServiceExtension = "internal"
++      enableGPUValidationMode = "1"
+       allowLocationSimulation = "YES">
+       <BuildableProductRunnable
+          runnableDebuggingMode = "0">
+diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
+index 70693e4..c30b367 100755
+--- a/ios/Runner/AppDelegate.swift
++++ b/ios/Runner/AppDelegate.swift
+@@ -1,13 +1,16 @@
+-import UIKit
+ import Flutter
++import UIKit
+ 
+-@UIApplicationMain
+-@objc class AppDelegate: FlutterAppDelegate {
++@main
++@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+   override func application(
+     _ application: UIApplication,
+     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+   ) -> Bool {
+-    GeneratedPluginRegistrant.register(with: self)
+     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+   }
++
++  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
++    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
++  }
+ }
+diff --git a/ios/Runner/Info.plist b/ios/Runner/Info.plist
+index 26f44cb..dd6279b 100755
+--- a/ios/Runner/Info.plist
++++ b/ios/Runner/Info.plist
+@@ -2,6 +2,8 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
++	<key>CADisableMinimumFrameDurationOnPhone</key>
++	<true/>
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+ 	<key>CFBundleDisplayName</key>
+@@ -24,6 +26,29 @@
+ 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+ 	<key>LSRequiresIPhoneOS</key>
+ 	<true/>
++	<key>UIApplicationSceneManifest</key>
++	<dict>
++		<key>UIApplicationSupportsMultipleScenes</key>
++		<false/>
++		<key>UISceneConfigurations</key>
++		<dict>
++			<key>UIWindowSceneSessionRoleApplication</key>
++			<array>
++				<dict>
++					<key>UISceneClassName</key>
++					<string>UIWindowScene</string>
++					<key>UISceneConfigurationName</key>
++					<string>flutter</string>
++					<key>UISceneDelegateClassName</key>
++					<string>FlutterSceneDelegate</string>
++					<key>UISceneStoryboardFile</key>
++					<string>Main</string>
++				</dict>
++			</array>
++		</dict>
++	</dict>
++	<key>UIApplicationSupportsIndirectInputEvents</key>
++	<true/>
+ 	<key>UILaunchStoryboardName</key>
+ 	<string>LaunchScreen</string>
+ 	<key>UIMainStoryboardFile</key>
+@@ -43,9 +68,5 @@
+ 	</array>
+ 	<key>UIViewControllerBasedStatusBarAppearance</key>
+ 	<false/>
+-	<key>CADisableMinimumFrameDurationOnPhone</key>
+-	<true/>
+-	<key>UIApplicationSupportsIndirectInputEvents</key>
+-	<true/>
+ </dict>
+ </plist>

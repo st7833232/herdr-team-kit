@@ -1,0 +1,10 @@
+# iPad 匯出到「我的 iPad」的檔案內容（唯讀檢查）
+total 40
+drwxr-xr-x  4 chengchenchih  staff    128 11月 20 17:47 .
+drwxr-xr-x@ 5 chengchenchih  staff    160 11月 20 17:40 ..
+-rw-r--r--@ 1 chengchenchih  staff   8192 11月 20 17:47 CustomerInfo.db
+-rw-r--r--@ 1 chengchenchih  staff  12288 11月 20 17:46 HistoryInfo.db
+7|2026-11-20 17:45:53
+標記:|1|done|3|2026-11-20 17:43:14
+901|舊會員甲|100
+902|舊會員乙|30

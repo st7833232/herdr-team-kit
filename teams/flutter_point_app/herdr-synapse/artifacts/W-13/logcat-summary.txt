@@ -1,0 +1,9 @@
+# W-13 logcat 摘要（15:29 起，App pid 3125）
+ANR 筆數：0
+Flutter 例外／溢出：0
+App 行程啟動次數：1
+11-30 15:29:13.354  3125  3311 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+11-30 15:29:13.673  3125  3350 I flutter : The Dart VM service is listening on http://127.0.0.1:44017/nJiorXViHAE=/
+11-30 15:29:16.362  3125  3125 I flutter : Customerdb version 1
+11-30 15:29:16.363  3125  3125 I flutter : Historydb version 1
+主機負載：15:36  up 3 days,  1:56, 3 users, load averages: 12.08 11.72 9.60

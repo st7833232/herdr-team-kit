@@ -1,0 +1,722 @@
+diff --git a/docs/plans/plugin-upgrade-null-safety.md b/docs/plans/plugin-upgrade-null-safety.md
+index 1e2a474..2820029 100644
+--- a/docs/plans/plugin-upgrade-null-safety.md
++++ b/docs/plans/plugin-upgrade-null-safety.md
+@@ -66,7 +66,7 @@ Dart 3 只接受 sound null safety，**無法沿用舊程式碼逐步混用**。
+ | path | 沒宣告（遞移 1.8.2） | **補宣告** | ^1.9.1 | 直接 import 卻沒宣告會被 lint（`depend_on_referenced_packages`） | `lib/DataDB.dart:2`、`lib/SqfliteBackup.dart:2` |
+ | jiffy | ^4.0.0（4.1.0） | **移除**，改用 intl 的 `DateFormat` | — | 只用了一處（`lib/DataDB.dart:279-280`）。jiffy 6 的 `add` 改成不可變，原本的 `..add(hours: 8)` 會**不報錯但失效**；用 `DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now())` 一行就能取代，還能少一個套件。+8h 去留見 Q2 | `lib/DataDB.dart:5,279-280` |
+ | intl | ^0.17.0 | 升級 | 由 Flutter SDK 決定（副本解析結果是 0.20.3） | `flutter_localizations` 會鎖定 intl 版本，pubspec 寫 `any` 或跟著解析結果 | 新增 `DataDB.dart` 的 import |
+-| hidden_drawer_menu | ^3.0.1 | **保留 3.0.1，編譯失敗才替換** | ^3.0.1 | 最新版就是 3.0.1，2021-11 之後沒有更新，**實質上沒人維護**；`sdk >=2.12 <3.0` 在 Dart 3 下可以解析（副本表顯示 Resolvable 3.0.1），但能不能和 Flutter 3.47 一起編譯**未驗證**。備案：改用 Material `Drawer` 加 `IndexedStack`，維持 5 個選單 | `lib/MyDrawer.dart:3,49-144` |
++| hidden_drawer_menu | ^3.0.1 | ~~保留 3.0.1~~ → **W-14 已移除**（使用者決定，2026-11-30） | ^3.0.1 | 最新版就是 3.0.1，2021-11 之後沒有更新，**實質上沒人維護**；`sdk >=2.12 <3.0` 在 Dart 3 下可以解析（副本表顯示 Resolvable 3.0.1），但能不能和 Flutter 3.47 一起編譯**未驗證**。備案：改用 Material `Drawer` 加 `IndexedStack`，維持 5 個選單 | `lib/MyDrawer.dart:3,49-144` |
+ | nice_buttons | ^0.0.2 | 升級，編譯失敗才替換 | ^0.0.3 | 0.0.3（2023-06）`sdk >=2.12 <4.0`，支援 null-safety；更新少但可以用。備案：改成 `ElevatedButton`，25 處的 onTap 都不用 `finish` 參數，替換風險低 | 25 處 `NiceButtons(` |
+ | permission_handler | ^10.2.0 | **升級並保留**（Q3 已決定） | ^13.0.2 | Android 13 以上的 `Permission.storage` 一律回報拒絕。依 Q3：Android 11 以上請求 `Permission.manageExternalStorage`，10 以下請求 `Permission.storage` | `lib/SqfliteBackup.dart:135-141`、`AndroidManifest.xml:4-7,13` |
+ | file_picker | ^5.2.5 | 升級 | ^13.4.0 | `PlatformFile.path` 是 `String?`，要處理 null；匯出改用 `saveFile` 或 `getDirectoryPath`（Q3）。13.x 的 API 細節**要對照 changelog，並以 analyze 結果為準** | `lib/SqfliteBackup.dart:166-170` |
+@@ -201,6 +201,12 @@ Dart 3 沒有混合模式，**S2 完成前整個 App 都無法建置**。所以
+ | D2 | toast 套件 | 全部改用 fluttertoast | toast 不支援 null-safety，而且兩套並存會名稱衝突 | 建議 |
+ | D3 | 時間套件 | 移除 jiffy，改用 intl `DateFormat` | 只用一處；避開 jiffy 6 沉默失效的陷阱 | 建議 |
+ | D4 | hidden_drawer_menu／nice_buttons | 先保留，編譯失敗才換 Material 元件 | 改動最少；備案已定義 | 建議 |
++| D4-1 | hidden_drawer_menu 替換（W-14） | 改用內建 `Drawer`＋`IndexedStack`（`lib/MyDrawer.dart`）。選單名稱、順序、預設頁（會員紅利使用）、青色底、選中項目橘色都不變；AppBar 標題顯示目前頁名 | 該套件會在切換選單時重建畫面，查詢結果和輸入都會消失（W-13 觀察）；IndexedStack 會保留 5 頁的狀態。保留狀態後，為避免畫面拿過期資料寫回（reviewer #425 的 B1），採 Manager #431 的方案 (a)，由 `lib/ScreenSync.dart` 通知各頁：
++- 修改頁和紅利頁切到可見時，重跑上次的查詢並更新已選會員。
++- 歷程頁切到可見時重新載入。
++- 匯入備份成功後，各頁清空查詢結果。
++
++寫入前比對（方案 (b)）留給雲端版，用 version 樂觀鎖處理。證據：`test/drawer_test.dart`、`test/sync_test.dart`（B1～B3、A7）、`.herdr-synapse/flutter_point_app/artifacts/W-14/` | 已實作 |
+ | D5 | 匯出方式 | 保留全檔案存取權限，寫到 Download（Q3） | 使用者決定；上架審查的風險已告知 | 已定 |
+ | D6 | 業務缺陷 R5–R8 | 不在本計畫 | 避免擴大範圍；另開工單 | 建議 |
+ | D7 | Android 腳本格式 | **保留 Groovy**，只把命令式的 `apply` 改成宣告式 `plugins {}`，版本照範本 | diff 最小，簽章區塊幾乎不用動，降低漏掉 release 簽章的風險（plan-review 建議 5）。改成 `.kts` 留給以後 | 建議 |
+diff --git a/lib/DataDB.dart b/lib/DataDB.dart
+index 48619a0..47ea381 100644
+--- a/lib/DataDB.dart
++++ b/lib/DataDB.dart
+@@ -37,6 +37,16 @@ int iFromDB(Object? value) =>
+ /// 從 DB 讀出的欄位轉成 String；null 視為空字串。
+ String strFromDB(Object? value) => value == null ? '' : value.toString();
+ 
++/// 會員資料列轉成 [CustomerInfo]（W-14 重新整理用）。
++CustomerInfo infoFromRow(Map<String, Object?> r) => CustomerInfo()
++  ..iSerialNumber = iFromDB(r['SerialNumber'])
++  ..iID = iFromDB(r['ID'])
++  ..strName = strFromDB(r['NAME'])
++  ..strTelPhone = strFromDB(r['TELEPHONE'])
++  ..strCelPhone = strFromDB(r['CELLPHONE'])
++  ..iPoint = iFromDB(r['POINT'])
++  ..strAddress = strFromDB(r['ADDRESS']);
++
+ /// 匯入前檢查來源檔是本 App 的備份：能以 SQLite 唯讀開啟、有 [strTable] 表、user_version 為 1。
+ /// 不是這樣的檔案一旦覆蓋進去，sqflite 會重跑建表或查無資料表，App 就開不起來（計畫 9.1 Q4 補充）。
+ /// [factory] 只給測試注入用。
+diff --git a/lib/MyDrawer.dart b/lib/MyDrawer.dart
+index 64168d7..44a0f6f 100644
+--- a/lib/MyDrawer.dart
++++ b/lib/MyDrawer.dart
+@@ -1,31 +1,51 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_point_app/SettingDB.dart';
+-import 'package:hidden_drawer_menu/hidden_drawer_menu.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:flutter_point_app/AddCustomer.dart';
+ import 'package:flutter_point_app/SearchCustomer.dart';
+ 
+ import 'SearchHistoryData.dart';
+ import 'UsePoint.dart';
++import 'ScreenSync.dart';
+ 
++/// 主選單：內建 Drawer＋IndexedStack（W-14 取代 hidden_drawer_menu）。
++/// IndexedStack 讓 5 個畫面同時存在，切換選單時保留各頁的輸入與查詢結果。
+ class MyDrawerMenu extends StatefulWidget {
++  /// [dbMyDBHelper]／[dbHistory] 只給測試注入用；正式執行時由這裡建立。
++  const MyDrawerMenu({Key? key, this.dbMyDBHelper, this.dbHistory, this.sync})
++      : super(key: key);
++  final CustomerDBHelper? dbMyDBHelper;
++  final HistoryDBHelper? dbHistory;
++  /// 只給測試注入用（模擬匯入成功的 reset 通知）。
++  final ScreenSync? sync;
++
+   @override
+   State<StatefulWidget> createState() {
+-    // TODO: implement createState
+     return _MyDrawerMenu();
+   }
+ }
+ 
+ class _MyDrawerMenu extends State<MyDrawerMenu> {
+-  final CustomerDBHelper dbMyDBHelper = CustomerDBHelper();
+-  final HistoryDBHelper dbHistory = HistoryDBHelper();
+-  late final List<ScreenHiddenDrawer> listItem;
++  late final CustomerDBHelper dbMyDBHelper =
++      widget.dbMyDBHelper ?? CustomerDBHelper();
++  late final HistoryDBHelper dbHistory = widget.dbHistory ?? HistoryDBHelper();
++  // 選單名稱與順序不可變；預設停在「會員紅利使用」（index 2）。
++  static const List<String> _listMenuName = [
++    "新增會員",
++    "修改會員資料",
++    "會員紅利使用",
++    "會員歷程查詢",
++    "資料庫設定",
++  ];
++  int _iSelected = 2;
++  late final ScreenSync _sync = widget.sync ?? ScreenSync(2);
++  late final List<Widget> _listScreen;
+   // R3：兩個 DB 都開好才建立畫面，避免畫面在 DB 開啟前就查詢。
+   late final Future<void> _futureInitDB;
+ 
+   @override
+   void dispose() {
+-    // TODO: implement dispose
++    _sync.dispose();
+     super.dispose();
+     dbMyDBHelper.vCloseDB();
+     dbHistory.vCloseDB();
+@@ -35,93 +55,58 @@ class _MyDrawerMenu extends State<MyDrawerMenu> {
+   void initState() {
+     super.initState();
+     _futureInitDB = Future.wait([dbMyDBHelper.vInitDB(), dbHistory.vInitDB()]);
++    _listScreen = [
++      AddCustomer(dbMyDBHelper: dbMyDBHelper, dbHistory: dbHistory),
++      SearchCustomer(
++          dbMyDBHelper: dbMyDBHelper, dbHistory: dbHistory, sync: _sync, iIndex: 1),
++      UsePoint(
++          dbMyDBHelper: dbMyDBHelper, dbHistory: dbHistory, sync: _sync, iIndex: 2),
++      SearchHistoryData(dbHistory: dbHistory, sync: _sync, iIndex: 3),
++      SettingDB(dbMyDBHelper: dbMyDBHelper, dbHistory: dbHistory, sync: _sync),
++    ];
++  }
+ 
+-    listItem = [
+-      ScreenHiddenDrawer(
+-        ItemHiddenMenu(
+-          name: "新增會員",
+-          colorLineSelected: Colors.orange,
+-          baseStyle:
+-              TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 25.0),
+-          selectedStyle: TextStyle(color: Colors.orange),
+-          onTap: () {
+-            FocusScope.of(context).requestFocus(FocusNode());
+-          },
+-        ),
+-        AddCustomer(
+-          dbMyDBHelper: dbMyDBHelper,
+-          dbHistory: dbHistory,
+-        ),
+-      ),
+-      ScreenHiddenDrawer(
+-        ItemHiddenMenu(
+-          name: "修改會員資料",
+-          colorLineSelected: Colors.orange,
+-          baseStyle:
+-              TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 25.0),
+-          selectedStyle: TextStyle(color: Colors.orange),
+-          onTap: () {
+-            FocusScope.of(context).requestFocus(FocusNode());
+-          },
+-        ),
+-        SearchCustomer(
+-          dbMyDBHelper: dbMyDBHelper,
+-          dbHistory: dbHistory,
+-        ),
+-      ),
+-      ScreenHiddenDrawer(
+-        ItemHiddenMenu(
+-          name: "會員紅利使用",
+-          colorLineSelected: Colors.orange,
+-          baseStyle:
+-              TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 25.0),
+-          selectedStyle: TextStyle(color: Colors.orange),
+-          onTap: () {
+-            FocusScope.of(context).requestFocus(FocusNode());
+-          },
+-        ),
+-        UsePoint(
+-          dbMyDBHelper: dbMyDBHelper,
+-          dbHistory: dbHistory,
+-        ),
+-      ),
+-      ScreenHiddenDrawer(
+-        ItemHiddenMenu(
+-          name: "會員歷程查詢",
+-          colorLineSelected: Colors.orange,
+-          baseStyle:
+-          TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 25.0),
+-          selectedStyle: TextStyle(color: Colors.orange),
+-          onTap: () {
+-            FocusScope.of(context).requestFocus(FocusNode());
+-          },
+-        ),
+-        SearchHistoryData(
+-          dbHistory: dbHistory,
+-        ),
+-      ),
+-      ScreenHiddenDrawer(
+-        ItemHiddenMenu(
+-          name: "資料庫設定",
+-          colorLineSelected: Colors.orange,
+-          baseStyle:
+-          TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 25.0),
+-          selectedStyle: TextStyle(color: Colors.orange),
+-          onTap: () {
+-            FocusScope.of(context).requestFocus(FocusNode());
+-          },
+-        ),
+-        SettingDB(
+-          dbMyDBHelper: dbMyDBHelper,
+-          dbHistory: dbHistory,
++  void _vSelect(BuildContext context, int iIndex) {
++    FocusScope.of(context).requestFocus(FocusNode());
++    setState(() => _iSelected = iIndex);
++    _sync.selected.value = iIndex; // 切到可見的頁面會重新整理（Manager #431）
++    Navigator.pop(context); // 關閉 Drawer
++  }
++
++  Widget _widgetDrawer(BuildContext context) {
++    return Drawer(
++      backgroundColor: Colors.cyan,
++      child: SafeArea(
++        child: ListView(
++          children: <Widget>[
++            for (int i = 0; i < _listMenuName.length; i++)
++              ListTile(
++                selected: i == _iSelected,
++                // 選中項目左側橘色線，沿用 hidden_drawer_menu 的 colorLineSelected。
++                leading: Container(
++                  width: 4,
++                  height: 32,
++                  color: i == _iSelected ? Colors.orange : Colors.transparent,
++                ),
++                title: Text(
++                  _listMenuName[i],
++                  style: TextStyle(
++                    fontSize: 25.0,
++                    color: i == _iSelected
++                        ? Colors.orange
++                        : Colors.white.withOpacity(0.8),
++                  ),
++                ),
++                onTap: () => _vSelect(context, i),
++              ),
++          ],
+         ),
+       ),
+-    ];
++    );
+   }
+ 
+   @override
+   Widget build(BuildContext context) {
+-    // TODO: implement build
+     return GestureDetector(
+       onTap: () {
+         FocusScope.of(context).requestFocus(FocusNode());
+@@ -139,37 +124,16 @@ class _MyDrawerMenu extends State<MyDrawerMenu> {
+               body: Center(child: CircularProgressIndicator()),
+             );
+           }
+-          return HiddenDrawerMenu(
+-            initPositionSelected: 2,
+-            screens: listItem,
+-            backgroundColorMenu: Colors.cyan,
+-            slidePercent: 30,
++          return Scaffold(
++            appBar: AppBar(title: Text(_listMenuName[_iSelected])),
++            drawer: _widgetDrawer(context),
++            onDrawerChanged: (bool bOpened) {
++              if (bOpened) FocusScope.of(context).requestFocus(FocusNode());
++            },
++            body: IndexedStack(index: _iSelected, children: _listScreen),
+           );
+         },
+       ),
+     );
+-    //HiddenDrawerMenu(
+-    //initPositionSelected: 0,
+-    // screens: listItem,
+-    // backgroundColorMenu: Colors.cyan,
+-    //slidePercent: 25,
+-//      typeOpen: TypeOpen.FROM_RIGHT,
+-    //    enableScaleAnimin: true,
+-    //    enableCornerAnimin: true,
+-    //    slidePercent: 80.0,
+-    //    verticalScalePercent: 80.0,
+-    //    contentCornerRadius: 10.0,
+-    //    iconMenuAppBar: Icon(Icons.menu),
+-    //    backgroundContent: DecorationImage((image: ExactAssetImage('assets/bg_news.jpg'),fit: BoxFit.cover),
+-    //    whithAutoTittleName: true,
+-    //    styleAutoTittleName: TextStyle(color: Colors.red),
+-    //    actionsAppBar: <Widget>[],
+-    //    backgroundColorContent: Colors.blue,
+-    //    backgroundColorAppBar: Colors.blue,
+-    //    elevationAppBar: 4.0,
+-    //    tittleAppBar: Center(child: Icon(Icons.ac_unit),),
+-    //    enableShadowItensMenu: true,
+-    //    backgroundMenu: DecorationImage(image: ExactAssetImage('assets/bg_news.jpg'),fit: BoxFit.cover),
+-    //);
+   }
+ }
+diff --git a/lib/SearchCustomer.dart b/lib/SearchCustomer.dart
+index 308bb7e..db1cd37 100644
+--- a/lib/SearchCustomer.dart
++++ b/lib/SearchCustomer.dart
+@@ -4,13 +4,21 @@ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ 
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'ScreenSync.dart';
+ 
+ class SearchCustomer extends StatefulWidget {
+   const SearchCustomer(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      {Key? key,
++      required this.dbMyDBHelper,
++      required this.dbHistory,
++      this.sync,
++      this.iIndex = -1})
+       : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
++  /// W-14：切換畫面同步（null 表示單獨使用，例如測試）。
++  final ScreenSync? sync;
++  final int iIndex;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+@@ -42,16 +50,56 @@ class _SearchCustomer extends State<SearchCustomer> {
+ 
+   @override
+   void initState() {
+-    // TODO: implement initState
+     super.initState();
++    widget.sync?.selected.addListener(_onSelected);
++    widget.sync?.reset.addListener(_onReset);
+   }
+ 
+   @override
+   void dispose() {
+-    // TODO: implement dispose
++    widget.sync?.selected.removeListener(_onSelected);
++    widget.sync?.reset.removeListener(_onReset);
+     super.dispose();
+   }
+ 
++  // W-14（Manager #431）：記住上次查詢；切回可見時重跑，並更新已選會員，避免拿過期資料寫回。
++  CustomerInfo? _infoLastQuery;
++  Future<List<Map<String, Object?>>> _query(CustomerInfo info) {
++    _infoLastQuery = info;
++    return _dbMyDBHelper.listGetRecords(info);
++  }
++
++  void _onSelected() {
++    if (widget.sync?.selected.value == widget.iIndex) _vRefresh();
++  }
++
++  void _onReset() {
++    _infoLastQuery = null;
++    vInitial();
++    if (mounted) setState(() => _listData.clear());
++  }
++
++  void _vRefresh() {
++    final CustomerInfo? info = _infoLastQuery;
++    if (info == null) return;
++    _dbMyDBHelper.listGetRecords(info).then((value) {
++      if (!mounted) return;
++      final List<CustomerInfo> list = value.map(infoFromRow).toList();
++      setState(() => _listData
++        ..clear()
++        ..addAll(list));
++      if (_iSerialNumber != 0) {
++        final Iterable<CustomerInfo> cur =
++            list.where((e) => e.iSerialNumber == _iSerialNumber);
++        if (cur.isNotEmpty) {
++          vSetInfoToCol(cur.first);
++        } else {
++          vInitial();
++        }
++      }
++    });
++  }
++
+   void vInitial() {
+     _controllerID.clear();
+     _controllerName.clear();
+@@ -89,7 +137,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+   }
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+-    _dbMyDBHelper.listGetRecords(info).then((value) {
++    _query(info).then((value) {
+       if (value.isEmpty) {
+       } else {
+         setState(() {
+@@ -463,7 +511,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       _iPoint,
+                       _strAddress,
+                       null);
+-                  _dbMyDBHelper.listGetRecords(info).then((value) {
++                  _query(info).then((value) {
+                     if (value.isEmpty) {
+                       Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+@@ -549,7 +597,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                         _iPoint,
+                         _strAddress,
+                         _iSerialNumber);
+-                    _dbMyDBHelper.listGetRecords(info).then((value) {
++                    _query(info).then((value) {
+                       if (value.isEmpty) {
+                         Fluttertoast.showToast(msg: "無相關資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       } else {
+@@ -557,7 +605,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                           if (value >= 0) {
+                             _dbHistory.bInsertData(info, CommandType.Update);
+                             Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                            _dbMyDBHelper.listGetRecords(info).then((value) {
++                            _query(info).then((value) {
+                               if (value.isNotEmpty) {
+                                 setState(() {
+                                   _listData.clear();
+diff --git a/lib/SearchHistoryData.dart b/lib/SearchHistoryData.dart
+index 2623d41..7c479c9 100644
+--- a/lib/SearchHistoryData.dart
++++ b/lib/SearchHistoryData.dart
+@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'ScreenSync.dart';
+ 
+ class SearchHistoryData extends StatefulWidget {
+-  const SearchHistoryData({Key? key, required this.dbHistory}) : super(key: key);
++  const SearchHistoryData(
++      {Key? key, required this.dbHistory, this.sync, this.iIndex = -1})
++      : super(key: key);
+ 
+   final HistoryDBHelper dbHistory;
++  /// W-14：切換畫面同步（null 表示單獨使用，例如測試）。
++  final ScreenSync? sync;
++  final int iIndex;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+@@ -69,11 +75,41 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+     super.initState();
+     _controllerID.clear();
+     _iID = 0;
+-    if (null != _dbHistory) {
+-      _dbHistory.listGetAllDataRecords().then((value) => {
+-            if (value.isNotEmpty) {vGetDataToList(value)}
+-          });
+-    }
++    _vReload();
++    widget.sync?.selected.addListener(_onSelected);
++    widget.sync?.reset.addListener(_onReset);
++  }
++
++  @override
++  void dispose() {
++    widget.sync?.selected.removeListener(_onSelected);
++    widget.sync?.reset.removeListener(_onReset);
++    super.dispose();
++  }
++
++  // W-14（Manager #431）：歷程頁切到可見時重新載入（有輸入 ID 就依 ID，否則全部），匯入後清空。
++  void _onSelected() {
++    if (widget.sync?.selected.value == widget.iIndex) _vReload();
++  }
++
++  void _onReset() {
++    _controllerID.clear();
++    _iID = 0;
++    if (mounted) setState(() => _listData.clear());
++  }
++
++  void _vReload() {
++    final Future<List<Map<String, Object?>>> future = _iID != 0
++        ? _dbHistory.listGetDataById(_iID)
++        : _dbHistory.listGetAllDataRecords();
++    future.then((value) {
++      if (!mounted) return;
++      if (value.isNotEmpty) {
++        vGetDataToList(value);
++      } else {
++        setState(() => _listData.clear());
++      }
++    });
+   }
+ 
+   @override
+diff --git a/lib/SettingDB.dart b/lib/SettingDB.dart
+index 9712485..34d4dfd 100644
+--- a/lib/SettingDB.dart
++++ b/lib/SettingDB.dart
+@@ -3,13 +3,16 @@ import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
+ import 'DataDB.dart';
+ import 'package:flutter_point_app/SqfliteBackup.dart';
++import 'ScreenSync.dart';
+ 
+ class SettingDB extends StatefulWidget {
+   const SettingDB(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory, this.sync})
+       : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
++  /// W-14：匯入成功後通知各頁清空查詢結果。
++  final ScreenSync? sync;
+ 
+   @override
+   State<StatefulWidget> createState() {
+@@ -102,7 +105,9 @@ class _SettingDB extends State<SettingDB> {
+                     strTable: 'CUSTOMERINFO',
+                     strKind: '會員',
+                     fnClose: _dbMyDBHelper.vCloseDB,
+-                    fnReopen: _dbMyDBHelper.vInitDB);
++                    fnReopen: _dbMyDBHelper.vInitDB).then((bOK) {
++                  if (bOK) widget.sync?.reset.value++;
++                });
+                 print("匯入會員資料");
+               },
+               child: Text(
+@@ -181,7 +186,9 @@ class _SettingDB extends State<SettingDB> {
+                     strTable: 'HISTORYINFO',
+                     strKind: '歷程',
+                     fnClose: _dbHistory.vCloseDB,
+-                    fnReopen: _dbHistory.vInitDB);
++                    fnReopen: _dbHistory.vInitDB).then((bOK) {
++                  if (bOK) widget.sync?.reset.value++;
++                });
+                 print("匯入會員歷程");
+               },
+               child: Text(
+diff --git a/lib/SqfliteBackup.dart b/lib/SqfliteBackup.dart
+index 25200aa..047a2f5 100644
+--- a/lib/SqfliteBackup.dart
++++ b/lib/SqfliteBackup.dart
+@@ -84,14 +84,15 @@ Future<void> exportDB(String sDBName,
+ /// 匯入 [sDBName]：先選檔（取消就不動 DB），再 [fnClose] → 覆蓋 → 一定 [fnReopen]。
+ /// reopen 會重新跑 Q2 回溯修正檢查（匯入升級前的舊備份時會修正）。
+ /// [strTable]／[strKind] 用來確認選到的是對應的備份（例：'CUSTOMERINFO'／'會員'）。
+-Future<void> importDB(String sDBName,
++/// 回傳是否匯入成功（W-14：成功後各頁要清空查詢結果）。
++Future<bool> importDB(String sDBName,
+     {required String strTable,
+     required String strKind,
+     required Future<void> Function() fnClose,
+     required Future<Object> Function() fnReopen}) async {
+   if (!Platform.isAndroid && !Platform.isIOS) {
+     _vShowToast("此平台不支援匯入");
+-    return;
++    return false;
+   }
+   Directory documentsDirectory = await getApplicationDocumentsDirectory();
+   final String strPath = join(documentsDirectory.path, sDBName);
+@@ -100,12 +101,12 @@ Future<void> importDB(String sDBName,
+   final String? strSource = picked?.path;
+   if (strSource == null) {
+     _vShowToast("已取消匯入");
+-    return;
++    return false;
+   }
+   // 選錯檔就中止，不動現有 DB（Q4 補充 P1）。
+   if (!await bIsAppBackup(strSource, strTable)) {
+     _vShowToast("檔案不是$strKind備份，未匯入");
+-    return;
++    return false;
+   }
+ 
+   try {
+@@ -119,7 +120,8 @@ Future<void> importDB(String sDBName,
+   } catch (e) {
+     print('匯入失敗：$e');
+     _vShowToast("匯入失敗：$e");
+-    return;
++    return false;
+   }
+   _vShowToast("匯入成功");
++  return true;
+ }
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index e1f6675..240c601 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'ScreenSync.dart';
+ import 'DataDB.dart';
+ 
+ class UsePoint extends StatefulWidget {
+   const UsePoint(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      {Key? key,
++      required this.dbMyDBHelper,
++      required this.dbHistory,
++      this.sync,
++      this.iIndex = -1})
+       : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
++  /// W-14：切換畫面同步（null 表示單獨使用，例如測試）。
++  final ScreenSync? sync;
++  final int iIndex;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+@@ -65,6 +73,58 @@ class _UsePoint extends State<UsePoint> {
+     }
+   }
+ 
++  @override
++  void initState() {
++    super.initState();
++    widget.sync?.selected.addListener(_onSelected);
++    widget.sync?.reset.addListener(_onReset);
++  }
++
++  @override
++  void dispose() {
++    widget.sync?.selected.removeListener(_onSelected);
++    widget.sync?.reset.removeListener(_onReset);
++    super.dispose();
++  }
++
++  // W-14（Manager #431）：記住上次查詢；切回可見時重跑，並更新已選會員，避免拿過期資料寫回。
++  CustomerInfo? _infoLastQuery;
++  Future<List<Map<String, Object?>>> _query(CustomerInfo info) {
++    _infoLastQuery = info;
++    return _dbMyDBHelper.listGetRecords(info);
++  }
++
++  void _onSelected() {
++    if (widget.sync?.selected.value == widget.iIndex) _vRefresh();
++  }
++
++  void _onReset() {
++    _infoLastQuery = null;
++    vInitial();
++    if (mounted) setState(() => _listData.clear());
++  }
++
++  void _vRefresh() {
++    final CustomerInfo? info = _infoLastQuery;
++    if (info == null) return;
++    _dbMyDBHelper.listGetRecords(info).then((value) {
++      if (!mounted) return;
++      final List<CustomerInfo> list = value.map(infoFromRow).toList();
++      setState(() => _listData
++        ..clear()
++        ..addAll(list));
++      if (_iSerialNumber != 0) {
++        final Iterable<CustomerInfo> cur =
++            list.where((e) => e.iSerialNumber == _iSerialNumber);
++        if (cur.isNotEmpty) {
++          vSetInfoToCol(cur.first);
++        } else {
++          vInitial();
++        }
++      }
++    });
++  }
++
+   void vInitial() {
+     _controllerID.clear();
+     _controllerName.clear();
+@@ -85,7 +145,7 @@ class _UsePoint extends State<UsePoint> {
+   }
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+-    _dbMyDBHelper.listGetRecords(info).then((value) {
++    _query(info).then((value) {
+       if (value.isEmpty) {
+       } else {
+         setState(() {
+@@ -456,7 +516,7 @@ class _UsePoint extends State<UsePoint> {
+                       _iPoint,
+                       _strAddress,
+                       null);
+-                  _dbMyDBHelper.listGetRecords(info).then((value) {
++                  _query(info).then((value) {
+                     if (value.isEmpty) {
+                       Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+@@ -556,8 +616,7 @@ class _UsePoint extends State<UsePoint> {
+                                     if (value >= 0) {
+                                       _dbHistory.bInsertData(info, CommandType.Update);
+                                       Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                                      _dbMyDBHelper
+-                                          .listGetRecords(info)
++                                      _query(info)
+                                           .then((value) {
+                                         if (value.isNotEmpty) {
+                                           setState(() {
+diff --git a/pubspec.lock b/pubspec.lock
+index 591207a..d5db63b 100755
+--- a/pubspec.lock
++++ b/pubspec.lock
+@@ -245,14 +245,6 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "2.2.0"
+-  hidden_drawer_menu:
+-    dependency: "direct main"
+-    description:
+-      name: hidden_drawer_menu
+-      sha256: "74ca9c4ffc45c05dec3fd4e12cd6bd0851029d909ee5531bf31244b7160f96b9"
+-      url: "https://pub.dev"
+-    source: hosted
+-    version: "3.0.1"
+   hooks:
+     dependency: transitive
+     description:
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 697ac67..461f4e1 100755
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -39,7 +39,6 @@ dependencies:
+   # Use with the CupertinoIcons class for iOS style icons.
+   cupertino_icons: ^1.0.8
+   sqflite: ^2.4.6
+-  hidden_drawer_menu: ^3.0.1
+   path: ^1.9.1
+   path_provider: ^2.1.6
+   nice_buttons: ^0.0.3

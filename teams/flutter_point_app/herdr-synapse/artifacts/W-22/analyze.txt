@@ -1,0 +1,103 @@
+Analyzing flutter_point_app...                                  
+
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/AddCustomer.dart:8:9 • use_super_parameters
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:33:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:34:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:35:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:36:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:37:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:38:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:39:25 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/AddCustomer.dart:229:39 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/AddCustomer.dart:234:21 • prefer_interpolation_to_compose_strings
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/AppTheme.dart:116:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/AppTheme.dart:147:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/AppTheme.dart:167:9 • use_super_parameters
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:69:5 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:189:11 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:355:11 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:398:9 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:417:7 • avoid_print
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/MemberCard.dart:6:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/MyDrawer.dart:16:9 • use_super_parameters
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/SearchCustomer.dart:2:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/SearchCustomer.dart:12:9 • use_super_parameters
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:43:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:44:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:45:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:46:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:47:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:48:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:49:25 • prefer_final_fields
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:53:22 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:53:34 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:128:9 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:152:17 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:153:33 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:258:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:288:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:307:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:325:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:349:43 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:412:53 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:415:37 • unnecessary_null_comparison
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:445:39 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/SearchCustomer.dart:450:23 • prefer_interpolation_to_compose_strings
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:464:31 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:465:47 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:523:41 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/SearchCustomer.dart:528:25 • prefer_interpolation_to_compose_strings
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:545:41 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:546:57 • unnecessary_new
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/SearchHistoryData.dart:8:9 • use_super_parameters
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/SearchHistoryData.dart:26:21 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchHistoryData.dart:26:33 • unnecessary_new
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/SearchHistoryData.dart:27:25 • prefer_final_fields
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchHistoryData.dart:34:13 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchHistoryData.dart:35:28 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:199:21 • unnecessary_null_comparison
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/SearchHistoryData.dart:202:23 • curly_braces_in_flow_control_structures
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:249:9 • unnecessary_null_comparison
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/SettingDB.dart:16:9 • use_super_parameters
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:46:15 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:56:15 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:82:15 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:92:15 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:77:5 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:121:5 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/ThemeModeStore.dart:39:7 • avoid_print
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/UsePoint.dart:2:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/UsePoint.dart:10:9 • use_super_parameters
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/UsePoint.dart:42:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/UsePoint.dart:43:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/UsePoint.dart:44:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/UsePoint.dart:45:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/UsePoint.dart:46:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/UsePoint.dart:47:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/UsePoint.dart:48:25 • prefer_final_fields
+   info • The private field _controllerDialogPoint could be 'final'. Try making the field 'final' • lib/UsePoint.dart:49:25 • prefer_final_fields
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/UsePoint.dart:50:22 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:50:34 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:53:9 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:154:17 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:155:33 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:261:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:291:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:310:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:329:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:345:41 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:393:39 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/UsePoint.dart:398:23 • prefer_interpolation_to_compose_strings
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:412:31 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:413:47 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:482:55 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/UsePoint.dart:486:39 • prefer_interpolation_to_compose_strings
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:500:51 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:502:51 • unnecessary_new
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/ZipcodeField.dart:142:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/main.dart:15:3 • use_super_parameters
+   info • Constructors in '@immutable' classes should be declared as 'const'. Try adding 'const' to the constructor declaration • lib/main.dart:44:3 • prefer_const_constructors_in_immutables
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/main.dart:44:3 • use_super_parameters
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/main.dart:58:3 • library_private_types_in_public_api
+
+99 issues found. (ran in 2.0s)

@@ -1,0 +1,28 @@
+# Android 模擬器環境阻擋證據（2026-11-30）
+## 主機負載
+11:10  up 2 days, 21:30, 2 users, load averages: 18.63 24.84 25.62
+## 最耗 CPU 的主機行程
+ %CPU COMM
+Spotify Helper (Renderer)
+appstoreagent
+diagnosticd
+pmd
+launchd
+ 19.4 claude
+Codex (Aperitif Renderer)
+## 模擬器內 ANR 紀錄（含 system 行程）
+11-30 11:08:44.349 12878 12878 I GeoTZService: (REDACTED) Removing geofences. Reason: %s
+11-30 11:08:44.663 12878 12938 I GeoTZService: (REDACTED) Removing geofences. Reason: %s
+11-30 11:08:47.453 12878 12959 I GeoTZService: (REDACTED) Geofences removed successfully. Reason: %s
+11-30 11:08:47.454 12878 12959 I GeoTZService: (REDACTED) Geofences removed successfully. Reason: %s
+## 本 App 啟動 log（DB 正常開啟）
+11-30 11:08:47.532 12853 12973 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+11-30 11:08:47.917 12853 12993 I flutter : The Dart VM service is listening on http://127.0.0.1:39751/058hhPIaXO0=/
+11-30 11:08:57.292 12853 12853 I flutter : Customerdb version 1
+11-30 11:08:57.302 12853 12853 I flutter : Historydb version 1
+## 先前擷取的 ANR 紀錄（logcat 緩衝區已輪替，以下為當時 Bash 輸出原文）
+11-30 10:56:20 WindowManager: ANR in ActivityRecord{... com.example.flutter_point_app/.MainActivity}. Reason: Input dispatching timed out (Application does not have a focused window)   ← 啟動階段，DB 開好之前
+11-30 10:58:52 ActivityManager: Reason: Input dispatching timed out (... MainActivity ... Waited 5107ms for KeyEvent)
+11-30 11:00:16 ActivityManager: ANR in system   ← Android 系統行程本身也無回應
+11-30 11:00:20～11:00:41 本 App EGL app_time_stats avg 999～12257 ms／幀（整台模擬器被拖慢）
+11-30 11:10 截圖 android-system-anr-evidence.png：「Process system isn't responding」對話框；背景可見 W-12 後的標籤內距與版面正常

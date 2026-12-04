@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""herdr 啟動時自動補跑 task-wall：herdr 重開只恢復 agent 窗格，標籤 task-wall 的 shell 窗格只剩提示字元。
+
+找出所有標籤為 task-wall、停在 shell 提示字元的窗格，從同一個 tab 的成員窗格（tokens.team）判斷團隊，
+執行 node wall-pane.ts --team <團隊>。窗格可能比外掛晚恢復，所以最多輪詢 POLL_SECONDS 秒。
+"""
+import json, os, subprocess, sys, time
+
+WALL = os.path.expanduser('~/claude-mods/task-wall/pane/wall-pane.ts')
+POLL_SECONDS = 90
+
+
+def herdr(*args):
+    r = subprocess.run(['herdr', *args], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    return r.stdout if r.returncode == 0 else ''
+
+
+def at_prompt(screen):
+    """和 herdr-team-new 相同：最後一行非空白是裸的 shell 提示字元（zsh %、bash $）就代表 wall 沒在跑。"""
+    lines = [l.rstrip() for l in (screen or '').splitlines() if l.strip()]
+    return not lines or lines[-1].endswith(('%', '$'))
+
+
+def team_of(wall, panes):
+    teams = {(p.get('tokens') or {}).get('team') for p in panes if p.get('tab_id') == wall.get('tab_id')}
+    teams.discard(None)
+    return teams.pop() if len(teams) == 1 else None
+
+
+def restore_once(done):
+    try:
+        panes = json.loads(herdr('pane', 'list') or '{}').get('result', {}).get('panes', [])
+    except json.JSONDecodeError:
+        return False
+    walls = [p for p in panes if p.get('label') == 'task-wall' and p['pane_id'] not in done]
+    for w in walls:
+        team = team_of(w, panes)
+        if not team:
+            continue  # 成員窗格還沒恢復，下一輪再試
+        if at_prompt(herdr('pane', 'read', w['pane_id'])):
+            herdr('pane', 'run', w['pane_id'], f'node {WALL} --team {team}')
+            print(f'started task-wall in {w["pane_id"]} for {team}', flush=True)
+        done.add(w['pane_id'])
+    return bool(panes)
+
+
+def main():
+    done = set()
+    deadline = time.time() + POLL_SECONDS
+    seen_panes = False
+    while time.time() < deadline:
+        seen_panes = restore_once(done) or seen_panes
+        time.sleep(5)
+    if not seen_panes:
+        print('no panes found', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()

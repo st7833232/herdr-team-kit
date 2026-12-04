@@ -1,0 +1,48 @@
+== TZ=Asia/Taipei
+00:00 +0: loading /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart
+00:00 +0: CustomerInfo vSetData 轉大寫，null 參數不覆寫既有值
+00:00 +1: CustomerInfo iFromDB／strFromDB 容忍舊資料的字串與 null
+00:00 +2: Q2 台灣時間 格式為 yyyy-MM-dd HH:mm:ss
+00:00 +3: Q2 台灣時間 不論輸入時間帶哪個時區，都換算成台灣時間（含跨日、跨年）
+00:00 +4: CustomerDBHelper CRUD 新增、查詢、更新、刪除、刪除全部
+00:00 +5: CustomerDBHelper CRUD DB 未開啟時寫入回傳 -1、查詢回傳空 list，不會丟例外
+00:00 +6: HistoryDBHelper 寫入歷程用台灣時間，查詢依 SerialNumber 由新到舊、依 ID 查詢
+00:00 +7: Q2 舊歷程回溯修正（計畫 5.1） 首次開啟：建立備份並減 8 小時（含跨日），無法解析的 TIME 不動
+00:00 +8: Q2 舊歷程回溯修正（計畫 5.1） 第二次開啟不重複修正，也不再建立備份
+00:00 +9: Q2 舊歷程回溯修正（計畫 5.1） 匯入沒有標記表的舊備份後 reopen，會再修正一次
+00:00 +10: Q2 舊歷程回溯修正（計畫 5.1） 備份失敗：不修正、維持 pending；之後新增的紀錄在再開啟修正時不會被減 8 小時
+00:00 +11: Q2 舊歷程回溯修正（計畫 5.1） 全新安裝：直接標記 done、CUTOFF=0，不建立備份、不修改新紀錄
+00:00 +12: Q2 舊歷程回溯修正（計畫 5.1） 舊 DB 但沒有任何紀錄：CUTOFF=0 直接標記 done，不建立備份
+00:00 +13: All tests passed!
+== TZ=UTC
+00:00 +0: loading /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart
+00:00 +0: CustomerInfo vSetData 轉大寫，null 參數不覆寫既有值
+00:00 +1: CustomerInfo iFromDB／strFromDB 容忍舊資料的字串與 null
+00:00 +2: Q2 台灣時間 格式為 yyyy-MM-dd HH:mm:ss
+00:00 +3: Q2 台灣時間 不論輸入時間帶哪個時區，都換算成台灣時間（含跨日、跨年）
+00:00 +4: CustomerDBHelper CRUD 新增、查詢、更新、刪除、刪除全部
+00:00 +5: CustomerDBHelper CRUD DB 未開啟時寫入回傳 -1、查詢回傳空 list，不會丟例外
+00:00 +6: HistoryDBHelper 寫入歷程用台灣時間，查詢依 SerialNumber 由新到舊、依 ID 查詢
+00:00 +7: Q2 舊歷程回溯修正（計畫 5.1） 首次開啟：建立備份並減 8 小時（含跨日），無法解析的 TIME 不動
+00:00 +8: Q2 舊歷程回溯修正（計畫 5.1） 第二次開啟不重複修正，也不再建立備份
+00:00 +9: Q2 舊歷程回溯修正（計畫 5.1） 匯入沒有標記表的舊備份後 reopen，會再修正一次
+00:00 +10: Q2 舊歷程回溯修正（計畫 5.1） 備份失敗：不修正、維持 pending；之後新增的紀錄在再開啟修正時不會被減 8 小時
+00:00 +11: Q2 舊歷程回溯修正（計畫 5.1） 全新安裝：直接標記 done、CUTOFF=0，不建立備份、不修改新紀錄
+00:00 +12: Q2 舊歷程回溯修正（計畫 5.1） 舊 DB 但沒有任何紀錄：CUTOFF=0 直接標記 done，不建立備份
+00:00 +13: All tests passed!
+== TZ=America/New_York
+00:00 +0: loading /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart
+00:00 +0: CustomerInfo vSetData 轉大寫，null 參數不覆寫既有值
+00:00 +1: CustomerInfo iFromDB／strFromDB 容忍舊資料的字串與 null
+00:00 +2: Q2 台灣時間 格式為 yyyy-MM-dd HH:mm:ss
+00:00 +3: Q2 台灣時間 不論輸入時間帶哪個時區，都換算成台灣時間（含跨日、跨年）
+00:00 +4: CustomerDBHelper CRUD 新增、查詢、更新、刪除、刪除全部
+00:00 +5: CustomerDBHelper CRUD DB 未開啟時寫入回傳 -1、查詢回傳空 list，不會丟例外
+00:00 +6: HistoryDBHelper 寫入歷程用台灣時間，查詢依 SerialNumber 由新到舊、依 ID 查詢
+00:00 +7: Q2 舊歷程回溯修正（計畫 5.1） 首次開啟：建立備份並減 8 小時（含跨日），無法解析的 TIME 不動
+00:00 +8: Q2 舊歷程回溯修正（計畫 5.1） 第二次開啟不重複修正，也不再建立備份
+00:00 +9: Q2 舊歷程回溯修正（計畫 5.1） 匯入沒有標記表的舊備份後 reopen，會再修正一次
+00:00 +10: Q2 舊歷程回溯修正（計畫 5.1） 備份失敗：不修正、維持 pending；之後新增的紀錄在再開啟修正時不會被減 8 小時
+00:00 +11: Q2 舊歷程回溯修正（計畫 5.1） 全新安裝：直接標記 done、CUTOFF=0，不建立備份、不修改新紀錄
+00:00 +12: Q2 舊歷程回溯修正（計畫 5.1） 舊 DB 但沒有任何紀錄：CUTOFF=0 直接標記 done，不建立備份
+00:00 +13: All tests passed!

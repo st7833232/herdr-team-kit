@@ -1,0 +1,544 @@
+diff --git a/lib/AddCustomer.dart b/lib/AddCustomer.dart
+index 51a5a63..49a5d92 100644
+--- a/lib/AddCustomer.dart
++++ b/lib/AddCustomer.dart
+@@ -63,7 +63,6 @@ class _AddCustomer extends State<AddCustomer> {
+   Widget build(BuildContext context) {
+     // TODO: implement build
+     return Scaffold(
+-      resizeToAvoidBottomInset: false,
+       body: GestureDetector(
+         onTap: () {
+           FocusScope.of(context).requestFocus(FocusNode());
+@@ -95,7 +94,7 @@ class _AddCustomer extends State<AddCustomer> {
+               ),
+             ),
+             Expanded(
+-              flex: 4,
++              flex: 6,
+               child: Padding(
+                 padding: const EdgeInsets.all(8.0),
+                 child: ConstrainedBox(
+@@ -129,7 +128,7 @@ class _AddCustomer extends State<AddCustomer> {
+               ),
+             ),
+             Expanded(
+-              flex: 10,
++              flex: 6,
+               child: Padding(
+                 padding: const EdgeInsets.all(8.0),
+                 child: ConstrainedBox(
+@@ -163,7 +162,7 @@ class _AddCustomer extends State<AddCustomer> {
+               ),
+             ),
+             Expanded(
+-              flex: 4,
++              flex: 6,
+               child: Padding(
+                 padding: const EdgeInsets.all(8.0),
+                 child: ConstrainedBox(
+@@ -192,7 +191,7 @@ class _AddCustomer extends State<AddCustomer> {
+           Flex(direction: Axis.horizontal, children: <Widget>[
+             Expanded(
+               flex: 2,
+-              child: Text('市話:', style: TextStyle(fontSize: 20)),
++              child: Text('市話:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+             ),
+             Expanded(
+               flex: 4,
+@@ -253,7 +252,7 @@ class _AddCustomer extends State<AddCustomer> {
+           Flex(direction: Axis.horizontal, children: <Widget>[
+             Expanded(
+               flex: 2,
+-              child: Text('手機:', style: TextStyle(fontSize: 20)),
++              child: Text('手機:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+             ),
+             Expanded(
+               flex: 23,
+@@ -284,7 +283,7 @@ class _AddCustomer extends State<AddCustomer> {
+           Flex(direction: Axis.horizontal, children: <Widget>[
+             Expanded(
+               flex: 2,
+-              child: Text('地址:', style: TextStyle(fontSize: 20)),
++              child: Text('地址:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+             ),
+             Expanded(
+               flex: 23,
+diff --git a/lib/SearchCustomer.dart b/lib/SearchCustomer.dart
+index 9659c15..308bb7e 100644
+--- a/lib/SearchCustomer.dart
++++ b/lib/SearchCustomer.dart
+@@ -133,14 +133,14 @@ class _SearchCustomer extends State<SearchCustomer> {
+   Widget build(BuildContext context) {
+     // TODO: implement build
+     return Scaffold(
+-      resizeToAvoidBottomInset: false,
+       body: GestureDetector(
+         onTap: () {
+           FocusScope.of(context).requestFocus(FocusNode());
+         },
+-        child: Column(
+-          children: <Widget>[
+-            SingleChildScrollView(
++        // 整頁一起捲動，鍵盤出現時按鈕可以捲上來（resizeToAvoidBottomInset 用預設 true）。
++        child: CustomScrollView(
++          slivers: <Widget>[
++            SliverToBoxAdapter(
+               child: Column(
+                 children: <Widget>[
+                   Form(
+@@ -151,23 +151,14 @@ class _SearchCustomer extends State<SearchCustomer> {
+                 ],
+               ),
+             ),
+-            Flexible(
+-              //child:CardInfo(info: tmpInfo, widgetParent:this),
+-              child: GridView.builder(
+-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+-                  crossAxisCount: MediaQuery.of(context).orientation == Orientation.landscape
+-                    ? 4 : 3),
+-                /*crossAxisCount:
+-                    MediaQuery.of(context).orientation == Orientation.landscape
+-                        ? 4
+-                        : 3,*/
+-                itemCount: _listData.length,
+-                itemBuilder: (context, index) {
+-                  return CardInfo(info: _listData[index], widgetParent: this);
+-                },
+-                /*staggeredTileBuilder: (int index) {
+-                  return StaggeredTile.count(1, 1);
+-                },*/
++            SliverGrid(
++              // 依寬度決定欄數：平板直向、橫向都是 2 欄（每欄最寬 640）
++              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
++                  maxCrossAxisExtent: 640, mainAxisExtent: 190),
++              delegate: SliverChildBuilderDelegate(
++                (context, index) =>
++                    CardInfo(info: _listData[index], widgetParent: this),
++                childCount: _listData.length,
+               ),
+             ),
+           ],
+@@ -189,7 +180,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+             ),
+           ),
+           Expanded(
+-            flex: 4,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -223,7 +214,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+             ),
+           ),
+           Expanded(
+-            flex: 10,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -264,7 +255,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+             ),
+           ),
+           Expanded(
+-            flex: 4,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -293,7 +284,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('市話:', style: TextStyle(fontSize: 20)),
++            child: Text('市話:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 4,
+@@ -368,7 +359,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('手機:', style: TextStyle(fontSize: 20)),
++            child: Text('手機:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 23,
+@@ -406,7 +397,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('地址:', style: TextStyle(fontSize: 20)),
++            child: Text('地址:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 23,
+@@ -713,74 +704,44 @@ class CardInfo extends StatelessWidget {
+   final CustomerInfo info;
+   final _SearchCustomer widgetParent;
+ 
++  // 平板上一張卡片用 2×2 排列四個欄位；空的電話顯示「未填」，不顯示單獨的「-」。
++  Widget _tile(String strTitle, String strValue, IconData icon) {
++    return ListTile(
++      title: Text(strTitle, style: const TextStyle(fontWeight: FontWeight.w500)),
++      subtitle: Text(strValue.isEmpty || strValue == '-' ? '未填' : strValue),
++      leading: Icon(icon, color: Colors.blue[500]),
++    );
++  }
++
+   @override
+   Widget build(BuildContext context) {
+-    // TODO: implement build
+-    return SizedBox(
+-      height: 300,
+-      child: Card(
+-        elevation: 15.0,
+-        shape: const RoundedRectangleBorder(
+-            borderRadius: BorderRadius.all(Radius.circular(14.0))),
+-        child: TextButton(
+-          onPressed: () {
+-            if (null != widgetParent) {
+-              widgetParent.vSetInfoToCol(info);
+-            }
+-          },
+-          child: Column(
+-            children: <Widget>[
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('姓名',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strName}'),
+-                  leading: new Icon(
+-                    Icons.people,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Divider(),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('市話',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strTelPhone}'),
+-                  leading: new Icon(
+-                    Icons.phone,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('手機',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strCelPhone}'),
+-                  leading: new Icon(
+-                    Icons.phone_iphone,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('紅利',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.iPoint}'),
+-                  leading: new Icon(
+-                    Icons.card_giftcard,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-            ],
+-          ),
++    return Card(
++      elevation: 15.0,
++      shape: const RoundedRectangleBorder(
++          borderRadius: BorderRadius.all(Radius.circular(14.0))),
++      child: TextButton(
++        onPressed: () => widgetParent.vSetInfoToCol(info),
++        child: Column(
++          children: <Widget>[
++            Expanded(
++              child: Row(children: <Widget>[
++                Expanded(child: _tile('姓名', info.strName, Icons.people)),
++                Expanded(child: _tile('市話', info.strTelPhone, Icons.phone)),
++              ]),
++            ),
++            Expanded(
++              child: Row(children: <Widget>[
++                Expanded(child: _tile('手機', info.strCelPhone, Icons.phone_iphone)),
++                Expanded(
++                    child: ListTile(
++                  title: const Text('紅利',
++                      style: TextStyle(fontWeight: FontWeight.w500)),
++                  subtitle: Text('${info.iPoint}'),
++                  leading: Icon(Icons.card_giftcard, color: Colors.blue[500]),
++                )),
++              ]),
++            ),
++          ],
+         ),
+       ),
+     );
+diff --git a/lib/SearchHistoryData.dart b/lib/SearchHistoryData.dart
+index 915120b..2623d41 100644
+--- a/lib/SearchHistoryData.dart
++++ b/lib/SearchHistoryData.dart
+@@ -80,14 +80,14 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+   Widget build(BuildContext context) {
+     // TODO: implement build
+     return Scaffold(
+-      resizeToAvoidBottomInset: false,
+       body: GestureDetector(
+         onTap: () {
+           FocusScope.of(context).requestFocus(FocusNode());
+         },
+-        child: Column(
+-          children: <Widget>[
+-            SingleChildScrollView(
++        // 整頁一起捲動，鍵盤出現時按鈕可以捲上來（resizeToAvoidBottomInset 用預設 true）。
++        child: CustomScrollView(
++          slivers: <Widget>[
++            SliverToBoxAdapter(
+               child: Column(
+                 children: <Widget>[
+                   Form(
+@@ -98,11 +98,10 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+                 ],
+               ),
+             ),
+-            Flexible(
+-              //child:CardInfo(info: tmpInfo, widgetParent:this),
+-              child: ListView.builder(
+-                itemCount: _listData.length,
+-                itemBuilder: (context, index) {
++            SliverList(
++              delegate: SliverChildBuilderDelegate(
++                childCount: _listData.length,
++                (context, index) {
+                   return ListTile(
+                     title: Text(
+                       _listData[index].iID.toString() +
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index 2a942b1..e1f6675 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -129,14 +129,14 @@ class _UsePoint extends State<UsePoint> {
+   Widget build(BuildContext context) {
+     // TODO: implement build
+     return Scaffold(
+-      resizeToAvoidBottomInset: false,
+       body: GestureDetector(
+         onTap: () {
+           FocusScope.of(context).requestFocus(FocusNode());
+         },
+-        child: Column(
+-          children: <Widget>[
+-            SingleChildScrollView(
++        // 整頁一起捲動，鍵盤出現時按鈕可以捲上來（resizeToAvoidBottomInset 用預設 true）。
++        child: CustomScrollView(
++          slivers: <Widget>[
++            SliverToBoxAdapter(
+               child: Column(
+                 children: <Widget>[
+                   Form(
+@@ -147,22 +147,14 @@ class _UsePoint extends State<UsePoint> {
+                 ],
+               ),
+             ),
+-            Flexible(
+-              child: GridView.builder(
+-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+-                  crossAxisCount: MediaQuery.of(context).orientation == Orientation.landscape
+-                    ? 4 : 3),
+-                /*crossAxisCount:
+-                    MediaQuery.of(context).orientation == Orientation.landscape
+-                        ? 4
+-                        : 3,*/
+-                itemCount: _listData.length,
+-                itemBuilder: (context, index) {
+-                  return CardInfo(info: _listData[index], widgetParent: this);
+-                },
+-                /*staggeredTileBuilder: (int index) {
+-                  return StaggeredTile.count(1, 1);
+-                },*/
++            SliverGrid(
++              // 依寬度決定欄數：平板直向、橫向都是 2 欄（每欄最寬 640）
++              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
++                  maxCrossAxisExtent: 640, mainAxisExtent: 190),
++              delegate: SliverChildBuilderDelegate(
++                (context, index) =>
++                    CardInfo(info: _listData[index], widgetParent: this),
++                childCount: _listData.length,
+               ),
+             ),
+           ],
+@@ -184,7 +176,7 @@ class _UsePoint extends State<UsePoint> {
+             ),
+           ),
+           Expanded(
+-            flex: 4,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -218,7 +210,7 @@ class _UsePoint extends State<UsePoint> {
+             ),
+           ),
+           Expanded(
+-            flex: 10,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -259,7 +251,7 @@ class _UsePoint extends State<UsePoint> {
+             ),
+           ),
+           Expanded(
+-            flex: 4,
++            flex: 6,
+             child: Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: ConstrainedBox(
+@@ -285,7 +277,7 @@ class _UsePoint extends State<UsePoint> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('市話:', style: TextStyle(fontSize: 20)),
++            child: Text('市話:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 4,
+@@ -360,7 +352,7 @@ class _UsePoint extends State<UsePoint> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('手機:', style: TextStyle(fontSize: 20)),
++            child: Text('手機:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 23,
+@@ -398,7 +390,7 @@ class _UsePoint extends State<UsePoint> {
+         Flex(direction: Axis.horizontal, children: <Widget>[
+           Expanded(
+             flex: 2,
+-            child: Text('地址:', style: TextStyle(fontSize: 20)),
++            child: Text('地址:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+           ),
+           Expanded(
+             flex: 23,
+@@ -678,74 +670,44 @@ class CardInfo extends StatelessWidget {
+   final CustomerInfo info;
+   final _UsePoint widgetParent;
+ 
++  // 平板上一張卡片用 2×2 排列四個欄位；空的電話顯示「未填」，不顯示單獨的「-」。
++  Widget _tile(String strTitle, String strValue, IconData icon) {
++    return ListTile(
++      title: Text(strTitle, style: const TextStyle(fontWeight: FontWeight.w500)),
++      subtitle: Text(strValue.isEmpty || strValue == '-' ? '未填' : strValue),
++      leading: Icon(icon, color: Colors.blue[500]),
++    );
++  }
++
+   @override
+   Widget build(BuildContext context) {
+-    // TODO: implement build
+-    return SizedBox(
+-      height: 300,
+-      child: Card(
+-        elevation: 15.0,
+-        shape: const RoundedRectangleBorder(
+-            borderRadius: BorderRadius.all(Radius.circular(14.0))),
+-        child: TextButton(
+-          onPressed: () {
+-            if (null != widgetParent) {
+-              widgetParent.vSetInfoToCol(info);
+-            }
+-          },
+-          child: Column(
+-            children: <Widget>[
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('姓名',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strName}'),
+-                  leading: new Icon(
+-                    Icons.people,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Divider(),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('市話',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strTelPhone}'),
+-                  leading: new Icon(
+-                    Icons.phone,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('手機',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.strCelPhone}'),
+-                  leading: new Icon(
+-                    Icons.phone_iphone,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-              Expanded(
+-                flex: 25,
+-                child: ListTile(
+-                  title: new Text('紅利',
+-                      style: new TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: new Text('${info.iPoint}'),
+-                  leading: new Icon(
+-                    Icons.card_giftcard,
+-                    color: Colors.blue[500],
+-                  ),
+-                ),
+-              ),
+-            ],
+-          ),
++    return Card(
++      elevation: 15.0,
++      shape: const RoundedRectangleBorder(
++          borderRadius: BorderRadius.all(Radius.circular(14.0))),
++      child: TextButton(
++        onPressed: () => widgetParent.vSetInfoToCol(info),
++        child: Column(
++          children: <Widget>[
++            Expanded(
++              child: Row(children: <Widget>[
++                Expanded(child: _tile('姓名', info.strName, Icons.people)),
++                Expanded(child: _tile('市話', info.strTelPhone, Icons.phone)),
++              ]),
++            ),
++            Expanded(
++              child: Row(children: <Widget>[
++                Expanded(child: _tile('手機', info.strCelPhone, Icons.phone_iphone)),
++                Expanded(
++                    child: ListTile(
++                  title: const Text('紅利',
++                      style: TextStyle(fontWeight: FontWeight.w500)),
++                  subtitle: Text('${info.iPoint}'),
++                  leading: Icon(Icons.card_giftcard, color: Colors.blue[500]),
++                )),
++              ]),
++            ),
++          ],
+         ),
+       ),
+     );

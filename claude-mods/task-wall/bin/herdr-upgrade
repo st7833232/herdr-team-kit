@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""herdr-upgrade: update the claude/codex CLIs, then move idle team members onto the new binary (S-16).
+
+Usage: herdr-upgrade [--session NAME] [--team NAME] [--dry-run] [--no-update] [--self-test]
+  Run by the task wall's 一鍵復工 before it unmutes (members are muted and idle then), or by hand.
+  A member is restarted only when its pane runs an older binary than the CLI's current one, it is idle or done,
+  its pane is not focused, it is not restarting, and, unless already muted (stopped), it owns no in_progress work
+  and has no pending nudge. Restart = `/exit` in its pane, then the command `herdr-synapse resume --print` gives
+  (same harness session). A member not already muted is muted for the restart and unmuted after.
+Last stdout line is a one-line summary for the wall's toast. Exit 1 when any step failed.
+"""
+import json, os, re, subprocess, sys, time
+
+LOG = os.path.expanduser('~/.local/state/herdr-upgrade.log')
+KINDS = ('claude', 'codex')
+
+
+def sh(cmd, timeout=60, detach=False):
+    # detach: herdr takes any claude/codex in a pane's foreground group (or reporting via HERDR_* hooks) for that pane's agent,
+    # so `codex update` run from the wall pane made it "a codex agent not in any team" and broke who/unmute (seen 2026-11-13)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('HERDR_')} if detach else None
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, env=env, start_new_session=detach)
+        return r.returncode, r.stdout, r.stderr
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return -1, '', str(e)
+
+
+def log(msg):
+    print(msg)
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, 'a') as f:
+        f.write(f"{time.strftime('%F %T')} {msg}\n")
+
+
+def current_binary(kind):
+    """The file the CLI's PATH entry resolves to now (claude: versions/<v>, codex: releases/<v>/bin/codex)."""
+    for d in os.environ.get('PATH', '').split(':') + [os.path.expanduser('~/.local/bin')]:
+        p = os.path.join(d, kind)
+        if os.path.isfile(p):
+            return os.path.realpath(p)
+    return None
+
+
+def version_of(path):
+    m = re.search(r'/(?:versions|releases)/([^/]+)', path or '')
+    return m.group(1) if m else '?'
+
+
+def running_binary(pid):
+    code, out, _ = sh(['lsof', '-a', '-p', str(pid), '-d', 'txt', '-Fn'])
+    names = [l[1:] for l in out.splitlines() if l.startswith('n')] if code == 0 else []
+    return names[0] if names else None
+
+
+def eligible(m, focused, owns_work, stale):
+    """Why a member is skipped, or None when it may be restarted now."""
+    if m.get('kind') not in KINDS or not m.get('pane_id'):
+        return '不是 claude/codex'
+    if not stale:
+        return '已是新版'
+    if m.get('restarting'):
+        return '重啟中'
+    if m.get('agent_status') not in ('idle', 'done'):
+        return f"忙碌中（{m.get('agent_status')}）"
+    if m['pane_id'] in focused:
+        return 'pane 在前景'
+    if not m.get('muted_until'):
+        if owns_work:
+            return '有進行中的工作'
+        if m.get('pending_nudges'):
+            return '有待投遞的提醒'
+    return None
+
+
+def resume_command(printed, old_cmdline, kind):
+    """`claude --resume <id> ...  # in <dir>` → a shell line for the pane, keeping the old launch's --name."""
+    cmd, _, where = printed.strip().partition('  # in ')
+    name = re.search(r'--name\s+(\S+)', old_cmdline or '')
+    if kind == 'claude' and name and '--name' not in cmd:
+        cmd += f' --name {name.group(1)}'
+    return f"cd '{where.strip()}' && {cmd}" if where.strip() else cmd
+
+
+class Herdr:
+    def __init__(self, session, team):
+        self.h = ['herdr'] + (['--session', session] if session else [])
+        self.s = ['herdr-synapse'] + (['--session', session] if session else []) + (['--team', team] if team else [])
+
+    def herdr(self, *a, timeout=30):
+        return sh(self.h + list(a), timeout)
+
+    def syn(self, *a, timeout=60):
+        return sh(self.s + list(a), timeout)
+
+    def syn_json(self, *a):
+        code, out, err = self.syn(*a, '--json')
+        if code != 0:
+            raise RuntimeError(f"herdr-synapse {' '.join(a)}: {err.strip() or out.strip()}")
+        return json.loads(out)
+
+    def foreground(self, pane):
+        code, out, _ = self.herdr('pane', 'process-info', '--pane', pane)
+        if code != 0:
+            return None
+        # the group leader is the agent; foreground_processes also lists its children, e.g. a hook's node
+        pid = json.loads(out)['result']['process_info'].get('foreground_process_group_id')
+        if not pid:
+            return None
+        code, cmd, _ = sh(['ps', '-o', 'command=', '-p', str(pid)])
+        if code != 0:
+            return None
+        cmd = cmd.strip()
+        return {'pid': pid, 'cmdline': cmd, 'name': os.path.basename(cmd.split(' ', 1)[0]).lstrip('-')}
+
+
+def wait(pred, secs):
+    end = time.time() + secs
+    while time.time() < end:
+        v = pred()
+        if v:
+            return v
+        time.sleep(1)
+    return None
+
+
+def restart(hz, m, fg, current, dry):
+    name, pane, kind = m['name'], m['pane_id'], m['kind']
+    code, printed, err = hz.syn('resume', name, '--print')
+    if code != 0 or not printed.strip():
+        return f'resume --print failed: {err.strip()}'
+    line = resume_command(printed, fg.get('cmdline'), kind)
+    if dry:
+        log(f'  would restart {name} in {pane}: {line}')
+        return None
+    muted_here = not m.get('muted_until')
+    if muted_here:
+        hz.syn('mute', name, '--json')
+    try:
+        # re-check right before the exit: a nudge or the person may have woken it since the who above
+        fresh = next((x for x in hz.syn_json('who')['members'] if x['name'] == name), {})
+        if fresh.get('agent_status') not in ('idle', 'done'):
+            return f"woke up ({fresh.get('agent_status')}), left as is"
+        hz.herdr('pane', 'run', pane, '/exit')
+        if not wait(lambda: sh(['kill', '-0', str(fg['pid'])])[0] != 0, 30):
+            return 'old process did not exit in 30 s, left as is'
+        back = hz.foreground(pane)
+        if back and back.get('name') in KINDS:
+            return f"pane still runs {back.get('name')} after exit, not resumed"
+        hz.herdr('pane', 'run', pane, line)
+        new = wait(lambda: (lambda p: p if p and p.get('pid') != fg['pid'] and running_binary(p['pid']) == current else None)(hz.foreground(pane)), 60)
+        if not new:
+            return f'new {kind} did not start on {version_of(current)} within 60 s; check pane {pane}'
+        log(f'  {name}: {version_of(fg.get("binary"))} → {version_of(current)} (pid {new["pid"]}, {line.split(" && ")[-1][:60]})')
+        return None
+    finally:
+        if muted_here:
+            hz.syn('unmute', name, '--json')
+
+
+def update_clis(dry):
+    if dry:
+        return []
+    failed = []
+    for kind in KINDS:
+        before = current_binary(kind)
+        code, out, err = sh([kind, 'update'], timeout=600, detach=True)
+        after = current_binary(kind)
+        tail = (out.strip() or err.strip()).splitlines()[-1:] or ['']
+        log(f'{kind} update: exit {code}, {version_of(before)} → {version_of(after)}  {tail[0][:120]}')
+        if code != 0:
+            failed.append(f'{kind} update')
+    return failed
+
+
+def integrations(dry):
+    code, out, _ = sh(['herdr', 'integration', 'status'])
+    stale = [k for k in KINDS if re.search(rf'^{k}: outdated', out, re.M)]
+    for k in stale:
+        if dry:
+            log(f'would reinstall herdr integration {k}')
+        else:
+            c, _, e = sh(['herdr', 'integration', 'install', k])
+            log(f'herdr integration install {k}: exit {c} {e.strip()[:120]}')
+    return stale
+
+
+def main(argv):
+    args = {'--session': None, '--team': None}
+    flags = set()
+    it = iter(argv)
+    for a in it:
+        if a in args:
+            args[a] = next(it, None)
+        elif a in ('--dry-run', '--no-update'):
+            flags.add(a)
+        else:
+            print(__doc__)
+            return 2
+    dry = '--dry-run' in flags
+    log(f"herdr-upgrade start session={args['--session']} team={args['--team']} dry={dry}")
+    failed = [] if '--no-update' in flags else update_clis(dry)
+    current = {k: current_binary(k) for k in KINDS}
+    teams = [args['--team']] if args['--team'] else [t['team'] for t in Herdr(args['--session'], None).syn_json('teams')['teams'] if t.get('running')]
+    done, skipped = [], []
+    for team in teams:
+        hz = Herdr(args['--session'], team)
+        restarted = []
+        try:
+            members = hz.syn_json('who')['members']
+            work = hz.syn_json('work', 'list')['work']
+            code, out, _ = hz.herdr('pane', 'list')
+            focused = {p['pane_id'] for p in json.loads(out)['result']['panes'] if p.get('focused')} if code == 0 else set()
+        except (RuntimeError, ValueError, KeyError) as e:
+            failed.append(f'{team}: {e}')
+            continue
+        for m in members:
+            if m.get('kind') not in KINDS or not m.get('pane_id'):
+                continue
+            fg = hz.foreground(m['pane_id'])
+            if fg:
+                fg['binary'] = running_binary(fg['pid'])
+            if not fg or fg['name'] not in KINDS:
+                log(f"  {m['name']}: skip, pane 裡沒有 {m['kind']} 在跑")
+                continue
+            stale = bool(fg and fg['binary'] and current[m['kind']] and fg['binary'] != current[m['kind']])
+            owns = any(w.get('owner') == m['name'] and w.get('status') == 'in_progress' for w in work)
+            why = eligible(m, focused, owns, stale)
+            short = m['name'].replace(f'{team}-', '')
+            if why:
+                if why != '已是新版':
+                    skipped.append(f'{short}（{why}）')
+                log(f"  {m['name']}: skip, {why} ({version_of(fg and fg.get('binary'))})")
+                continue
+            err = restart(hz, m, fg, current[m['kind']], dry)
+            if err:
+                failed.append(f'{short}: {err}')
+                log(f"  {m['name']}: FAILED {err}")
+            else:
+                done.append(short)
+                restarted.append(short)
+        # the board shows member_restarted; without a word the manager takes it for a fault (seen 2026-11-13)
+        manager = next((m['name'] for m in members if m.get('manager')), None)
+        if restarted and manager and not dry:
+            hz.syn('post', f"自動換版：{'、'.join(restarted)} 已換到新版 CLI（同一個 session，不是故障）", '--to', manager, '--kind', 'note', '--json')
+    integrations(dry)
+    verb = '可換' if dry else '已換'
+    parts = [f"{verb} {'、'.join(done)}" if done else '沒有成員需要換版']
+    if skipped:
+        parts.append(f"略過 {'、'.join(skipped)}")
+    if failed:
+        parts.append(f"失敗 {'；'.join(failed)}")
+    summary = '換版：' + '；'.join(parts) + f"（claude {version_of(current['claude'])}・codex {version_of(current['codex'])}）"
+    log(summary)
+    return 1 if failed else 0
+
+
+def self_test():
+    m = {'name': 't-dev', 'kind': 'claude', 'pane_id': 'w1:p2', 'agent_status': 'idle', 'muted_until': None, 'pending_nudges': 0}
+    assert eligible(m, set(), False, True) is None
+    assert eligible(m, set(), False, False) == '已是新版'
+    assert eligible({**m, 'agent_status': 'working'}, set(), False, True).startswith('忙碌中')
+    assert eligible(m, {'w1:p2'}, False, True) == 'pane 在前景'
+    assert eligible(m, set(), True, True) == '有進行中的工作'
+    assert eligible({**m, 'muted_until': 'indefinite'}, set(), True, True) is None  # stopped mid-task: restart is safe
+    assert eligible({**m, 'pending_nudges': 1}, set(), False, True) == '有待投遞的提醒'
+    assert eligible({**m, 'kind': 'pi'}, set(), False, True) == '不是 claude/codex'
+    p = 'claude --resume abc --dangerously-skip-permissions  # in /r/x\n'
+    assert resume_command(p, 'claude --dangerously-skip-permissions --name t-dev', 'claude') == "cd '/r/x' && claude --resume abc --dangerously-skip-permissions --name t-dev"
+    assert resume_command('codex resume abc --yolo  # in /r', 'codex --yolo', 'codex') == "cd '/r' && codex resume abc --yolo"
+    assert version_of('/u/.local/share/claude/versions/2.1.323') == '2.1.323'
+    assert version_of('/u/.codex/packages/standalone/releases/0.167.1-aarch64-apple-darwin/bin/codex') == '0.167.1-aarch64-apple-darwin'
+    print('self-test ok')
+
+
+if __name__ == '__main__':
+    if '--self-test' in sys.argv:
+        self_test()
+        sys.exit(0)
+    sys.exit(main(sys.argv[1:]))

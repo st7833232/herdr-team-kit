@@ -1,0 +1,6 @@
+{
+  "name": "handoff",
+  "version": "0.1.5",
+  "description": "context 用到七成時在輸入框上方出現交接按鈕：寫交接摘要存檔、清空對話、把摘要當新對話第一句送出。herdr 團隊成員存到 <team_dir>/artifacts/<成員名>-handoff.md（不進 git，不擋 task guard）；其他 session 存進 docs/current-task-state.md 中本 session 的區塊；存檔後跑 claude update，若裝好的版本比執行中的新就 /exit，下次在同一資料夾開 claude 自動送出摘要接手（herdr 成員不 exit）",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,2045 @@
+diff --git a/lib/AddCustomer.dart b/lib/AddCustomer.dart
+index bf5a055..51a5a63 100644
+--- a/lib/AddCustomer.dart
++++ b/lib/AddCustomer.dart
+@@ -1,25 +1,25 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+-import 'package:toast/toast.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ 
+ class AddCustomer extends StatefulWidget {
+-  AddCustomer({Key key, this.dbMyDBHelper, this.dbHistory}) : super(key: key);
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
++  const AddCustomer(
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      : super(key: key);
++  final CustomerDBHelper dbMyDBHelper;
++  final HistoryDBHelper dbHistory;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+-    return _AddCustomer(dbMyDBHelper, dbHistory);
++    return _AddCustomer();
+   }
+ }
+ 
+ class _AddCustomer extends State<AddCustomer> {
+-  _AddCustomer(this._dbMyDBHelper, this._dbHistory);
+-
+-  CustomerDBHelper _dbMyDBHelper;
+-  HistoryDBHelper _dbHistory;
++  CustomerDBHelper get _dbMyDBHelper => widget.dbMyDBHelper;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+   final _form = GlobalKey<FormState>();
+   int _iID = 0;
+   String _strName = "";
+@@ -112,8 +112,9 @@ class _AddCustomer extends State<AddCustomer> {
+                       ),
+                     ),
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
+-                      _iID = int.tryParse(strValue);
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
++                      _iID = int.tryParse(strValue) ?? 0;
+                     },
+                   ),
+                 ),
+@@ -145,7 +146,8 @@ class _AddCustomer extends State<AddCustomer> {
+                       ),
+                     ),
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
+                       _strName = strValue;
+                     },
+                   ),
+@@ -178,8 +180,9 @@ class _AddCustomer extends State<AddCustomer> {
+                       ),
+                     ),
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
+-                      _iPoint = int.tryParse(strValue);
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
++                      _iPoint = int.tryParse(strValue) ?? 0;
+                     },
+                   ),
+                 ),
+@@ -202,7 +205,8 @@ class _AddCustomer extends State<AddCustomer> {
+                     keyboardType: TextInputType.phone,
+                     controller: _controllerTelFirst,
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
+                       _strTelFirst = strValue;
+                     },
+                     decoration: InputDecoration(
+@@ -231,7 +235,8 @@ class _AddCustomer extends State<AddCustomer> {
+                     keyboardType: TextInputType.phone,
+                     controller: _controllerTelLast,
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
+                       _strTelLast = strValue;
+                     },
+                     decoration: InputDecoration(
+@@ -261,7 +266,8 @@ class _AddCustomer extends State<AddCustomer> {
+                     keyboardType: TextInputType.phone,
+                     controller: _controllerCelPhone,
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
+                       _strCellPhone = strValue;
+                     },
+                     decoration: InputDecoration(
+@@ -290,7 +296,8 @@ class _AddCustomer extends State<AddCustomer> {
+                     keyboardType: TextInputType.name,
+                     controller: _controllerAddress,
+                     style: TextStyle(fontSize: 20),
+-                    onSaved: (String strValue) {
++                    onSaved: (String? strNullable) {
++                      final String strValue = strNullable ?? '';
+                       _strAddress = strValue;
+                     },
+                     decoration: InputDecoration(
+@@ -324,8 +331,8 @@ class _AddCustomer extends State<AddCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   bool bOK = false;
+                   if (_iID == 0 || _strName.isEmpty) {
+                     bOK = false;
+@@ -357,18 +364,15 @@ class _AddCustomer extends State<AddCustomer> {
+                         _dbMyDBHelper.bInsertData(info);
+                         _dbHistory.bInsertData(info, CommandType.Insert);
+                         vInitial();
+-                        Toast.show("輸入正確", context,
+-                            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                        Fluttertoast.showToast(msg: "輸入正確", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       } else {
+                         _controllerID.clear();
+                         _iID = 0;
+-                        Toast.show("已有相同會員ID，請重新輸入", context,
+-                            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                        Fluttertoast.showToast(msg: "已有相同會員ID，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       }
+                     });
+                   } else {
+-                    Toast.show("輸入資料有誤，請重新輸入", context,
+-                        duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                    Fluttertoast.showToast(msg: "輸入資料有誤，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                   }
+                 }
+               },
+@@ -386,8 +390,8 @@ class _AddCustomer extends State<AddCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   vInitial();
+                 }
+               },
+diff --git a/lib/DataDB.dart b/lib/DataDB.dart
+index 9993b06..d1c682f 100644
+--- a/lib/DataDB.dart
++++ b/lib/DataDB.dart
+@@ -1,8 +1,8 @@
+ import 'dart:io';
++import 'package:intl/intl.dart';
+ import 'package:path/path.dart';
+ import 'package:sqflite/sqflite.dart';
+ import 'package:path_provider/path_provider.dart';
+-import 'package:jiffy/jiffy.dart';
+ 
+ const String InsertCommand =
+     "INSERT INTO CUSTOMERINFO(ID, NAME, TELEPHONE, CELLPHONE, POINT, ADDRESS) VALUES(?, ?, ?, ?, ?, ?)";
+@@ -22,14 +22,36 @@ enum CommandType {
+   Delete,
+ }
+ 
++/// 歷程時間一律記錄台灣時間（UTC+8，台灣沒有日光節約時間），與手機時區無關。
++/// [now] 只給測試注入用。
++String strTaiwanTime([DateTime? now]) {
++  final DateTime taiwan =
++      (now ?? DateTime.now()).toUtc().add(const Duration(hours: 8));
++  return DateFormat('yyyy-MM-dd HH:mm:ss').format(taiwan);
++}
++
++/// 從 DB 讀出的欄位轉成 int；舊資料可能是字串或 null，轉不了就是 0。
++int iFromDB(Object? value) =>
++    value is int ? value : int.tryParse('${value ?? ''}') ?? 0;
++
++/// 從 DB 讀出的欄位轉成 String；null 視為空字串。
++String strFromDB(Object? value) => value == null ? '' : value.toString();
++
++/// 沒帶 [path] 時用 App 文件目錄下的 [dbName]（既有資料的位置，不可改）。
++Future<String> _strDBPath(String dbName, String? path) async {
++  if (path != null) return path;
++  Directory documentsDirectory = await getApplicationDocumentsDirectory();
++  return join(documentsDirectory.path, dbName);
++}
++
+ class CustomerInfo {
+-  int iSerialNumber;
+-  int iID;
+-  String strName;
+-  String strTelPhone;
+-  String strCelPhone;
+-  int iPoint;
+-  String strAddress;
++  int iSerialNumber = 0;
++  int iID = 0;
++  String strName = "";
++  String strTelPhone = "";
++  String strCelPhone = "";
++  int iPoint = 0;
++  String strAddress = "";
+ 
+   void vReset() {
+     iSerialNumber = 0;
+@@ -41,8 +63,8 @@ class CustomerInfo {
+     strAddress = "";
+   }
+ 
+-  void vSetData(int iID, String strName, String strTelPhone, String strCelPhone,
+-      int iPoint, String strAddress, int iSerialNumber) {
++  void vSetData(int? iID, String? strName, String? strTelPhone,
++      String? strCelPhone, int? iPoint, String? strAddress, int? iSerialNumber) {
+     if (iSerialNumber != null) {
+       this.iSerialNumber = iSerialNumber;
+     }
+@@ -68,17 +90,17 @@ class CustomerInfo {
+ }
+ 
+ class HistoryInfo extends CustomerInfo {
+-  String strCommand;
+-  String strTime;
++  String strCommand = "";
++  String strTime = "";
+ 
+   void vSetHisData(
+-      int iID,
+-      String strName,
+-      String strTelPhone,
+-      String strCelPhone,
+-      int iPoint,
+-      String strAddress,
+-      int iSerialNumber,
++      int? iID,
++      String? strName,
++      String? strTelPhone,
++      String? strCelPhone,
++      int? iPoint,
++      String? strAddress,
++      int? iSerialNumber,
+       String strCommand,
+       String strTime) {
+     super.vSetData(iID, strName, strTelPhone, strCelPhone, iPoint, strAddress,
+@@ -87,263 +109,330 @@ class HistoryInfo extends CustomerInfo {
+     this.strTime = strTime;
+   }
+ 
++  @override
+   void vReset() {
+     super.vReset();
+-    strCommand ="";
++    strCommand = "";
+     strTime = "";
+   }
+ }
+ 
+ class CustomerDBHelper {
+-  Database _dbCustomer;
++  Database? _dbCustomer;
+ 
+-  Future<Database> vInitDB() async {
+-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-    String path = join(documentsDirectory.path, 'CustomerInfo.db');
+-    _dbCustomer = await openDatabase(path, version: 1,
++  /// 已開啟的 DB；未開啟或已關閉時為 null。
++  Database? get _db {
++    final Database? db = _dbCustomer;
++    return (db != null && db.isOpen) ? db : null;
++  }
++
++  /// 已開啟時直接回傳；關閉後（例如匯入）再呼叫會重新開啟。
++  /// [factory]、[path] 只給測試注入用。
++  Future<Database> vInitDB({DatabaseFactory? factory, String? path}) async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) return db;
++    final String strPath = await _strDBPath('CustomerInfo.db', path);
++    return _dbCustomer = await (factory ?? databaseFactory).openDatabase(
++      strPath,
++      options: OpenDatabaseOptions(
++        version: 1,
+         onCreate: (Database db, int version) async {
+-      await db.execute(
+-          'CREATE TABLE CUSTOMERINFO (SerialNumber INTEGER primary key, ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT)');
+-    }, onOpen: (Database db) async {
+-      String strTest = 'Customerdb version ${await db.getVersion()}';
+-      print(strTest);
+-    });
+-    return _dbCustomer;
++          await db.execute(
++              'CREATE TABLE CUSTOMERINFO (SerialNumber INTEGER primary key, ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT)');
++        },
++        onOpen: (Database db) async {
++          String strTest = 'Customerdb version ${await db.getVersion()}';
++          print(strTest);
++        },
++      ),
++    );
+   }
+ 
+-  void vCloseDB() async {
+-    if (_dbCustomer.isOpen) await _dbCustomer.close();
++  Future<void> vCloseDB() async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) await db.close();
+   }
+ 
+   String strGetDBPath() {
+-    String strPath = "";
+-    if (_dbCustomer != null) {
+-      strPath = _dbCustomer.path;
+-    }
+-    return strPath;
++    return _dbCustomer?.path ?? "";
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bInsertData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer.rawInsert(InsertCommand, [
+-        infoDataInfo.iID.toString(),
+-        infoDataInfo.strName,
+-        infoDataInfo.strTelPhone,
+-        infoDataInfo.strCelPhone,
+-        infoDataInfo.iPoint.toString(),
+-        infoDataInfo.strAddress
+-      ]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db.rawInsert(InsertCommand, [
++      infoDataInfo.iID.toString(),
++      infoDataInfo.strName,
++      infoDataInfo.strTelPhone,
++      infoDataInfo.strCelPhone,
++      infoDataInfo.iPoint.toString(),
++      infoDataInfo.strAddress
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bUpdateData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer.rawUpdate(UpdateCommand, [
+-        infoDataInfo.iID.toString(),
+-        infoDataInfo.strName,
+-        infoDataInfo.strTelPhone,
+-        infoDataInfo.strCelPhone,
+-        infoDataInfo.iPoint.toString(),
+-        infoDataInfo.strAddress,
+-        infoDataInfo.iSerialNumber.toString()
+-      ]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db.rawUpdate(UpdateCommand, [
++      infoDataInfo.iID.toString(),
++      infoDataInfo.strName,
++      infoDataInfo.strTelPhone,
++      infoDataInfo.strCelPhone,
++      infoDataInfo.iPoint.toString(),
++      infoDataInfo.strAddress,
++      infoDataInfo.iSerialNumber.toString()
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bDeleteData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer
+-          .rawDelete(DeleteCommand, [infoDataInfo.iSerialNumber.toString()]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db
++        .rawDelete(DeleteCommand, [infoDataInfo.iSerialNumber.toString()]);
+   }
+ 
+-  Future<List<Map>> listGetRecords(CustomerInfo infoDataInfo) async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = "";
+-      if (0 != infoDataInfo.iID) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE ID=" +
+-            infoDataInfo.iID.toString();
+-      } else if (infoDataInfo.strName.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE NAME like'%" +
+-            infoDataInfo.strName +
+-            "%'";
+-      } else if (infoDataInfo.strTelPhone.isNotEmpty &&
+-          infoDataInfo.strTelPhone.length > 1) {
+-        List<String> result = infoDataInfo.strTelPhone.split('-');
+-        String strSearch = "";
+-        if (null != result && result.isNotEmpty && result.length >= 2) {
+-          strSearch = result[0] + result[1];
+-        }
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE TELEPHONE like'%" +
+-            strSearch +
+-            "%'";
+-      } else if (infoDataInfo.strCelPhone.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE CELLPHONE like'%" +
+-            infoDataInfo.strCelPhone +
+-            "%'";
+-      } else if (infoDataInfo.strAddress.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE ADDRESS like'%" +
+-            infoDataInfo.strAddress +
+-            "%'";
++  Future<List<Map<String, Object?>>> listGetRecords(
++      CustomerInfo infoDataInfo) async {
++    final Database? db = _db;
++    if (db == null) return [];
++    String strCommand = "";
++    if (0 != infoDataInfo.iID) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ID=" +
++          infoDataInfo.iID.toString();
++    } else if (infoDataInfo.strName.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE NAME like'%" +
++          infoDataInfo.strName +
++          "%'";
++    } else if (infoDataInfo.strTelPhone.isNotEmpty &&
++        infoDataInfo.strTelPhone.length > 1) {
++      List<String> result = infoDataInfo.strTelPhone.split('-');
++      String strSearch = "";
++      if (result.length >= 2) {
++        strSearch = result[0] + result[1];
+       }
+-      if (strCommand.length > 0)
+-        listData = await _dbCustomer.rawQuery(strCommand);
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE TELEPHONE like'%" +
++          strSearch +
++          "%'";
++    } else if (infoDataInfo.strCelPhone.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE CELLPHONE like'%" +
++          infoDataInfo.strCelPhone +
++          "%'";
++    } else if (infoDataInfo.strAddress.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ADDRESS like'%" +
++          infoDataInfo.strAddress +
++          "%'";
+     }
+-    return listData;
++    if (strCommand.isEmpty) return [];
++    return await db.rawQuery(strCommand);
+   }
+ 
+-  Future<List<Map>> listGetAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      listData = await _dbCustomer.query('CUSTOMERINFO');
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return [];
++    return await db.query('CUSTOMERINFO');
+   }
+ 
+-  Future<List<Map>> listDeleteAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      CustomerInfo info = new CustomerInfo();
+-      await _dbCustomer.query('CUSTOMERINFO').then((value) => {
+-            if (value.length > 0)
+-              {
+-                value.forEach((element) {
+-                  element.forEach((key, value) {
+-                    switch (key) {
+-                      case "SerialNumber":
+-                        info.iSerialNumber = value;
+-                        break;
+-                    }
+-                  });
+-                  this.bDeleteData(info);
+-                })
+-              }
+-          });
++  Future<void> listDeleteAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return;
++    final List<Map<String, Object?>> value =
++        await db.query('CUSTOMERINFO');
++    for (final element in value) {
++      CustomerInfo info = CustomerInfo();
++      info.iSerialNumber = element["SerialNumber"] as int;
++      await bDeleteData(info);
+     }
+-    return listData;
+   }
+ }
+ 
+ class HistoryDBHelper {
+-  Database _dbCustomer;
++  Database? _dbCustomer;
+ 
+-  Future<Database> vInitDB() async {
+-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-    String path = join(documentsDirectory.path, 'HistoryInfo.db');
+-    _dbCustomer = await openDatabase(path, version: 1,
++  /// 已開啟的 DB；未開啟或已關閉時為 null。
++  Database? get _db {
++    final Database? db = _dbCustomer;
++    return (db != null && db.isOpen) ? db : null;
++  }
++
++  DatabaseFactory? _factory;
++  String? _path;
++
++  /// 修正前備份用的複製函式；只給測試替換成會失敗的版本。
++  Future<void> Function(String strSource, String strTarget) copyFileForBackup =
++      (strSource, strTarget) async {
++    await File(strSource).copy(strTarget);
++  };
++
++  /// 已開啟時直接回傳；關閉後（例如匯入）再呼叫會重新開啟，
++  /// 並在回傳前完成 Q2 舊歷程回溯修正（計畫 5.1）。
++  /// [factory]、[path] 只給測試注入用；重新開啟時沿用第一次的值。
++  Future<Database> vInitDB({DatabaseFactory? factory, String? path}) async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) return db;
++    _factory = factory ?? _factory;
++    _path = path ?? _path;
++    final String strPath = await _strDBPath('HistoryInfo.db', _path);
++    Database dbOpen = await _openDB(strPath);
++    dbOpen = await _dbMigrateTaiwanTime(dbOpen, strPath);
++    return _dbCustomer = dbOpen;
++  }
++
++  Future<Database> _openDB(String strPath) {
++    return (_factory ?? databaseFactory).openDatabase(
++      strPath,
++      options: OpenDatabaseOptions(
++        version: 1,
+         onCreate: (Database db, int version) async {
+-      await db.execute(
+-          'CREATE TABLE HISTORYINFO (SerialNumber INTEGER primary key, COMMAND TEXT , ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT, TIME TEXT)');
+-    }, onOpen: (Database db) async {
+-      String strTest = 'Historydb version ${await db.getVersion()}';
+-      print(strTest);
++          await db.execute(
++              'CREATE TABLE HISTORYINFO (SerialNumber INTEGER primary key, COMMAND TEXT , ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT, TIME TEXT)');
++          // 全新安裝沒有舊紀錄，直接標記已修正（計畫 5.1 D-d）。
++          await db.execute(_strCreateTZMigration);
++          await db.insert('TZ_MIGRATION', {
++            'ID': 1,
++            'STATUS': 'done',
++            'CUTOFF': 0,
++            'DONE_TIME': strTaiwanTime(),
++          });
++        },
++        onOpen: (Database db) async {
++          String strTest = 'Historydb version ${await db.getVersion()}';
++          print(strTest);
++        },
++      ),
++    );
++  }
++
++  static const String _strCreateTZMigration =
++      'CREATE TABLE IF NOT EXISTS TZ_MIGRATION (ID INTEGER PRIMARY KEY CHECK (ID = 1), STATUS TEXT, CUTOFF INTEGER, DONE_TIME TEXT)';
++
++  /// Q2 舊歷程回溯修正：舊紀錄是「手機本地時間＋8h」，假設舊使用者都在台灣，一律減 8 小時。
++  /// 只修 SerialNumber <= CUTOFF 的紀錄，延後修正時不會誤改新紀錄。回傳目前開著的 DB。
++  Future<Database> _dbMigrateTaiwanTime(Database db, String strPath) async {
++    await db.execute(_strCreateTZMigration);
++    List<Map<String, Object?>> listMark =
++        await db.query('TZ_MIGRATION', where: 'ID = 1');
++    if (listMark.isNotEmpty && listMark.first['STATUS'] == 'done') return db;
++
++    int iCutoff;
++    if (listMark.isEmpty) {
++      iCutoff = iFromDB((await db.rawQuery(
++              'SELECT MAX(SerialNumber) AS M FROM HISTORYINFO'))
++          .first['M']);
++      await db.insert('TZ_MIGRATION',
++          {'ID': 1, 'STATUS': 'pending', 'CUTOFF': iCutoff});
++    } else {
++      iCutoff = iFromDB(listMark.first['CUTOFF']);
++    }
++
++    if (iCutoff > 0 && strPath != inMemoryDatabasePath) {
++      // 先 close 再複製，避免複製到寫一半的檔案（計畫 5.1 D-c）。
++      await db.close();
++      final String strBackup =
++          '$strPath.bak-before-tz-${DateFormat('yyyyMMddHHmmss').format(DateTime.now().toUtc().add(const Duration(hours: 8)))}';
++      bool bBackupOK = true;
++      try {
++        await copyFileForBackup(strPath, strBackup);
++        for (final String strSuffix in ['-wal', '-shm', '-journal']) {
++          if (await File('$strPath$strSuffix').exists()) {
++            await copyFileForBackup('$strPath$strSuffix', '$strBackup$strSuffix');
++          }
++        }
++      } catch (e) {
++        bBackupOK = false;
++        print('歷程時間回溯修正：備份失敗，這次不修正，下次開啟再試。$e');
++      }
++      db = await _openDB(strPath);
++      if (!bBackupOK) return db;
++    }
++
++    await db.transaction((txn) async {
++      const String strShifted =
++          "strftime('%Y-%m-%d %H:%M:%S', TIME, '-8 hours')";
++      final int iBad = iFromDB((await txn.rawQuery(
++              'SELECT COUNT(*) AS C FROM HISTORYINFO WHERE SerialNumber <= ? AND $strShifted IS NULL',
++              [iCutoff]))
++          .first['C']);
++      final int iFixed = await txn.rawUpdate(
++          'UPDATE HISTORYINFO SET TIME = $strShifted WHERE SerialNumber <= ? AND $strShifted IS NOT NULL',
++          [iCutoff]);
++      await txn.update('TZ_MIGRATION',
++          {'STATUS': 'done', 'DONE_TIME': strTaiwanTime()},
++          where: 'ID = 1');
++      print('歷程時間回溯修正：修正 $iFixed 筆，無法解析 $iBad 筆（未修改）。');
+     });
+-    return _dbCustomer;
++    return db;
+   }
+ 
+-  void vCloseDB() async {
+-    if (_dbCustomer.isOpen) await _dbCustomer.close();
++  Future<void> vCloseDB() async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) await db.close();
+   }
+ 
+   String strGetDBPath() {
+-    String strPath = "";
+-    if (_dbCustomer != null) {
+-      strPath = _dbCustomer.path;
+-    }
+-    return strPath;
++    return _dbCustomer?.path ?? "";
+   }
+ 
+-  Future<int> bInsertData(CustomerInfo info, CommandType iType) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = '';
+-      switch (iType) {
+-        case CommandType.Insert:
+-          strCommand = "新增";
+-          break;
+-        case CommandType.Update:
+-          strCommand = "更新";
+-          break;
+-        case CommandType.Delete:
+-          strCommand = "刪除";
+-          break;
+-      }
+-      if (strCommand.isNotEmpty) {
+-        var varTime = Jiffy()..add(hours: 8);
+-        String strTime = varTime.format('yyyy-MM-dd HH:mm:ss');
+-        return await _dbCustomer.rawInsert(InsertHistoryCommand, [
+-          strCommand,
+-          info.iID.toString(),
+-          info.strName,
+-          info.strTelPhone,
+-          info.strCelPhone,
+-          info.iPoint.toString(),
+-          info.strAddress,
+-          strTime
+-        ]);
+-      }
++  /// DB 未開啟時回傳 -1。[now] 只給測試注入用。
++  Future<int> bInsertData(CustomerInfo info, CommandType iType,
++      {DateTime? now}) async {
++    final Database? db = _db;
++    if (db == null) return -1;
++    String strCommand = '';
++    switch (iType) {
++      case CommandType.Insert:
++        strCommand = "新增";
++        break;
++      case CommandType.Update:
++        strCommand = "更新";
++        break;
++      case CommandType.Delete:
++        strCommand = "刪除";
++        break;
+     }
+-    return iId;
++    return await db.rawInsert(InsertHistoryCommand, [
++      strCommand,
++      info.iID.toString(),
++      info.strName,
++      info.strTelPhone,
++      info.strCelPhone,
++      info.iPoint.toString(),
++      info.strAddress,
++      strTaiwanTime(now)
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bDeleteData(int iSerialNumber) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer
+-          .rawDelete(DeleteHistoryCommand, [iSerialNumber.toString()]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db
++        .rawDelete(DeleteHistoryCommand, [iSerialNumber.toString()]);
+   }
+ 
+-  Future<List<Map>> listGetAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      listData =
+-          await _dbCustomer.query('HISTORYINFO', orderBy: "SerialNumber DESC");
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return [];
++    return await db
++        .query('HISTORYINFO', orderBy: "SerialNumber DESC");
+   }
+ 
+-  Future<List<Map>> listGetDataById(int iID) async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = "";
+-      if (0 != iID) {
+-        strCommand = "SELECT * FROM HISTORYINFO WHERE ID=" + iID.toString();
+-      }
+-      if (strCommand.length > 0)
+-        listData = await _dbCustomer.rawQuery(strCommand);
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetDataById(int iID) async {
++    final Database? db = _db;
++    if (db == null || 0 == iID) return [];
++    return await db
++        .rawQuery("SELECT * FROM HISTORYINFO WHERE ID=" + iID.toString());
+   }
+ 
+-  Future<List<Map>> listDeleteAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      int iSerialNumber;
+-      await _dbCustomer.query('HISTORYINFO').then((value) => {
+-            if (value.length > 0)
+-              {
+-                value.forEach((element) {
+-                  element.forEach((key, value) {
+-                    switch (key) {
+-                      case "SerialNumber":
+-                        iSerialNumber = value;
+-                        break;
+-                    }
+-                  });
+-                  this.bDeleteData(iSerialNumber);
+-                })
+-              }
+-          });
++  Future<void> listDeleteAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return;
++    final List<Map<String, Object?>> value =
++        await db.query('HISTORYINFO');
++    for (final element in value) {
++      await bDeleteData(element["SerialNumber"] as int);
+     }
+-    return listData;
+   }
+ }
+diff --git a/lib/MyDrawer.dart b/lib/MyDrawer.dart
+index 0e87f9e..64168d7 100644
+--- a/lib/MyDrawer.dart
++++ b/lib/MyDrawer.dart
+@@ -17,34 +17,24 @@ class MyDrawerMenu extends StatefulWidget {
+ }
+ 
+ class _MyDrawerMenu extends State<MyDrawerMenu> {
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
+-  List<ScreenHiddenDrawer> listItem;
++  final CustomerDBHelper dbMyDBHelper = CustomerDBHelper();
++  final HistoryDBHelper dbHistory = HistoryDBHelper();
++  late final List<ScreenHiddenDrawer> listItem;
++  // R3：兩個 DB 都開好才建立畫面，避免畫面在 DB 開啟前就查詢。
++  late final Future<void> _futureInitDB;
+ 
+   @override
+   void dispose() {
+     // TODO: implement dispose
+     super.dispose();
+-    if (null != dbMyDBHelper) {
+-      dbMyDBHelper.vCloseDB();
+-    }
+-    if (null != dbHistory) {
+-      dbHistory.vCloseDB();
+-    }
++    dbMyDBHelper.vCloseDB();
++    dbHistory.vCloseDB();
+   }
+ 
+   @override
+   void initState() {
+     super.initState();
+-    if (null == dbMyDBHelper) dbMyDBHelper = new CustomerDBHelper();
+-    if (null == dbHistory) dbHistory = new HistoryDBHelper();
+-
+-    if (dbMyDBHelper != null) {
+-      dbMyDBHelper.vInitDB();
+-    }
+-    if (dbHistory != null) {
+-      dbHistory.vInitDB();
+-    }
++    _futureInitDB = Future.wait([dbMyDBHelper.vInitDB(), dbHistory.vInitDB()]);
+ 
+     listItem = [
+       ScreenHiddenDrawer(
+@@ -136,11 +126,26 @@ class _MyDrawerMenu extends State<MyDrawerMenu> {
+       onTap: () {
+         FocusScope.of(context).requestFocus(FocusNode());
+       },
+-      child: HiddenDrawerMenu(
+-        initPositionSelected: 2,
+-        screens: listItem,
+-        backgroundColorMenu: Colors.cyan,
+-        slidePercent: 30,
++      child: FutureBuilder<void>(
++        future: _futureInitDB,
++        builder: (context, snapshot) {
++          if (snapshot.hasError) {
++            return Scaffold(
++              body: Center(child: Text('資料庫開啟失敗：${snapshot.error}')),
++            );
++          }
++          if (snapshot.connectionState != ConnectionState.done) {
++            return const Scaffold(
++              body: Center(child: CircularProgressIndicator()),
++            );
++          }
++          return HiddenDrawerMenu(
++            initPositionSelected: 2,
++            screens: listItem,
++            backgroundColorMenu: Colors.cyan,
++            slidePercent: 30,
++          );
++        },
+       ),
+     );
+     //HiddenDrawerMenu(
+diff --git a/lib/SearchCustomer.dart b/lib/SearchCustomer.dart
+index 89a4b77..9659c15 100644
+--- a/lib/SearchCustomer.dart
++++ b/lib/SearchCustomer.dart
+@@ -3,25 +3,24 @@ import 'package:flutter/services.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ 
+-import 'package:toast/toast.dart';
+-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ 
+ class SearchCustomer extends StatefulWidget {
+-  SearchCustomer({Key key, this.dbMyDBHelper, this.dbHistory}) : super(key: key);
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
++  const SearchCustomer(
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      : super(key: key);
++  final CustomerDBHelper dbMyDBHelper;
++  final HistoryDBHelper dbHistory;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+-    return _SearchCustomer(dbMyDBHelper, dbHistory);
++    return _SearchCustomer();
+   }
+ }
+ 
+ class _SearchCustomer extends State<SearchCustomer> {
+-  _SearchCustomer(this._dbMyDBHelper, this._dbHistory);
+-
+-  CustomerDBHelper _dbMyDBHelper;
+-  HistoryDBHelper _dbHistory;
++  CustomerDBHelper get _dbMyDBHelper => widget.dbMyDBHelper;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+   final _form = GlobalKey<FormState>();
+   int _iSerialNumber = 0;
+   int _iID = 0;
+@@ -79,7 +78,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+         _controllerName.text = info.strName;
+         _controllerPoint.text = info.iPoint.toString();
+         List<String> result = info.strTelPhone.split('-');
+-        if (null != result && result.isNotEmpty && result.length >= 2) {
++        if (result.isNotEmpty && result.length >= 2) {
+           _controllerTelFirst.text = result[0];
+           _controllerTelLast.text = result[1];
+         }
+@@ -91,7 +90,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+     _dbMyDBHelper.listGetRecords(info).then((value) {
+-      if (null == value || value.isEmpty) {
++      if (value.isEmpty) {
+       } else {
+         setState(() {
+           _listData.clear();
+@@ -100,33 +99,32 @@ class _SearchCustomer extends State<SearchCustomer> {
+             element.forEach((key, value) {
+               switch (key) {
+                 case "SerialNumber":
+-                  info.iSerialNumber = value;
++                  info.iSerialNumber = iFromDB(value);
+                   break;
+                 case "ID":
+-                  info.iID = value;
++                  info.iID = iFromDB(value);
+                   break;
+                 case "NAME":
+-                  info.strName = value;
++                  info.strName = strFromDB(value);
+                   break;
+                 case "TELEPHONE":
+-                  info.strTelPhone = value;
++                  info.strTelPhone = strFromDB(value);
+                   break;
+                 case "CELLPHONE":
+-                  info.strCelPhone = value;
++                  info.strCelPhone = strFromDB(value);
+                   break;
+                 case "POINT":
+-                  info.iPoint = value;
++                  info.iPoint = iFromDB(value);
+                   break;
+                 case "ADDRESS":
+-                  info.strAddress = value;
++                  info.strAddress = strFromDB(value);
+                   break;
+               }
+             });
+             _listData.add(info);
+           });
+         });
+-        Toast.show("已查詢${value.length}名會員", context,
+-            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++        Fluttertoast.showToast(msg: "已查詢${value.length}名會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+       }
+     });
+   }
+@@ -208,11 +206,9 @@ class _SearchCustomer extends State<SearchCustomer> {
+                     ),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
+-                    _iID = int.tryParse(strValue);
+-                    if (null == _iID) {
+-                      _iID = 0;
+-                    }
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
++                    _iID = int.tryParse(strValue) ?? 0;
+                   },
+                 ),
+               ),
+@@ -251,7 +247,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                     ),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strName = strValue;
+                   },
+                 ),
+@@ -284,11 +281,9 @@ class _SearchCustomer extends State<SearchCustomer> {
+                     ),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
+-                    _iPoint = int.tryParse(strValue);
+-                    if (null == _iPoint) {
+-                      _iPoint = 0;
+-                    }
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
++                    _iPoint = int.tryParse(strValue) ?? 0;
+                   },
+                 ),
+               ),
+@@ -318,7 +313,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strTelFirst = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -354,7 +350,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strTelLast = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -391,7 +388,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strCellPhone = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -427,7 +425,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strAddress = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -460,8 +459,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+ 
+                   CustomerInfo info = new CustomerInfo();
+                   info.vReset();
+@@ -474,9 +473,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       _strAddress,
+                       null);
+                   _dbMyDBHelper.listGetRecords(info).then((value) {
+-                    if (null == value || value.isEmpty) {
+-                      Toast.show("找不到此會員", context,
+-                          duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                    if (value.isEmpty) {
++                      Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+                         _listData.clear();
+                       });
+@@ -488,33 +486,32 @@ class _SearchCustomer extends State<SearchCustomer> {
+                           element.forEach((key, value) {
+                             switch (key) {
+                               case "SerialNumber":
+-                                info.iSerialNumber = value;
++                                info.iSerialNumber = iFromDB(value);
+                                 break;
+                               case "ID":
+-                                info.iID = value;
++                                info.iID = iFromDB(value);
+                                 break;
+                               case "NAME":
+-                                info.strName = value;
++                                info.strName = strFromDB(value);
+                                 break;
+                               case "TELEPHONE":
+-                                info.strTelPhone = value;
++                                info.strTelPhone = strFromDB(value);
+                                 break;
+                               case "CELLPHONE":
+-                                info.strCelPhone = value;
++                                info.strCelPhone = strFromDB(value);
+                                 break;
+                               case "POINT":
+-                                info.iPoint = value;
++                                info.iPoint = iFromDB(value);
+                                 break;
+                               case "ADDRESS":
+-                                info.strAddress = value;
++                                info.strAddress = strFromDB(value);
+                                 break;
+                             }
+                           });
+                           _listData.add(info);
+                         });
+                       });
+-                      Toast.show("已查詢${value.length}名會員", context,
+-                          duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                      Fluttertoast.showToast(msg: "已查詢${value.length}名會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                     }
+                   });
+                 }
+@@ -533,8 +530,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   bool bOK = false;
+                   if (_iID == 0 || _strName.isEmpty) {
+                     bOK = false;
+@@ -563,17 +560,14 @@ class _SearchCustomer extends State<SearchCustomer> {
+                         _iSerialNumber);
+                     _dbMyDBHelper.listGetRecords(info).then((value) {
+                       if (value.isEmpty) {
+-                        Toast.show("無相關資料", context,
+-                            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                        Fluttertoast.showToast(msg: "無相關資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       } else {
+                         _dbMyDBHelper.bUpdateData(info).then((value) {
+                           if (value >= 0) {
+                             _dbHistory.bInsertData(info, CommandType.Update);
+-                            Toast.show("已更新資料", context,
+-                                duration: Toast.LENGTH_SHORT,
+-                                gravity: Toast.TOP);
++                            Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                             _dbMyDBHelper.listGetRecords(info).then((value) {
+-                              if (value != null && value.isNotEmpty) {
++                              if (value.isNotEmpty) {
+                                 setState(() {
+                                   _listData.clear();
+                                   value.forEach((element) {
+@@ -581,25 +575,25 @@ class _SearchCustomer extends State<SearchCustomer> {
+                                     element.forEach((key, value) {
+                                       switch (key) {
+                                         case "SerialNumber":
+-                                          info.iSerialNumber = value;
++                                          info.iSerialNumber = iFromDB(value);
+                                           break;
+                                         case "ID":
+-                                          info.iID = value;
++                                          info.iID = iFromDB(value);
+                                           break;
+                                         case "NAME":
+-                                          info.strName = value;
++                                          info.strName = strFromDB(value);
+                                           break;
+                                         case "TELEPHONE":
+-                                          info.strTelPhone = value;
++                                          info.strTelPhone = strFromDB(value);
+                                           break;
+                                         case "CELLPHONE":
+-                                          info.strCelPhone = value;
++                                          info.strCelPhone = strFromDB(value);
+                                           break;
+                                         case "POINT":
+-                                          info.iPoint = value;
++                                          info.iPoint = iFromDB(value);
+                                           break;
+                                         case "ADDRESS":
+-                                          info.strAddress = value;
++                                          info.strAddress = strFromDB(value);
+                                           break;
+                                       }
+                                     });
+@@ -614,8 +608,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       }
+                     });
+                   } else {
+-                    Toast.show("輸入資料有誤，請重新輸入", context,
+-                        duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                    Fluttertoast.showToast(msg: "輸入資料有誤，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                   }
+                 }
+               },
+@@ -633,10 +626,10 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   vInitial();
+-                  if (null != _listData && _listData.isNotEmpty) {
++                  if (_listData.isNotEmpty) {
+                     setState(() {
+                       _listData.clear();
+                     });
+@@ -657,9 +650,9 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
+-                  if (null != _iSerialNumber && 0 != _iSerialNumber) {
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
++                  if (0 != _iSerialNumber) {
+                     showDialog(
+                       context: context,
+                       builder: (context) {
+@@ -686,7 +679,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                                   _dbHistory.bInsertData(info, CommandType.Delete);
+                                 }
+                                 vInitial();
+-                                if (null != _listData && _listData.isNotEmpty) {
++                                if (_listData.isNotEmpty) {
+                                   setState(() {
+                                     _listData.clear();
+                                   });
+@@ -714,10 +707,11 @@ class _SearchCustomer extends State<SearchCustomer> {
+ }
+ 
+ class CardInfo extends StatelessWidget {
+-  CardInfo({Key key, this.info, this.widgetParent}) : super(key: key);
++  const CardInfo({Key? key, required this.info, required this.widgetParent})
++      : super(key: key);
+ 
+-  CustomerInfo info;
+-  _SearchCustomer widgetParent;
++  final CustomerInfo info;
++  final _SearchCustomer widgetParent;
+ 
+   @override
+   Widget build(BuildContext context) {
+diff --git a/lib/SearchHistoryData.dart b/lib/SearchHistoryData.dart
+index d4e1539..915120b 100644
+--- a/lib/SearchHistoryData.dart
++++ b/lib/SearchHistoryData.dart
+@@ -1,29 +1,28 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+-import 'package:toast/toast.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ 
+ class SearchHistoryData extends StatefulWidget {
+-  SearchHistoryData({Key key, this.dbHistory}) : super(key: key);
++  const SearchHistoryData({Key? key, required this.dbHistory}) : super(key: key);
+ 
+-  HistoryDBHelper dbHistory;
++  final HistoryDBHelper dbHistory;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+-    return _SearchHistoryData(dbHistory);
++    return _SearchHistoryData();
+   }
+ }
+ 
+ class _SearchHistoryData extends State<SearchHistoryData> {
+-  _SearchHistoryData(this._dbHistory);
+-  HistoryDBHelper _dbHistory;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+ 
+   List<HistoryInfo> _listData = new List<HistoryInfo>.empty(growable: true);
+   TextEditingController _controllerID = TextEditingController();
+   final _form = GlobalKey<FormState>();
+   int _iID = 0;
+ 
+-  void vGetDataToList(List<Map> value) {
++  void vGetDataToList(List<Map<String, Object?>> value) {
+     setState(() {
+       _listData.clear();
+       value.forEach((element) {
+@@ -31,31 +30,31 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+         element.forEach((key, value) {
+           switch (key) {
+             case "SerialNumber":
+-              info.iSerialNumber = value;
++              info.iSerialNumber = iFromDB(value);
+               break;
+             case "ID":
+-              info.iID = value;
++              info.iID = iFromDB(value);
+               break;
+             case "NAME":
+-              info.strName = value;
++              info.strName = strFromDB(value);
+               break;
+             case "TELEPHONE":
+-              info.strTelPhone = value;
++              info.strTelPhone = strFromDB(value);
+               break;
+             case "CELLPHONE":
+-              info.strCelPhone = value;
++              info.strCelPhone = strFromDB(value);
+               break;
+             case "POINT":
+-              info.iPoint = value;
++              info.iPoint = iFromDB(value);
+               break;
+             case "ADDRESS":
+-              info.strAddress = value;
++              info.strAddress = strFromDB(value);
+               break;
+             case "COMMAND":
+-              info.strCommand = value;
++              info.strCommand = strFromDB(value);
+               break;
+             case "TIME":
+-              info.strTime = value;
++              info.strTime = strFromDB(value);
+               break;
+           }
+         });
+@@ -72,7 +71,7 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+     _iID = 0;
+     if (null != _dbHistory) {
+       _dbHistory.listGetAllDataRecords().then((value) => {
+-            if (value != null && value.isNotEmpty) {vGetDataToList(value)}
++            if (value.isNotEmpty) {vGetDataToList(value)}
+           });
+     }
+   }
+@@ -158,8 +157,9 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+                   ),
+                 ),
+                 style: TextStyle(fontSize: 20),
+-                onSaved: (String strValue) {
+-                  int iID = int.tryParse(strValue);
++                onSaved: (String? strNullable) {
++                  final String strValue = strNullable ?? '';
++                  int? iID = int.tryParse(strValue);
+                   if (null != iID) {
+                     _iID = iID;
+                   }
+@@ -187,8 +187,8 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   bool bOK = false;
+                   if (_iID == 0) {
+                     bOK = false;
+@@ -203,13 +203,11 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+                       } else {
+                         _controllerID.clear();
+                         _iID = 0;
+-                        Toast.show("查無此會員歷程", context,
+-                            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                        Fluttertoast.showToast(msg: "查無此會員歷程", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       }
+                     });
+                   } else {
+-                    Toast.show("輸入資料有誤，請重新輸入", context,
+-                        duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                    Fluttertoast.showToast(msg: "輸入資料有誤，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                     setState(() {
+                       _listData.clear();
+                     });
+@@ -232,11 +230,10 @@ class _SearchHistoryData extends State<SearchHistoryData> {
+                 FocusScope.of(context).requestFocus(FocusNode());
+                 if (null != _dbHistory) {
+                   _dbHistory.listGetAllDataRecords().then((value) {
+-                    if (null != value && value.isNotEmpty)
++                    if (value.isNotEmpty)
+                       vGetDataToList(value);
+                     else {
+-                      Toast.show("查無所有歷程", context,
+-                          duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                      Fluttertoast.showToast(msg: "查無所有歷程", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                     }
+                   });
+                 }
+diff --git a/lib/SettingDB.dart b/lib/SettingDB.dart
+index 92b4afa..cc143a9 100644
+--- a/lib/SettingDB.dart
++++ b/lib/SettingDB.dart
+@@ -1,26 +1,25 @@
+ import 'package:flutter/material.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+-import 'package:toast/toast.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ import 'DataDB.dart';
+ import 'package:flutter_point_app/SqfliteBackup.dart';
+ 
+ class SettingDB extends StatefulWidget {
+-  SettingDB({Key key, this.dbMyDBHelper, this.dbHistory}) : super(key: key);
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
++  const SettingDB(
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      : super(key: key);
++  final CustomerDBHelper dbMyDBHelper;
++  final HistoryDBHelper dbHistory;
+ 
+   @override
+   State<StatefulWidget> createState() {
+-    // TODO: implement createState
+-    return _SettingDB(dbMyDBHelper, dbHistory);
++    return _SettingDB();
+   }
+ }
+ 
+ class _SettingDB extends State<SettingDB> {
+-  _SettingDB(this._dbMyDBHelper, this._dbHistory);
+-
+-  CustomerDBHelper _dbMyDBHelper;
+-  HistoryDBHelper _dbHistory;
++  CustomerDBHelper get _dbMyDBHelper => widget.dbMyDBHelper;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+   @override
+   Widget build(BuildContext context) {
+     // TODO: implement build
+@@ -36,7 +35,7 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                if (_dbMyDBHelper != null) {
++                {
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+@@ -62,8 +61,8 @@ class _SettingDB extends State<SettingDB> {
+                                   _dbMyDBHelper
+                                     .listGetAllDataRecords()
+                                     .then((value) => {
+-                                      if (null == value || value.isEmpty)
+-                                        Toast.show("已刪除全部資料", context, duration: Toast.LENGTH_SHORT, gravity: Toast.TOP)
++                                      if (value.isEmpty)
++                                        Fluttertoast.showToast(msg: "已刪除全部資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP)
+                                       })
+                                     });
+                               Navigator.pop(context);
+@@ -109,7 +108,7 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                if (_dbMyDBHelper != null) {
++                {
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+@@ -135,8 +134,8 @@ class _SettingDB extends State<SettingDB> {
+                               _dbHistory
+                                 .listGetAllDataRecords()
+                                 .then((value) => {
+-                                  if (null == value || value.isEmpty)
+-                                  Toast.show( "已刪除全部資料", context, duration: Toast.LENGTH_SHORT, gravity: Toast.TOP)
++                                  if (value.isEmpty)
++                                  Fluttertoast.showToast(msg: "已刪除全部資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP)
+                                 })
+                               });
+                               Navigator.pop(context);
+diff --git a/lib/SqfliteBackup.dart b/lib/SqfliteBackup.dart
+index 854af94..9dc74a5 100644
+--- a/lib/SqfliteBackup.dart
++++ b/lib/SqfliteBackup.dart
+@@ -2,124 +2,11 @@ import 'package:flutter/material.dart';
+ import 'package:path/path.dart';
+ import 'dart:io';
+ import 'package:permission_handler/permission_handler.dart';
+-import 'package:sqflite/sqflite.dart';
+ 
+ import 'package:file_picker/file_picker.dart';
+ import 'package:path_provider/path_provider.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
+ 
+-void main() {
+-  runApp(const MyApp());
+-}
+-
+-class MyApp extends StatelessWidget {
+-  const MyApp({Key key}) : super(key: key);
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    return MaterialApp(
+-      title: 'Flutter Demo',
+-      theme: ThemeData(
+-        primarySwatch: Colors.blue,
+-      ),
+-      home: const MyHomePage(title: 'Sqflite DB backup/Restore'),
+-    );
+-  }
+-}
+-
+-class MyHomePage extends StatefulWidget {
+-  const MyHomePage({Key key, this.title}) : super(key: key);
+-
+-  final String title;
+-
+-  @override
+-  State<MyHomePage> createState() => _MyHomePageState();
+-}
+-
+-class _MyHomePageState extends State<MyHomePage> {
+-  String message = '';
+-  @override
+-  Widget build(BuildContext context) {
+-    return Scaffold(
+-      appBar: AppBar(
+-        title: Text(widget.title),
+-      ),
+-      body: Center(
+-        child: Column(
+-          mainAxisAlignment: MainAxisAlignment.center,
+-          children: <Widget>[
+-            Text(message),
+-            ElevatedButton(
+-              onPressed: () async {
+-                final dbFolder = await getDatabasesPath();
+-                print(dbFolder);
+-                File source1 = File('$dbFolder/doggie_database.db');
+-
+-                Directory copyTo =
+-                Directory("storage/emulated/0/Sqlite Backup");
+-                if ((await copyTo.exists())) {
+-                  // print("Path exist");
+-                  var status = await Permission.storage.status;
+-                  if (!status.isGranted) {
+-                    await Permission.storage.request();
+-                  }
+-                } else {
+-                  print("not exist");
+-                  if (await Permission.storage.request().isGranted) {
+-                    // Either the permission was already granted before or the user just granted it.
+-                    await copyTo.create();
+-                  } else {
+-                    print('Please give permission');
+-                  }
+-                }
+-
+-                String newPath = "${copyTo.path}/doggie_database.db";
+-                await source1.copy(newPath);
+-
+-                setState(() {
+-                  message = 'Successfully Copied DB';
+-                });
+-              },
+-              child: const Text('Copy DB'),
+-            ),
+-            ElevatedButton(
+-              onPressed: () async {
+-                var databasesPath = await getDatabasesPath();
+-                var dbPath = join(databasesPath, 'doggie_database.db');
+-                await deleteDatabase(dbPath);
+-                setState(() {
+-                  message = 'Successfully deleted DB';
+-                });
+-              },
+-              child: const Text('Delete DB'),
+-            ),
+-            ElevatedButton(
+-              onPressed: () async {
+-                var databasesPath = await getDatabasesPath();
+-                var dbPath = join(databasesPath, 'doggie_database.db');
+-
+-                FilePickerResult result = await FilePicker.platform.pickFiles();
+-
+-                if (result != null) {
+-                  File source = File(result.files.single.path);
+-                  await source.copy(dbPath);
+-                  setState(() {
+-                    message = 'Successfully Restored DB';
+-                  });
+-                } else {
+-                  // User canceled the picker
+-
+-                }
+-              },
+-              child: const Text('Restore DB'),
+-            ),
+-          ],
+-        ),
+-      ),
+-    );
+-  }
+-}
+-
+ void exportDB(String sDBName) async {
+   Directory documentsDirectory = await getApplicationDocumentsDirectory();
+   String path = join(documentsDirectory.path, sDBName);
+@@ -163,10 +50,11 @@ void importDB (String sDBName) async {
+   Directory documentsDirectory = await getApplicationDocumentsDirectory();
+   String path = join(documentsDirectory.path, sDBName);
+ 
+-  FilePickerResult result = await FilePicker.platform.pickFiles();
++  final PlatformFile? picked = await FilePicker.pickFile();
++  final String? strSource = picked?.path;
+ 
+-  if (result != null) {
+-    File source = File(result.files.single.path);
++  if (strSource != null) {
++    File source = File(strSource);
+     await source.copy(path);
+   } else {
+     // User canceled the picker
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index 16f6abf..2a942b1 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -1,26 +1,25 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+-import 'package:toast/toast.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ import 'DataDB.dart';
+ 
+ class UsePoint extends StatefulWidget {
+-  UsePoint({Key key, this.dbMyDBHelper, this.dbHistory}) : super(key: key);
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
++  const UsePoint(
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      : super(key: key);
++  final CustomerDBHelper dbMyDBHelper;
++  final HistoryDBHelper dbHistory;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+-    return _UsePoint(dbMyDBHelper, dbHistory);
++    return _UsePoint();
+   }
+ }
+ 
+ class _UsePoint extends State<UsePoint> {
+-  _UsePoint(this._dbMyDBHelper, this._dbHistory);
+-
+-  CustomerDBHelper _dbMyDBHelper;
+-  HistoryDBHelper _dbHistory;
++  CustomerDBHelper get _dbMyDBHelper => widget.dbMyDBHelper;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+   final _form = GlobalKey<FormState>();
+   final _formDialog = GlobalKey<FormState>();
+   int _iSerialNumber = 0;
+@@ -52,7 +51,7 @@ class _UsePoint extends State<UsePoint> {
+         _controllerPoint.text = info.iPoint.toString();
+         _iPoint = info.iPoint;
+         List<String> result = info.strTelPhone.split('-');
+-        if (null != result && result.isNotEmpty && result.length >= 2) {
++        if (result.isNotEmpty && result.length >= 2) {
+           _controllerTelFirst.text = result[0];
+           _strTelFirst = result[0];
+           _controllerTelLast.text = result[1];
+@@ -87,7 +86,7 @@ class _UsePoint extends State<UsePoint> {
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+     _dbMyDBHelper.listGetRecords(info).then((value) {
+-      if (null == value || value.isEmpty) {
++      if (value.isEmpty) {
+       } else {
+         setState(() {
+           _listData.clear();
+@@ -96,33 +95,32 @@ class _UsePoint extends State<UsePoint> {
+             element.forEach((key, value) {
+               switch (key) {
+                 case "SerialNumber":
+-                  info.iSerialNumber = value;
++                  info.iSerialNumber = iFromDB(value);
+                   break;
+                 case "ID":
+-                  info.iID = value;
++                  info.iID = iFromDB(value);
+                   break;
+                 case "NAME":
+-                  info.strName = value;
++                  info.strName = strFromDB(value);
+                   break;
+                 case "TELEPHONE":
+-                  info.strTelPhone = value;
++                  info.strTelPhone = strFromDB(value);
+                   break;
+                 case "CELLPHONE":
+-                  info.strCelPhone = value;
++                  info.strCelPhone = strFromDB(value);
+                   break;
+                 case "POINT":
+-                  info.iPoint = value;
++                  info.iPoint = iFromDB(value);
+                   break;
+                 case "ADDRESS":
+-                  info.strAddress = value;
++                  info.strAddress = strFromDB(value);
+                   break;
+               }
+             });
+             _listData.add(info);
+           });
+         });
+-        Toast.show("已查詢${value.length}名會員", context,
+-            duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++        Fluttertoast.showToast(msg: "已查詢${value.length}名會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+       }
+     });
+   }
+@@ -203,11 +201,9 @@ class _UsePoint extends State<UsePoint> {
+                     ),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
+-                    _iID = int.tryParse(strValue);
+-                    if (null == _iID) {
+-                      _iID = 0;
+-                    }
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
++                    _iID = int.tryParse(strValue) ?? 0;
+                   },
+                 ),
+               ),
+@@ -246,7 +242,8 @@ class _UsePoint extends State<UsePoint> {
+                     ),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strName = strValue;
+                   },
+                 ),
+@@ -276,11 +273,9 @@ class _UsePoint extends State<UsePoint> {
+                     hintStyle: TextStyle(fontSize: 20),
+                   ),
+                   style: TextStyle(fontSize: 20),
+-                  onSaved: (String strValue) {
+-                    _iPoint = int.tryParse(strValue);
+-                    if (null == _iPoint) {
+-                      _iPoint = 0;
+-                    }
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
++                    _iPoint = int.tryParse(strValue) ?? 0;
+                   },
+                 ),
+               ),
+@@ -310,7 +305,8 @@ class _UsePoint extends State<UsePoint> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strTelFirst = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -346,7 +342,8 @@ class _UsePoint extends State<UsePoint> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strTelLast = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -383,7 +380,8 @@ class _UsePoint extends State<UsePoint> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strCellPhone = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -419,7 +417,8 @@ class _UsePoint extends State<UsePoint> {
+                       vDoFuzzySearch(info);
+                     }
+                   },
+-                  onSaved: (String strValue) {
++                  onSaved: (String? strNullable) {
++                    final String strValue = strNullable ?? '';
+                     _strAddress = strValue;
+                   },
+                   decoration: InputDecoration(
+@@ -452,8 +451,8 @@ class _UsePoint extends State<UsePoint> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+ 
+                   CustomerInfo info = new CustomerInfo();
+                   info.vReset();
+@@ -466,9 +465,8 @@ class _UsePoint extends State<UsePoint> {
+                       _strAddress,
+                       null);
+                   _dbMyDBHelper.listGetRecords(info).then((value) {
+-                    if (null == value || value.isEmpty) {
+-                      Toast.show("找不到此會員", context,
+-                          duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                    if (value.isEmpty) {
++                      Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+                         _listData.clear();
+                       });
+@@ -480,33 +478,32 @@ class _UsePoint extends State<UsePoint> {
+                           element.forEach((key, value) {
+                             switch (key) {
+                               case "SerialNumber":
+-                                info.iSerialNumber = value;
++                                info.iSerialNumber = iFromDB(value);
+                                 break;
+                               case "ID":
+-                                info.iID = value;
++                                info.iID = iFromDB(value);
+                                 break;
+                               case "NAME":
+-                                info.strName = value;
++                                info.strName = strFromDB(value);
+                                 break;
+                               case "TELEPHONE":
+-                                info.strTelPhone = value;
++                                info.strTelPhone = strFromDB(value);
+                                 break;
+                               case "CELLPHONE":
+-                                info.strCelPhone = value;
++                                info.strCelPhone = strFromDB(value);
+                                 break;
+                               case "POINT":
+-                                info.iPoint = value;
++                                info.iPoint = iFromDB(value);
+                                 break;
+                               case "ADDRESS":
+-                                info.strAddress = value;
++                                info.strAddress = strFromDB(value);
+                                 break;
+                             }
+                           });
+                           _listData.add(info);
+                         });
+                       });
+-                      Toast.show("已查詢${value.length}名會員", context,
+-                          duration: Toast.LENGTH_SHORT, gravity: Toast.TOP);
++                      Fluttertoast.showToast(msg: "已查詢${value.length}名會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                     }
+                   });
+                 }
+@@ -524,7 +521,7 @@ class _UsePoint extends State<UsePoint> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_iSerialNumber == null || 0 == _iSerialNumber) return;
++                if (0 == _iSerialNumber) return;
+ 
+                 showDialog(
+                     context: context,
+@@ -545,14 +542,13 @@ class _UsePoint extends State<UsePoint> {
+                               ),
+                             ),
+                             style: TextStyle(fontSize: 20),
+-                            onSaved: (String strValue) {
+-                              int iPoint = int.tryParse(strValue);
++                            onSaved: (String? strNullable) {
++                              final String strValue = strNullable ?? '';
++                              int? iPoint = int.tryParse(strValue);
+                               _controllerDialogPoint.clear();
+                               if (null != iPoint) {
+                                 if (_iPoint + iPoint < 0) {
+-                                  Toast.show("點數不夠使用", context,
+-                                      duration: Toast.LENGTH_SHORT,
+-                                      gravity: Toast.TOP);
++                                  Fluttertoast.showToast(msg: "點數不夠使用", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                                 } else {
+                                   _iPoint += iPoint;
+                                   CustomerInfo info = new CustomerInfo();
+@@ -567,13 +563,11 @@ class _UsePoint extends State<UsePoint> {
+                                   _dbMyDBHelper.bUpdateData(info).then((value) {
+                                     if (value >= 0) {
+                                       _dbHistory.bInsertData(info, CommandType.Update);
+-                                      Toast.show("已更新資料", context,
+-                                          duration: Toast.LENGTH_SHORT,
+-                                          gravity: Toast.TOP);
++                                      Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                                       _dbMyDBHelper
+                                           .listGetRecords(info)
+                                           .then((value) {
+-                                        if (value != null && value.isNotEmpty) {
++                                        if (value.isNotEmpty) {
+                                           setState(() {
+                                             _listData.clear();
+                                             value.forEach((element) {
+@@ -582,25 +576,25 @@ class _UsePoint extends State<UsePoint> {
+                                               element.forEach((key, value) {
+                                                 switch (key) {
+                                                   case "SerialNumber":
+-                                                    info.iSerialNumber = value;
++                                                    info.iSerialNumber = iFromDB(value);
+                                                     break;
+                                                   case "ID":
+-                                                    info.iID = value;
++                                                    info.iID = iFromDB(value);
+                                                     break;
+                                                   case "NAME":
+-                                                    info.strName = value;
++                                                    info.strName = strFromDB(value);
+                                                     break;
+                                                   case "TELEPHONE":
+-                                                    info.strTelPhone = value;
++                                                    info.strTelPhone = strFromDB(value);
+                                                     break;
+                                                   case "CELLPHONE":
+-                                                    info.strCelPhone = value;
++                                                    info.strCelPhone = strFromDB(value);
+                                                     break;
+                                                   case "POINT":
+-                                                    info.iPoint = value;
++                                                    info.iPoint = iFromDB(value);
+                                                     break;
+                                                   case "ADDRESS":
+-                                                    info.strAddress = value;
++                                                    info.strAddress = strFromDB(value);
+                                                     break;
+                                                 }
+                                               });
+@@ -631,8 +625,8 @@ class _UsePoint extends State<UsePoint> {
+                           NiceButtons(
+                             onTap: (finish) {
+                               FocusScope.of(context).requestFocus(FocusNode());
+-                              if (_formDialog.currentState.validate()) {
+-                                _formDialog.currentState.save();
++                              if (_formDialog.currentState!.validate()) {
++                                _formDialog.currentState!.save();
+                               }
+                               Navigator.pop(context);
+                             },
+@@ -659,10 +653,10 @@ class _UsePoint extends State<UsePoint> {
+               ),
+               onTap: (finish) {
+                 FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState.validate()) {
+-                  _form.currentState.save();
++                if (_form.currentState!.validate()) {
++                  _form.currentState!.save();
+                   vInitial();
+-                  if (null != _listData && _listData.isNotEmpty) {
++                  if (_listData.isNotEmpty) {
+                     setState(() {
+                       _listData.clear();
+                     });
+@@ -678,10 +672,11 @@ class _UsePoint extends State<UsePoint> {
+ }
+ 
+ class CardInfo extends StatelessWidget {
+-  CardInfo({Key key, this.info, this.widgetParent}) : super(key: key);
++  const CardInfo({Key? key, required this.info, required this.widgetParent})
++      : super(key: key);
+ 
+-  CustomerInfo info;
+-  _UsePoint widgetParent;
++  final CustomerInfo info;
++  final _UsePoint widgetParent;
+ 
+   @override
+   Widget build(BuildContext context) {
+diff --git a/lib/main.dart b/lib/main.dart
+index 33c9afb..474a229 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
+ }
+ 
+ class MyHomePage extends StatefulWidget {
+-  MyHomePage({Key key, this.title}) : super(key: key);
++  MyHomePage({Key? key, required this.title}) : super(key: key);
+ 
+   // This widget is the home page of your application. It is stateful, meaning
+   // that it has a State object (defined below) that contains fields that affect
+@@ -61,19 +61,6 @@ class MyHomePage extends StatefulWidget {
+ }
+ 
+ class _MyHomePageState extends State<MyHomePage> {
+-  //int _counter = 0;
+-
+- /* void _incrementCounter() {
+-    setState(() {
+-      // This call to setState tells the Flutter framework that something has
+-      // changed in this State, which causes it to rerun the build method below
+-      // so that the display can reflect the updated values. If we changed
+-      // _counter without calling setState(), then the build method would not be
+-      // called again, and so nothing would appear to happen.
+-      _counter++;
+-    });
+-  }*/
+-
+   @override
+   Widget build(BuildContext context) {
+     // This method is rerun every time setState is called, for instance as done
+@@ -82,47 +69,6 @@ class _MyHomePageState extends State<MyHomePage> {
+     // The Flutter framework has been optimized to make rerunning build methods
+     // fast, so that you can just rebuild anything that needs updating rather
+     // than having to individually change instances of widgets.
+-    return MyDrawerMenu();/*Scaffold(
+-      appBar: AppBar(
+-        // Here we take the value from the MyHomePage object that was created by
+-        // the App.build method, and use it to set our appbar title.
+-        title: Text(widget.title),
+-      ),
+-      body: Center(
+-        // Center is a layout widget. It takes a single child and positions it
+-        // in the middle of the parent.
+-        child: Column(
+-          // Column is also a layout widget. It takes a list of children and
+-          // arranges them vertically. By default, it sizes itself to fit its
+-          // children horizontally, and tries to be as tall as its parent.
+-          //
+-          // Invoke "debug painting" (press "p" in the console, choose the
+-          // "Toggle Debug Paint" action from the Flutter Inspector in Android
+-          // Studio, or the "Toggle Debug Paint" command in Visual Studio Code)
+-          // to see the wireframe for each widget.
+-          //
+-          // Column has various properties to control how it sizes itself and
+-          // how it positions its children. Here we use mainAxisAlignment to
+-          // center the children vertically; the main axis here is the vertical
+-          // axis because Columns are vertical (the cross axis would be
+-          // horizontal).
+-          mainAxisAlignment: MainAxisAlignment.center,
+-          children: <Widget>[
+-            Text(
+-              'You have pushed the button this many times:',
+-            ),
+-            Text(
+-              '$_counter',
+-              style: Theme.of(context).textTheme.headline4,
+-            ),
+-          ],
+-        ),
+-      ),
+-      floatingActionButton: FloatingActionButton(
+-        onPressed: _incrementCounter,
+-        tooltip: 'Increment',
+-        child: Icon(Icons.add),
+-      ), // This trailing comma makes auto-formatting nicer for build methods.
+-    );*/
++    return MyDrawerMenu();
+   }
+ }

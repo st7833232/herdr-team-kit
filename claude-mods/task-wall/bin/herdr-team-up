@@ -1,0 +1,21 @@
+#!/bin/sh
+# herdr-team-up <team> [project-dir, default: cwd] [--dry-run]
+# One command for a new team: opens herdr session <team> in the project and runs herdr-team-new <team> inside it
+# (the herdr server only starts when attached, so a background helper waits for it and types the command into the first shell pane).
+[ -n "$1" ] && [ "$1" != "--dry-run" ] || { echo '用法：herdr-team-up <團隊名> [專案路徑，預設目前目錄] [--dry-run]'; exit 2; }
+team=$1; shift
+dir=$PWD; dry=
+for a in "$@"; do case $a in --dry-run) dry=' --dry-run' ;; *) dir=$a ;; esac; done
+echo "$team" | grep -Eq '^[a-z][a-z0-9_-]{0,31}$' || { echo "團隊名稱 $team 不合規則：小寫英文開頭，後面接小寫英文、數字、- 或 _，最多 32 字"; exit 1; }
+[ -z "$HERDR_ENV" ] || { echo '請在 herdr 以外的終端機執行（這個指令會開新的 herdr session）'; exit 1; }
+cd "$dir" || exit 1
+(
+  i=0
+  while [ $i -lt 60 ]; do
+    pane=$(herdr --session "$team" pane list 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["panes"][0]["pane_id"])' 2>/dev/null) && [ -n "$pane" ] && break
+    sleep 1; i=$((i + 1))
+  done
+  sleep 1  # let the shell print its prompt first
+  [ -n "$pane" ] && herdr --session "$team" pane run "$pane" "herdr-team-new $team '$PWD'$dry"
+) >/dev/null 2>&1 &
+exec herdr --session "$team"

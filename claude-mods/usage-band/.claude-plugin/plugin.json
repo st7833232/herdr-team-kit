@@ -1,0 +1,6 @@
+{
+  "name": "usage-band",
+  "version": "0.1.0",
+  "description": "輸入框上方一條細帶：context（100% = 自動壓縮門檻，每次模型回應都更新）、五小時額度（含重置時間）、本週額度的使用率，≥80% 變紅；context 過 80% 時提醒模型收尾、寫交接文件",
+  "types": "./types/index.d.ts"
+}

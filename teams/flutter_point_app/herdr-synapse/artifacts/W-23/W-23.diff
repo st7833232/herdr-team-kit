@@ -1,0 +1,66 @@
+diff --git a/docs/plans/zipcode-address.md b/docs/plans/zipcode-address.md
+index d126ab3..533d247 100644
+--- a/docs/plans/zipcode-address.md
++++ b/docs/plans/zipcode-address.md
+@@ -1,7 +1,7 @@
+ # 計畫：郵遞區號帶入地址（層級一 3 碼＋層級二 3+3 六碼）
+ 
+ - 工單：W-20（只寫計畫與查證）。**實作要等計畫通過 plan-review，並經使用者確認第 10 節的事項後**，由 Manager 另開工單；本計畫不得自行開始實作。
+-- 狀態：層級一已實作（W-21 核准，W-22 小修），待提交決定。**層級二：使用者決定不做**（2026-12-01，看板 #789；官方 API 只有地址→郵遞區號，沒有郵遞區號→路名）。第 4 節、S3～S5 只保留查證紀錄，不再執行。
++- 狀態：層級一已實作並提交（W-21＋W-22，`f324e82`）。**層級二：使用者決定不做**（2026-12-01，看板 #789；官方 API 只有地址→郵遞區號，沒有郵遞區號→路名）。第 4 節、S3、S4 只保留查證紀錄，不再執行；S5 縮小為只寫層級一 §3.3 的規格，待 Manager 派工。
+ - 建立：2026-12-01（115/12/01）；修訂：2026-12-01（依 reviewer #740 的阻擋項 1～5 與建議，見第 12 節）
+ - 使用者決策（看板 #725，Manager 轉達）：做層級一（3 碼 → 縣市區）和層級二（3+3 六碼 → 路名）。
+ - 依據
+@@ -76,7 +76,7 @@
+ ### 3.3 UI
+ 
+ - 新增會員、修改會員兩頁的地址列改成「郵遞區號（flex 4）＋地址（flex 8）」一列。（W-21 實作時由 3:9 改為 4:8：3:9 在直向、1.3 倍字體時「郵遞區號」label 會被截斷，見 `test/layout_test.dart`。）
+-  - 郵遞區號欄：`AppField`，label「郵遞區號」，hint「3 或 6 碼」，數字鍵盤，`maxLength: 6`，只接受數字。
++  - 郵遞區號欄：`AppField`，label「郵遞區號」，hint「3 碼」（W-23 由「3 或 6 碼」改，因為層級二不做），數字鍵盤，`maxLength: 6`，只接受數字。
+   - 地址欄不變。欄位順序上，郵遞區號插在地址前。測試用 index 找欄位，S1 要同步修正 index。
+   - 兩頁共用 `lib/ZipcodeField.dart`，規則只寫一次。
+ 
+@@ -305,7 +305,7 @@ S4 的 widget 測試（兩頁各一組）：
+ | S2 | 修改會員頁同樣的功能，點選會員卡片時反查 3 碼，不觸發即時查詢 | 改：`lib/SearchCustomer.dart`、`test/zipcode_test.dart`、`test/drawer_test.dart`（若欄位 index 受影響） | S1 | widget 測試；模擬器實測修改後存檔，DB 的 `ADDRESS` 正確 |
+ | S3 | （不做：層級二取消） 取得官方 3+3 資料並轉成 asset；用官方資料重算第 4.2、4.3 節的筆數與體積 | 新：`tools/zipcode/build_zip33.py`、`assets/zipcode/zip33.tsv.gz`；改：`pubspec.yaml`（assets） | S1、**Q1、Q3** | 腳本自我檢查；release APK 大小前後對照；保存安裝程式使用條款截圖 |
+ | S4 | （不做：層級二取消） 兩頁輸入 6 碼出現候選清單，選取帶入；「資料來源」加 3+3 版本 | 新：`lib/Zip33Repository.dart`；改：`lib/ZipcodeField.dart`、`lib/SettingDB.dart`、`test/zipcode_test.dart` | S2、S3 | 單元測試（載入、單一／多條／查無）；widget 測試（候選清單選取、取消）；模擬器實測 `806011`（88 條）可捲動、1.3 倍字體不溢出；Android 和 iPad 載入時間 |
+-| S5 | （範圍縮小：只把層級一 §3.3 的互動規則寫進 `docs/specs/`，層級二的 §4.5、§4.6 不寫；待 Manager 派工）更新流程文件與規格 | 新：`docs/specs/zipcode-address.md`（第 3.3、4.5、4.6 節的穩定內容）；改：`docs/specs/ui-redesign.md`（表單列） | S4 | Reviewer 核對文件與實作一致 |
++| S5 | （範圍縮小，待 Manager 派工）把層級一 §3.3 的互動規則寫成規格 | 新：`docs/specs/zipcode-address.md`（第 3.3 節的穩定內容）；改：`docs/specs/ui-redesign.md`（表單列） | S2（已完成） | Reviewer 核對文件與實作一致 |
+ 
+ 每段都是「只改工作區、不提交」，Reviewer 驗收；提交由 Manager 問使用者。S1、S2 不依賴 Q1、Q3，可以先做。
+ 
+@@ -416,3 +416,7 @@ S4 的 widget 測試（兩頁各一組）：
+ W-22（2026-12-01）：
+ - §3.3 補上兩點：「3 碼已打滿只改一位不重新帶入」的設計說明；地址欄清除鈕一併清空郵遞區號。
+ - 層級二依使用者決定標為不做：檔頭狀態、§4、§7 的 S3～S5、§10 都已更新。
++
++W-23（2026-12-01，reviewer #800）：
++- 檔頭狀態和 §7 的 S5 改成一致：S5 縮小範圍，受阻於 S2（已完成），檔案欄只剩 §3.3。
++- 郵遞區號欄的提示文字由「3 或 6 碼」改成「3 碼」。
+diff --git a/lib/ZipcodeField.dart b/lib/ZipcodeField.dart
+index 387073e..34908e0 100644
+--- a/lib/ZipcodeField.dart
++++ b/lib/ZipcodeField.dart
+@@ -170,7 +170,7 @@ class _ZipcodeFieldState extends State<ZipcodeField> {
+       builder: (BuildContext context, String? strError, Widget? _) => AppField(
+         controller: widget.assist.controllerZip,
+         label: '郵遞區號',
+-        hint: '3 或 6 碼',
++        hint: '3 碼', // W-23：層級二不做，只有前 3 碼有作用
+         keyboardType: TextInputType.number,
+         maxLength: 6,
+         digitsOnly: true,
+diff --git a/test/zipcode_test.dart b/test/zipcode_test.dart
+index 9978ee6..c192ec4 100644
+--- a/test/zipcode_test.dart
++++ b/test/zipcode_test.dart
+@@ -118,6 +118,9 @@ void main() {
+ 
+       _testPage('單區 3 碼帶入縣市區；已有門牌時只換前綴', (tester) async {
+         await _pump(tester, entry.value());
++        // W-23：層級二不做，提示只寫 3 碼。
++        expect(tester.widget<TextField>(find.descendant(of: _zipOf(screen), matching: find.byType(TextField)))
++            .decoration!.hintText, '3 碼');
+         await tester.enterText(_zipOf(screen), '106');
+         await tester.pump();
+         expect(_text(tester, _addrOf(screen)), '臺北市大安區');

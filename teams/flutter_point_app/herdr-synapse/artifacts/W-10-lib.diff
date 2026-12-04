@@ -1,0 +1,1102 @@
+diff --git a/lib/DataDB.dart b/lib/DataDB.dart
+index 9993b06..48619a0 100644
+--- a/lib/DataDB.dart
++++ b/lib/DataDB.dart
+@@ -1,8 +1,8 @@
+ import 'dart:io';
++import 'package:intl/intl.dart';
+ import 'package:path/path.dart';
+ import 'package:sqflite/sqflite.dart';
+ import 'package:path_provider/path_provider.dart';
+-import 'package:jiffy/jiffy.dart';
+ 
+ const String InsertCommand =
+     "INSERT INTO CUSTOMERINFO(ID, NAME, TELEPHONE, CELLPHONE, POINT, ADDRESS) VALUES(?, ?, ?, ?, ?, ?)";
+@@ -22,14 +22,66 @@ enum CommandType {
+   Delete,
+ }
+ 
++/// 歷程時間一律記錄台灣時間（UTC+8，台灣沒有日光節約時間），與手機時區無關。
++/// [now] 只給測試注入用。
++String strTaiwanTime([DateTime? now]) {
++  final DateTime taiwan =
++      (now ?? DateTime.now()).toUtc().add(const Duration(hours: 8));
++  return DateFormat('yyyy-MM-dd HH:mm:ss').format(taiwan);
++}
++
++/// 從 DB 讀出的欄位轉成 int；舊資料可能是字串或 null，轉不了就是 0。
++int iFromDB(Object? value) =>
++    value is int ? value : int.tryParse('${value ?? ''}') ?? 0;
++
++/// 從 DB 讀出的欄位轉成 String；null 視為空字串。
++String strFromDB(Object? value) => value == null ? '' : value.toString();
++
++/// 匯入前檢查來源檔是本 App 的備份：能以 SQLite 唯讀開啟、有 [strTable] 表、user_version 為 1。
++/// 不是這樣的檔案一旦覆蓋進去，sqflite 會重跑建表或查無資料表，App 就開不起來（計畫 9.1 Q4 補充）。
++/// [factory] 只給測試注入用。
++Future<bool> bIsAppBackup(String strPath, String strTable,
++    {DatabaseFactory? factory}) async {
++  Database? db;
++  try {
++    db = await (factory ?? databaseFactory).openDatabase(strPath,
++        options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
++    final bool bHasTable = (await db.rawQuery(
++            "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
++            [strTable]))
++        .isNotEmpty;
++    return bHasTable && await db.getVersion() == 1;
++  } catch (e) {
++    print('匯入檔檢查失敗：$e');
++    return false;
++  } finally {
++    await db?.close();
++  }
++}
++
++/// 覆蓋 DB 檔後、重新開啟前，刪掉目標路徑殘留的 -wal、-shm、-journal，避免舊日誌套到新檔上。
++Future<void> vDeleteDBSidecars(String strPath) async {
++  for (final String strSuffix in ['-wal', '-shm', '-journal']) {
++    final File file = File('$strPath$strSuffix');
++    if (await file.exists()) await file.delete();
++  }
++}
++
++/// 沒帶 [path] 時用 App 文件目錄下的 [dbName]（既有資料的位置，不可改）。
++Future<String> _strDBPath(String dbName, String? path) async {
++  if (path != null) return path;
++  Directory documentsDirectory = await getApplicationDocumentsDirectory();
++  return join(documentsDirectory.path, dbName);
++}
++
+ class CustomerInfo {
+-  int iSerialNumber;
+-  int iID;
+-  String strName;
+-  String strTelPhone;
+-  String strCelPhone;
+-  int iPoint;
+-  String strAddress;
++  int iSerialNumber = 0;
++  int iID = 0;
++  String strName = "";
++  String strTelPhone = "";
++  String strCelPhone = "";
++  int iPoint = 0;
++  String strAddress = "";
+ 
+   void vReset() {
+     iSerialNumber = 0;
+@@ -41,8 +93,8 @@ class CustomerInfo {
+     strAddress = "";
+   }
+ 
+-  void vSetData(int iID, String strName, String strTelPhone, String strCelPhone,
+-      int iPoint, String strAddress, int iSerialNumber) {
++  void vSetData(int? iID, String? strName, String? strTelPhone,
++      String? strCelPhone, int? iPoint, String? strAddress, int? iSerialNumber) {
+     if (iSerialNumber != null) {
+       this.iSerialNumber = iSerialNumber;
+     }
+@@ -68,17 +120,17 @@ class CustomerInfo {
+ }
+ 
+ class HistoryInfo extends CustomerInfo {
+-  String strCommand;
+-  String strTime;
++  String strCommand = "";
++  String strTime = "";
+ 
+   void vSetHisData(
+-      int iID,
+-      String strName,
+-      String strTelPhone,
+-      String strCelPhone,
+-      int iPoint,
+-      String strAddress,
+-      int iSerialNumber,
++      int? iID,
++      String? strName,
++      String? strTelPhone,
++      String? strCelPhone,
++      int? iPoint,
++      String? strAddress,
++      int? iSerialNumber,
+       String strCommand,
+       String strTime) {
+     super.vSetData(iID, strName, strTelPhone, strCelPhone, iPoint, strAddress,
+@@ -87,263 +139,330 @@ class HistoryInfo extends CustomerInfo {
+     this.strTime = strTime;
+   }
+ 
++  @override
+   void vReset() {
+     super.vReset();
+-    strCommand ="";
++    strCommand = "";
+     strTime = "";
+   }
+ }
+ 
+ class CustomerDBHelper {
+-  Database _dbCustomer;
++  Database? _dbCustomer;
+ 
+-  Future<Database> vInitDB() async {
+-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-    String path = join(documentsDirectory.path, 'CustomerInfo.db');
+-    _dbCustomer = await openDatabase(path, version: 1,
++  /// 已開啟的 DB；未開啟或已關閉時為 null。
++  Database? get _db {
++    final Database? db = _dbCustomer;
++    return (db != null && db.isOpen) ? db : null;
++  }
++
++  /// 已開啟時直接回傳；關閉後（例如匯入）再呼叫會重新開啟。
++  /// [factory]、[path] 只給測試注入用。
++  Future<Database> vInitDB({DatabaseFactory? factory, String? path}) async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) return db;
++    final String strPath = await _strDBPath('CustomerInfo.db', path);
++    return _dbCustomer = await (factory ?? databaseFactory).openDatabase(
++      strPath,
++      options: OpenDatabaseOptions(
++        version: 1,
+         onCreate: (Database db, int version) async {
+-      await db.execute(
+-          'CREATE TABLE CUSTOMERINFO (SerialNumber INTEGER primary key, ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT)');
+-    }, onOpen: (Database db) async {
+-      String strTest = 'Customerdb version ${await db.getVersion()}';
+-      print(strTest);
+-    });
+-    return _dbCustomer;
++          await db.execute(
++              'CREATE TABLE CUSTOMERINFO (SerialNumber INTEGER primary key, ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT)');
++        },
++        onOpen: (Database db) async {
++          String strTest = 'Customerdb version ${await db.getVersion()}';
++          print(strTest);
++        },
++      ),
++    );
+   }
+ 
+-  void vCloseDB() async {
+-    if (_dbCustomer.isOpen) await _dbCustomer.close();
++  Future<void> vCloseDB() async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) await db.close();
+   }
+ 
+   String strGetDBPath() {
+-    String strPath = "";
+-    if (_dbCustomer != null) {
+-      strPath = _dbCustomer.path;
+-    }
+-    return strPath;
++    return _dbCustomer?.path ?? "";
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bInsertData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer.rawInsert(InsertCommand, [
+-        infoDataInfo.iID.toString(),
+-        infoDataInfo.strName,
+-        infoDataInfo.strTelPhone,
+-        infoDataInfo.strCelPhone,
+-        infoDataInfo.iPoint.toString(),
+-        infoDataInfo.strAddress
+-      ]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db.rawInsert(InsertCommand, [
++      infoDataInfo.iID.toString(),
++      infoDataInfo.strName,
++      infoDataInfo.strTelPhone,
++      infoDataInfo.strCelPhone,
++      infoDataInfo.iPoint.toString(),
++      infoDataInfo.strAddress
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bUpdateData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer.rawUpdate(UpdateCommand, [
+-        infoDataInfo.iID.toString(),
+-        infoDataInfo.strName,
+-        infoDataInfo.strTelPhone,
+-        infoDataInfo.strCelPhone,
+-        infoDataInfo.iPoint.toString(),
+-        infoDataInfo.strAddress,
+-        infoDataInfo.iSerialNumber.toString()
+-      ]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db.rawUpdate(UpdateCommand, [
++      infoDataInfo.iID.toString(),
++      infoDataInfo.strName,
++      infoDataInfo.strTelPhone,
++      infoDataInfo.strCelPhone,
++      infoDataInfo.iPoint.toString(),
++      infoDataInfo.strAddress,
++      infoDataInfo.iSerialNumber.toString()
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bDeleteData(CustomerInfo infoDataInfo) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer
+-          .rawDelete(DeleteCommand, [infoDataInfo.iSerialNumber.toString()]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db
++        .rawDelete(DeleteCommand, [infoDataInfo.iSerialNumber.toString()]);
+   }
+ 
+-  Future<List<Map>> listGetRecords(CustomerInfo infoDataInfo) async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = "";
+-      if (0 != infoDataInfo.iID) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE ID=" +
+-            infoDataInfo.iID.toString();
+-      } else if (infoDataInfo.strName.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE NAME like'%" +
+-            infoDataInfo.strName +
+-            "%'";
+-      } else if (infoDataInfo.strTelPhone.isNotEmpty &&
+-          infoDataInfo.strTelPhone.length > 1) {
+-        List<String> result = infoDataInfo.strTelPhone.split('-');
+-        String strSearch = "";
+-        if (null != result && result.isNotEmpty && result.length >= 2) {
+-          strSearch = result[0] + result[1];
+-        }
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE TELEPHONE like'%" +
+-            strSearch +
+-            "%'";
+-      } else if (infoDataInfo.strCelPhone.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE CELLPHONE like'%" +
+-            infoDataInfo.strCelPhone +
+-            "%'";
+-      } else if (infoDataInfo.strAddress.isNotEmpty) {
+-        strCommand = "SELECT * FROM CUSTOMERINFO WHERE ADDRESS like'%" +
+-            infoDataInfo.strAddress +
+-            "%'";
++  Future<List<Map<String, Object?>>> listGetRecords(
++      CustomerInfo infoDataInfo) async {
++    final Database? db = _db;
++    if (db == null) return [];
++    String strCommand = "";
++    if (0 != infoDataInfo.iID) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ID=" +
++          infoDataInfo.iID.toString();
++    } else if (infoDataInfo.strName.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE NAME like'%" +
++          infoDataInfo.strName +
++          "%'";
++    } else if (infoDataInfo.strTelPhone.isNotEmpty &&
++        infoDataInfo.strTelPhone.length > 1) {
++      List<String> result = infoDataInfo.strTelPhone.split('-');
++      String strSearch = "";
++      if (result.length >= 2) {
++        strSearch = result[0] + result[1];
+       }
+-      if (strCommand.length > 0)
+-        listData = await _dbCustomer.rawQuery(strCommand);
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE TELEPHONE like'%" +
++          strSearch +
++          "%'";
++    } else if (infoDataInfo.strCelPhone.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE CELLPHONE like'%" +
++          infoDataInfo.strCelPhone +
++          "%'";
++    } else if (infoDataInfo.strAddress.isNotEmpty) {
++      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ADDRESS like'%" +
++          infoDataInfo.strAddress +
++          "%'";
+     }
+-    return listData;
++    if (strCommand.isEmpty) return [];
++    return await db.rawQuery(strCommand);
+   }
+ 
+-  Future<List<Map>> listGetAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      listData = await _dbCustomer.query('CUSTOMERINFO');
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return [];
++    return await db.query('CUSTOMERINFO');
+   }
+ 
+-  Future<List<Map>> listDeleteAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      CustomerInfo info = new CustomerInfo();
+-      await _dbCustomer.query('CUSTOMERINFO').then((value) => {
+-            if (value.length > 0)
+-              {
+-                value.forEach((element) {
+-                  element.forEach((key, value) {
+-                    switch (key) {
+-                      case "SerialNumber":
+-                        info.iSerialNumber = value;
+-                        break;
+-                    }
+-                  });
+-                  this.bDeleteData(info);
+-                })
+-              }
+-          });
++  Future<void> listDeleteAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return;
++    final List<Map<String, Object?>> value =
++        await db.query('CUSTOMERINFO');
++    for (final element in value) {
++      CustomerInfo info = CustomerInfo();
++      info.iSerialNumber = element["SerialNumber"] as int;
++      await bDeleteData(info);
+     }
+-    return listData;
+   }
+ }
+ 
+ class HistoryDBHelper {
+-  Database _dbCustomer;
++  Database? _dbCustomer;
++
++  /// 已開啟的 DB；未開啟或已關閉時為 null。
++  Database? get _db {
++    final Database? db = _dbCustomer;
++    return (db != null && db.isOpen) ? db : null;
++  }
+ 
+-  Future<Database> vInitDB() async {
+-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-    String path = join(documentsDirectory.path, 'HistoryInfo.db');
+-    _dbCustomer = await openDatabase(path, version: 1,
++  DatabaseFactory? _factory;
++  String? _path;
++
++  /// 修正前備份用的複製函式；只給測試替換成會失敗的版本。
++  Future<void> Function(String strSource, String strTarget) copyFileForBackup =
++      (strSource, strTarget) async {
++    await File(strSource).copy(strTarget);
++  };
++
++  /// 已開啟時直接回傳；關閉後（例如匯入）再呼叫會重新開啟，
++  /// 並在回傳前完成 Q2 舊歷程回溯修正（計畫 5.1）。
++  /// [factory]、[path] 只給測試注入用；重新開啟時沿用第一次的值。
++  Future<Database> vInitDB({DatabaseFactory? factory, String? path}) async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) return db;
++    _factory = factory ?? _factory;
++    _path = path ?? _path;
++    final String strPath = await _strDBPath('HistoryInfo.db', _path);
++    Database dbOpen = await _openDB(strPath);
++    dbOpen = await _dbMigrateTaiwanTime(dbOpen, strPath);
++    return _dbCustomer = dbOpen;
++  }
++
++  Future<Database> _openDB(String strPath) {
++    return (_factory ?? databaseFactory).openDatabase(
++      strPath,
++      options: OpenDatabaseOptions(
++        version: 1,
+         onCreate: (Database db, int version) async {
+-      await db.execute(
+-          'CREATE TABLE HISTORYINFO (SerialNumber INTEGER primary key, COMMAND TEXT , ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT, TIME TEXT)');
+-    }, onOpen: (Database db) async {
+-      String strTest = 'Historydb version ${await db.getVersion()}';
+-      print(strTest);
++          await db.execute(
++              'CREATE TABLE HISTORYINFO (SerialNumber INTEGER primary key, COMMAND TEXT , ID INTEGER, NAME TEXT, TELEPHONE TEXT, CELLPHONE TEXT, POINT INTEGER, ADDRESS TEXT, TIME TEXT)');
++          // 全新安裝沒有舊紀錄，直接標記已修正（計畫 5.1 D-d）。
++          await db.execute(_strCreateTZMigration);
++          await db.insert('TZ_MIGRATION', {
++            'ID': 1,
++            'STATUS': 'done',
++            'CUTOFF': 0,
++            'DONE_TIME': strTaiwanTime(),
++          });
++        },
++        onOpen: (Database db) async {
++          String strTest = 'Historydb version ${await db.getVersion()}';
++          print(strTest);
++        },
++      ),
++    );
++  }
++
++  static const String _strCreateTZMigration =
++      'CREATE TABLE IF NOT EXISTS TZ_MIGRATION (ID INTEGER PRIMARY KEY CHECK (ID = 1), STATUS TEXT, CUTOFF INTEGER, DONE_TIME TEXT)';
++
++  /// Q2 舊歷程回溯修正：舊紀錄是「手機本地時間＋8h」，假設舊使用者都在台灣，一律減 8 小時。
++  /// 只修 SerialNumber <= CUTOFF 的紀錄，延後修正時不會誤改新紀錄。回傳目前開著的 DB。
++  Future<Database> _dbMigrateTaiwanTime(Database db, String strPath) async {
++    await db.execute(_strCreateTZMigration);
++    List<Map<String, Object?>> listMark =
++        await db.query('TZ_MIGRATION', where: 'ID = 1');
++    if (listMark.isNotEmpty && listMark.first['STATUS'] == 'done') return db;
++
++    int iCutoff;
++    if (listMark.isEmpty) {
++      iCutoff = iFromDB((await db.rawQuery(
++              'SELECT MAX(SerialNumber) AS M FROM HISTORYINFO'))
++          .first['M']);
++      await db.insert('TZ_MIGRATION',
++          {'ID': 1, 'STATUS': 'pending', 'CUTOFF': iCutoff});
++    } else {
++      iCutoff = iFromDB(listMark.first['CUTOFF']);
++    }
++
++    if (iCutoff > 0 && strPath != inMemoryDatabasePath) {
++      // 先 close 再複製，避免複製到寫一半的檔案（計畫 5.1 D-c）。
++      await db.close();
++      final String strBackup =
++          '$strPath.bak-before-tz-${DateFormat('yyyyMMddHHmmss').format(DateTime.now().toUtc().add(const Duration(hours: 8)))}';
++      bool bBackupOK = true;
++      try {
++        await copyFileForBackup(strPath, strBackup);
++        for (final String strSuffix in ['-wal', '-shm', '-journal']) {
++          if (await File('$strPath$strSuffix').exists()) {
++            await copyFileForBackup('$strPath$strSuffix', '$strBackup$strSuffix');
++          }
++        }
++      } catch (e) {
++        bBackupOK = false;
++        print('歷程時間回溯修正：備份失敗，這次不修正，下次開啟再試。$e');
++      }
++      db = await _openDB(strPath);
++      if (!bBackupOK) return db;
++    }
++
++    await db.transaction((txn) async {
++      const String strShifted =
++          "strftime('%Y-%m-%d %H:%M:%S', TIME, '-8 hours')";
++      final int iBad = iFromDB((await txn.rawQuery(
++              'SELECT COUNT(*) AS C FROM HISTORYINFO WHERE SerialNumber <= ? AND $strShifted IS NULL',
++              [iCutoff]))
++          .first['C']);
++      final int iFixed = await txn.rawUpdate(
++          'UPDATE HISTORYINFO SET TIME = $strShifted WHERE SerialNumber <= ? AND $strShifted IS NOT NULL',
++          [iCutoff]);
++      await txn.update('TZ_MIGRATION',
++          {'STATUS': 'done', 'DONE_TIME': strTaiwanTime()},
++          where: 'ID = 1');
++      print('歷程時間回溯修正：修正 $iFixed 筆，無法解析 $iBad 筆（未修改）。');
+     });
+-    return _dbCustomer;
++    return db;
+   }
+ 
+-  void vCloseDB() async {
+-    if (_dbCustomer.isOpen) await _dbCustomer.close();
++  Future<void> vCloseDB() async {
++    final Database? db = _dbCustomer;
++    if (db != null && db.isOpen) await db.close();
+   }
+ 
+   String strGetDBPath() {
+-    String strPath = "";
+-    if (_dbCustomer != null) {
+-      strPath = _dbCustomer.path;
+-    }
+-    return strPath;
++    return _dbCustomer?.path ?? "";
+   }
+ 
+-  Future<int> bInsertData(CustomerInfo info, CommandType iType) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = '';
+-      switch (iType) {
+-        case CommandType.Insert:
+-          strCommand = "新增";
+-          break;
+-        case CommandType.Update:
+-          strCommand = "更新";
+-          break;
+-        case CommandType.Delete:
+-          strCommand = "刪除";
+-          break;
+-      }
+-      if (strCommand.isNotEmpty) {
+-        var varTime = Jiffy()..add(hours: 8);
+-        String strTime = varTime.format('yyyy-MM-dd HH:mm:ss');
+-        return await _dbCustomer.rawInsert(InsertHistoryCommand, [
+-          strCommand,
+-          info.iID.toString(),
+-          info.strName,
+-          info.strTelPhone,
+-          info.strCelPhone,
+-          info.iPoint.toString(),
+-          info.strAddress,
+-          strTime
+-        ]);
+-      }
++  /// DB 未開啟時回傳 -1。[now] 只給測試注入用。
++  Future<int> bInsertData(CustomerInfo info, CommandType iType,
++      {DateTime? now}) async {
++    final Database? db = _db;
++    if (db == null) return -1;
++    String strCommand = '';
++    switch (iType) {
++      case CommandType.Insert:
++        strCommand = "新增";
++        break;
++      case CommandType.Update:
++        strCommand = "更新";
++        break;
++      case CommandType.Delete:
++        strCommand = "刪除";
++        break;
+     }
+-    return iId;
++    return await db.rawInsert(InsertHistoryCommand, [
++      strCommand,
++      info.iID.toString(),
++      info.strName,
++      info.strTelPhone,
++      info.strCelPhone,
++      info.iPoint.toString(),
++      info.strAddress,
++      strTaiwanTime(now)
++    ]);
+   }
+ 
++  /// DB 未開啟時回傳 -1。
+   Future<int> bDeleteData(int iSerialNumber) async {
+-    int iId;
+-    if (_dbCustomer.isOpen) {
+-      return await _dbCustomer
+-          .rawDelete(DeleteHistoryCommand, [iSerialNumber.toString()]);
+-    }
+-    return iId;
++    final Database? db = _db;
++    if (db == null) return -1;
++    return await db
++        .rawDelete(DeleteHistoryCommand, [iSerialNumber.toString()]);
+   }
+ 
+-  Future<List<Map>> listGetAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      listData =
+-          await _dbCustomer.query('HISTORYINFO', orderBy: "SerialNumber DESC");
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return [];
++    return await db
++        .query('HISTORYINFO', orderBy: "SerialNumber DESC");
+   }
+ 
+-  Future<List<Map>> listGetDataById(int iID) async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      String strCommand = "";
+-      if (0 != iID) {
+-        strCommand = "SELECT * FROM HISTORYINFO WHERE ID=" + iID.toString();
+-      }
+-      if (strCommand.length > 0)
+-        listData = await _dbCustomer.rawQuery(strCommand);
+-    }
+-    return listData;
++  Future<List<Map<String, Object?>>> listGetDataById(int iID) async {
++    final Database? db = _db;
++    if (db == null || 0 == iID) return [];
++    return await db
++        .rawQuery("SELECT * FROM HISTORYINFO WHERE ID=" + iID.toString());
+   }
+ 
+-  Future<List<Map>> listDeleteAllDataRecords() async {
+-    List<Map> listData;
+-    if (_dbCustomer.isOpen) {
+-      int iSerialNumber;
+-      await _dbCustomer.query('HISTORYINFO').then((value) => {
+-            if (value.length > 0)
+-              {
+-                value.forEach((element) {
+-                  element.forEach((key, value) {
+-                    switch (key) {
+-                      case "SerialNumber":
+-                        iSerialNumber = value;
+-                        break;
+-                    }
+-                  });
+-                  this.bDeleteData(iSerialNumber);
+-                })
+-              }
+-          });
++  Future<void> listDeleteAllDataRecords() async {
++    final Database? db = _db;
++    if (db == null) return;
++    final List<Map<String, Object?>> value =
++        await db.query('HISTORYINFO');
++    for (final element in value) {
++      await bDeleteData(element["SerialNumber"] as int);
+     }
+-    return listData;
+   }
+ }
+diff --git a/lib/SettingDB.dart b/lib/SettingDB.dart
+index 92b4afa..9712485 100644
+--- a/lib/SettingDB.dart
++++ b/lib/SettingDB.dart
+@@ -1,26 +1,25 @@
+ import 'package:flutter/material.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+-import 'package:toast/toast.dart';
++import 'package:fluttertoast/fluttertoast.dart';
+ import 'DataDB.dart';
+ import 'package:flutter_point_app/SqfliteBackup.dart';
+ 
+ class SettingDB extends StatefulWidget {
+-  SettingDB({Key key, this.dbMyDBHelper, this.dbHistory}) : super(key: key);
+-  CustomerDBHelper dbMyDBHelper;
+-  HistoryDBHelper dbHistory;
++  const SettingDB(
++      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      : super(key: key);
++  final CustomerDBHelper dbMyDBHelper;
++  final HistoryDBHelper dbHistory;
+ 
+   @override
+   State<StatefulWidget> createState() {
+-    // TODO: implement createState
+-    return _SettingDB(dbMyDBHelper, dbHistory);
++    return _SettingDB();
+   }
+ }
+ 
+ class _SettingDB extends State<SettingDB> {
+-  _SettingDB(this._dbMyDBHelper, this._dbHistory);
+-
+-  CustomerDBHelper _dbMyDBHelper;
+-  HistoryDBHelper _dbHistory;
++  CustomerDBHelper get _dbMyDBHelper => widget.dbMyDBHelper;
++  HistoryDBHelper get _dbHistory => widget.dbHistory;
+   @override
+   Widget build(BuildContext context) {
+     // TODO: implement build
+@@ -36,7 +35,7 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                if (_dbMyDBHelper != null) {
++                {
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+@@ -62,8 +61,8 @@ class _SettingDB extends State<SettingDB> {
+                                   _dbMyDBHelper
+                                     .listGetAllDataRecords()
+                                     .then((value) => {
+-                                      if (null == value || value.isEmpty)
+-                                        Toast.show("已刪除全部資料", context, duration: Toast.LENGTH_SHORT, gravity: Toast.TOP)
++                                      if (value.isEmpty)
++                                        Fluttertoast.showToast(msg: "已刪除全部資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP)
+                                       })
+                                     });
+                               Navigator.pop(context);
+@@ -86,7 +85,9 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                exportDB('CustomerInfo.db');
++                exportDB('CustomerInfo.db',
++                    fnClose: _dbMyDBHelper.vCloseDB,
++                    fnReopen: _dbMyDBHelper.vInitDB);
+                 print("匯出所有會員資料");
+               },
+               child: Text(
+@@ -97,7 +98,11 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                importDB('CustomerInfo.db');
++                importDB('CustomerInfo.db',
++                    strTable: 'CUSTOMERINFO',
++                    strKind: '會員',
++                    fnClose: _dbMyDBHelper.vCloseDB,
++                    fnReopen: _dbMyDBHelper.vInitDB);
+                 print("匯入會員資料");
+               },
+               child: Text(
+@@ -109,7 +114,7 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                if (_dbMyDBHelper != null) {
++                {
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+@@ -135,8 +140,8 @@ class _SettingDB extends State<SettingDB> {
+                               _dbHistory
+                                 .listGetAllDataRecords()
+                                 .then((value) => {
+-                                  if (null == value || value.isEmpty)
+-                                  Toast.show( "已刪除全部資料", context, duration: Toast.LENGTH_SHORT, gravity: Toast.TOP)
++                                  if (value.isEmpty)
++                                  Fluttertoast.showToast(msg: "已刪除全部資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP)
+                                 })
+                               });
+                               Navigator.pop(context);
+@@ -159,7 +164,9 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                exportDB('HistoryInfo.db');
++                exportDB('HistoryInfo.db',
++                    fnClose: _dbHistory.vCloseDB,
++                    fnReopen: _dbHistory.vInitDB);
+                 print("匯出所有會員歷程");
+               },
+               child: Text(
+@@ -170,7 +177,11 @@ class _SettingDB extends State<SettingDB> {
+             Divider(),
+             NiceButtons(
+               onTap: (finish) {
+-                importDB('HistoryInfo.db');
++                importDB('HistoryInfo.db',
++                    strTable: 'HISTORYINFO',
++                    strKind: '歷程',
++                    fnClose: _dbHistory.vCloseDB,
++                    fnReopen: _dbHistory.vInitDB);
+                 print("匯入會員歷程");
+               },
+               child: Text(
+diff --git a/lib/SqfliteBackup.dart b/lib/SqfliteBackup.dart
+index 854af94..25200aa 100644
+--- a/lib/SqfliteBackup.dart
++++ b/lib/SqfliteBackup.dart
+@@ -1,174 +1,125 @@
+ import 'package:flutter/material.dart';
+ import 'package:path/path.dart';
+ import 'dart:io';
++import 'dart:typed_data';
+ import 'package:permission_handler/permission_handler.dart';
+-import 'package:sqflite/sqflite.dart';
+ 
+ import 'package:file_picker/file_picker.dart';
+ import 'package:path_provider/path_provider.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'DataDB.dart';
+ 
+-void main() {
+-  runApp(const MyApp());
+-}
+-
+-class MyApp extends StatelessWidget {
+-  const MyApp({Key key}) : super(key: key);
++/// Android 匯出目的地（Q3：保留全檔案存取，寫到 Download）。
++const String _strAndroidDownload = "/storage/emulated/0/Download";
+ 
+-  @override
+-  Widget build(BuildContext context) {
+-    return MaterialApp(
+-      title: 'Flutter Demo',
+-      theme: ThemeData(
+-        primarySwatch: Colors.blue,
+-      ),
+-      home: const MyHomePage(title: 'Sqflite DB backup/Restore'),
+-    );
+-  }
++void _vShowToast(String strMsg) {
++  Fluttertoast.showToast(
++      msg: strMsg,
++      toastLength: Toast.LENGTH_SHORT,
++      gravity: ToastGravity.CENTER,
++      timeInSecForIosWeb: 1,
++      backgroundColor: Colors.red,
++      textColor: Colors.white,
++      fontSize: 16.0);
+ }
+ 
+-class MyHomePage extends StatefulWidget {
+-  const MyHomePage({Key key, this.title}) : super(key: key);
+-
+-  final String title;
+-
+-  @override
+-  State<MyHomePage> createState() => _MyHomePageState();
++/// Q3：Android 11 以上要「全檔案存取」；Android 10 以下該權限回報 restricted，改請求 storage。
++Future<bool> _bRequestAndroidStorage() async {
++  final PermissionStatus manage =
++      await Permission.manageExternalStorage.request();
++  if (manage.isGranted) return true;
++  if (manage.isRestricted) return (await Permission.storage.request()).isGranted;
++  return false;
+ }
+ 
+-class _MyHomePageState extends State<MyHomePage> {
+-  String message = '';
+-  @override
+-  Widget build(BuildContext context) {
+-    return Scaffold(
+-      appBar: AppBar(
+-        title: Text(widget.title),
+-      ),
+-      body: Center(
+-        child: Column(
+-          mainAxisAlignment: MainAxisAlignment.center,
+-          children: <Widget>[
+-            Text(message),
+-            ElevatedButton(
+-              onPressed: () async {
+-                final dbFolder = await getDatabasesPath();
+-                print(dbFolder);
+-                File source1 = File('$dbFolder/doggie_database.db');
+-
+-                Directory copyTo =
+-                Directory("storage/emulated/0/Sqlite Backup");
+-                if ((await copyTo.exists())) {
+-                  // print("Path exist");
+-                  var status = await Permission.storage.status;
+-                  if (!status.isGranted) {
+-                    await Permission.storage.request();
+-                  }
+-                } else {
+-                  print("not exist");
+-                  if (await Permission.storage.request().isGranted) {
+-                    // Either the permission was already granted before or the user just granted it.
+-                    await copyTo.create();
+-                  } else {
+-                    print('Please give permission');
+-                  }
+-                }
+-
+-                String newPath = "${copyTo.path}/doggie_database.db";
+-                await source1.copy(newPath);
+-
+-                setState(() {
+-                  message = 'Successfully Copied DB';
+-                });
+-              },
+-              child: const Text('Copy DB'),
+-            ),
+-            ElevatedButton(
+-              onPressed: () async {
+-                var databasesPath = await getDatabasesPath();
+-                var dbPath = join(databasesPath, 'doggie_database.db');
+-                await deleteDatabase(dbPath);
+-                setState(() {
+-                  message = 'Successfully deleted DB';
+-                });
+-              },
+-              child: const Text('Delete DB'),
+-            ),
+-            ElevatedButton(
+-              onPressed: () async {
+-                var databasesPath = await getDatabasesPath();
+-                var dbPath = join(databasesPath, 'doggie_database.db');
+-
+-                FilePickerResult result = await FilePicker.platform.pickFiles();
+-
+-                if (result != null) {
+-                  File source = File(result.files.single.path);
+-                  await source.copy(dbPath);
+-                  setState(() {
+-                    message = 'Successfully Restored DB';
+-                  });
+-                } else {
+-                  // User canceled the picker
+-
+-                }
+-              },
+-              child: const Text('Restore DB'),
+-            ),
+-          ],
+-        ),
+-      ),
+-    );
++/// 匯出 [sDBName]。複製前先 [fnClose] 關閉 DB，結束後一定 [fnReopen]（Q4、計畫 S5）。
++/// Android 寫到 Download；iOS 用系統「儲存到檔案」對話框，不申請任何權限。
++Future<void> exportDB(String sDBName,
++    {required Future<void> Function() fnClose,
++    required Future<Object> Function() fnReopen}) async {
++  if (!Platform.isAndroid && !Platform.isIOS) {
++    _vShowToast("此平台不支援匯出");
++    return;
++  }
++  if (Platform.isAndroid && !await _bRequestAndroidStorage()) {
++    _vShowToast("未取得檔案存取權限，未匯出");
++    return;
+   }
+-}
+-
+-void exportDB(String sDBName) async {
+   Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-  String path = join(documentsDirectory.path, sDBName);
+-  print(path);
+-  File source1 = File(path);
+-
+-  //Directory copyTo = Directory("sdcard/Download");
+-  Directory copyTo = Directory("storage/emulated/0/Download");
+-
+-
+-  if ((await copyTo.exists())) {
+-    print("Path exist");
+-    var status = await Permission.storage.status;
+-    if (!status.isGranted) {
+-      await Permission.storage.request();
+-    }
+-  } else {
+-    print("not exist");
+-    if (await Permission.storage.request().isGranted) {
+-      // Either the permission was already granted before or the user just granted it.
+-      await copyTo.create();
++  final String strPath = join(documentsDirectory.path, sDBName);
++
++  bool bSaved = false;
++  try {
++    if (Platform.isAndroid) {
++      await fnClose();
++      try {
++        final Directory copyTo = Directory(_strAndroidDownload);
++        if (!await copyTo.exists()) await copyTo.create(recursive: true);
++        await File(strPath).copy(join(copyTo.path, sDBName));
++        bSaved = true;
++      } finally {
++        await fnReopen();
++      }
+     } else {
+-      print('Please give permission');
++      await fnClose();
++      final Uint8List listBytes;
++      try {
++        listBytes = await File(strPath).readAsBytes();
++      } finally {
++        await fnReopen();
++      }
++      // 使用者取消時回傳 null。
++      final Uri? uriSaved = await FilePicker.saveFile(
++          fileName: sDBName, bytes: listBytes);
++      bSaved = uriSaved != null;
+     }
++  } catch (e) {
++    print('匯出失敗：$e');
++    _vShowToast("匯出失敗：$e");
++    return;
+   }
+-
+-  String newPath = "${copyTo.path}/$sDBName";
+-  await source1.copy(newPath);
+-  Fluttertoast.showToast(
+-      msg: "匯出成功",
+-      toastLength: Toast.LENGTH_SHORT,
+-      gravity: ToastGravity.CENTER,
+-      timeInSecForIosWeb: 1,
+-      backgroundColor: Colors.red,
+-      textColor: Colors.white,
+-      fontSize: 16.0
+-  );
++  _vShowToast(bSaved ? "匯出成功" : "已取消匯出");
+ }
+ 
+-void importDB (String sDBName) async {
++/// 匯入 [sDBName]：先選檔（取消就不動 DB），再 [fnClose] → 覆蓋 → 一定 [fnReopen]。
++/// reopen 會重新跑 Q2 回溯修正檢查（匯入升級前的舊備份時會修正）。
++/// [strTable]／[strKind] 用來確認選到的是對應的備份（例：'CUSTOMERINFO'／'會員'）。
++Future<void> importDB(String sDBName,
++    {required String strTable,
++    required String strKind,
++    required Future<void> Function() fnClose,
++    required Future<Object> Function() fnReopen}) async {
++  if (!Platform.isAndroid && !Platform.isIOS) {
++    _vShowToast("此平台不支援匯入");
++    return;
++  }
+   Directory documentsDirectory = await getApplicationDocumentsDirectory();
+-  String path = join(documentsDirectory.path, sDBName);
++  final String strPath = join(documentsDirectory.path, sDBName);
+ 
+-  FilePickerResult result = await FilePicker.platform.pickFiles();
++  final PlatformFile? picked = await FilePicker.pickFile();
++  final String? strSource = picked?.path;
++  if (strSource == null) {
++    _vShowToast("已取消匯入");
++    return;
++  }
++  // 選錯檔就中止，不動現有 DB（Q4 補充 P1）。
++  if (!await bIsAppBackup(strSource, strTable)) {
++    _vShowToast("檔案不是$strKind備份，未匯入");
++    return;
++  }
+ 
+-  if (result != null) {
+-    File source = File(result.files.single.path);
+-    await source.copy(path);
+-  } else {
+-    // User canceled the picker
++  try {
++    await fnClose();
++    try {
++      await File(strSource).copy(strPath);
++      await vDeleteDBSidecars(strPath);
++    } finally {
++      await fnReopen();
++    }
++  } catch (e) {
++    print('匯入失敗：$e');
++    _vShowToast("匯入失敗：$e");
++    return;
+   }
+-}
+\ No newline at end of file
++  _vShowToast("匯入成功");
++}
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+deleted file mode 100755
+index 317a268..0000000
+--- a/test/widget_test.dart
++++ /dev/null
+@@ -1,30 +0,0 @@
+-// This is a basic Flutter widget test.
+-//
+-// To perform an interaction with a widget in your test, use the WidgetTester
+-// utility in the flutter_test package. For example, you can send tap and scroll
+-// gestures. You can also use WidgetTester to find child widgets in the widget
+-// tree, read text, and verify that the values of widget properties are correct.
+-
+-import 'package:flutter/material.dart';
+-import 'package:flutter_test/flutter_test.dart';
+-
+-import 'package:flutter_point_app/main.dart';
+-
+-void main() {
+-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+-    // Build our app and trigger a frame.
+-    await tester.pumpWidget(MyApp());
+-
+-    // Verify that our counter starts at 0.
+-    expect(find.text('0'), findsOneWidget);
+-    expect(find.text('1'), findsNothing);
+-
+-    // Tap the '+' icon and trigger a frame.
+-    await tester.tap(find.byIcon(Icons.add));
+-    await tester.pump();
+-
+-    // Verify that our counter has incremented.
+-    expect(find.text('0'), findsNothing);
+-    expect(find.text('1'), findsOneWidget);
+-  });
+-}

@@ -1,0 +1,6 @@
+# iPad：在「匯入會員資料」選了 HistoryInfo.db（選錯檔）
+- 截圖 ipad-20-import-wrong-file-blocked.png：顯示「檔案不是會員備份，未匯入」
+- CustomerInfo.db md5 前後：3c616dbabf61881887311583382b1281 → 3c616dbabf61881887311583382b1281（未變）
+- 之後查詢 901：
+姓名|舊會員甲 @ 137 489
+紅利|100 @ 137 680

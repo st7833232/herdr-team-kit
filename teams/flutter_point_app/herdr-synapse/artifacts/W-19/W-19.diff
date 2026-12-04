@@ -1,0 +1,210 @@
+diff --git a/docs/specs/ui-redesign.md b/docs/specs/ui-redesign.md
+index 9176e89..68fbdff 100644
+--- a/docs/specs/ui-redesign.md
++++ b/docs/specs/ui-redesign.md
+@@ -153,7 +153,7 @@
+ | 4 | 字級 | 改成 24（見 §3），其他字級依比例放大。 |
+ | 5 | 手動切換的入口 | AppBar 右上角，選擇要保存（見 §4）。 |
+ | 6 | 標題 | 選單標頭、`MaterialApp.title`、Android `android:label`、iOS `CFBundleDisplayName` 都改成「金德成客戶紅利系統」。Android 原本就是這個名稱。 |
+-| 7 | 紅利頁手機欄只能輸入 4 碼 | 維持不變。這是既有設計：用手機末 4 碼做模糊查詢。「新增會員」「修改會員資料」是 10 碼。 |
++| 7 | 紅利頁手機欄只能輸入 4 碼 | 原本維持不變；W-19（2026-12-01）依使用者決定改成最多 10 碼，和「新增會員」「修改會員資料」一致。輸入任一段號碼（例如末 4 碼或完整 10 碼）都能模糊查詢。 |
+ 
+ ## 8. 實作和提案的差異（W-17）
+ 
+diff --git a/lib/DataDB.dart b/lib/DataDB.dart
+index 47ea381..aea4304 100644
+--- a/lib/DataDB.dart
++++ b/lib/DataDB.dart
+@@ -30,6 +30,10 @@ String strTaiwanTime([DateTime? now]) {
+   return DateFormat('yyyy-MM-dd HH:mm:ss').format(taiwan);
+ }
+ 
++/// LIKE 的「包含」查詢參數：跳脫 \ % _，讓輸入只比對字面（搭配 ESCAPE '\'）。
++String strLikeContains(String strInput) =>
++    '%${strInput.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
++
+ /// 從 DB 讀出的欄位轉成 int；舊資料可能是字串或 null，轉不了就是 0。
+ int iFromDB(Object? value) =>
+     value is int ? value : int.tryParse('${value ?? ''}') ?? 0;
+@@ -238,35 +242,44 @@ class CustomerDBHelper {
+       CustomerInfo infoDataInfo) async {
+     final Database? db = _db;
+     if (db == null) return [];
+-    String strCommand = "";
++    // W-19：一律用 ? 參數，不把輸入拼進 SQL（姓名含單引號也查得到）。
++    // 欄位優先順序 ID→姓名→市話→手機→地址、子字串模糊查詢的語意都和舊版相同。
+     if (0 != infoDataInfo.iID) {
+-      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ID=" +
+-          infoDataInfo.iID.toString();
+-    } else if (infoDataInfo.strName.isNotEmpty) {
+-      strCommand = "SELECT * FROM CUSTOMERINFO WHERE NAME like'%" +
+-          infoDataInfo.strName +
+-          "%'";
++      return await db.rawQuery(
++          "SELECT * FROM CUSTOMERINFO WHERE ID = ?", [infoDataInfo.iID]);
++    }
++    String strColumn = "";
++    String strSearch = "";
++    if (infoDataInfo.strName.isNotEmpty) {
++      strColumn = "NAME";
++      strSearch = infoDataInfo.strName;
+     } else if (infoDataInfo.strTelPhone.isNotEmpty &&
+         infoDataInfo.strTelPhone.length > 1) {
++      // DB 存「區碼-號碼」（例 02-12345678）。W-19 修正：
++      // 兩段都有值 → 查「區碼-號碼」（舊版接成 0212345678，永遠查不到）；
++      // 只有一段 → 查那一段（只填區碼、只填號碼的行為和舊版相同）；
++      // 即時查詢只傳單一欄、沒有「-」→ 直接查該字串（舊版變成空字串而列出全部）。
+       List<String> result = infoDataInfo.strTelPhone.split('-');
+-      String strSearch = "";
+       if (result.length >= 2) {
+-        strSearch = result[0] + result[1];
++        strSearch = result[0].isNotEmpty && result[1].isNotEmpty
++            ? '${result[0]}-${result[1]}'
++            : result[0] + result[1];
++      } else {
++        strSearch = infoDataInfo.strTelPhone;
+       }
+-      strCommand = "SELECT * FROM CUSTOMERINFO WHERE TELEPHONE like'%" +
+-          strSearch +
+-          "%'";
++      strColumn = "TELEPHONE";
+     } else if (infoDataInfo.strCelPhone.isNotEmpty) {
+-      strCommand = "SELECT * FROM CUSTOMERINFO WHERE CELLPHONE like'%" +
+-          infoDataInfo.strCelPhone +
+-          "%'";
++      strColumn = "CELLPHONE";
++      strSearch = infoDataInfo.strCelPhone;
+     } else if (infoDataInfo.strAddress.isNotEmpty) {
+-      strCommand = "SELECT * FROM CUSTOMERINFO WHERE ADDRESS like'%" +
+-          infoDataInfo.strAddress +
+-          "%'";
++      strColumn = "ADDRESS";
++      strSearch = infoDataInfo.strAddress;
+     }
+-    if (strCommand.isEmpty) return [];
+-    return await db.rawQuery(strCommand);
++    if (strColumn.isEmpty) return [];
++    // strColumn 只會是上面 4 個固定欄位名，不來自輸入。
++    return await db.rawQuery(
++        "SELECT * FROM CUSTOMERINFO WHERE $strColumn LIKE ? ESCAPE '\\'",
++        [strLikeContains(strSearch)]);
+   }
+ 
+   Future<List<Map<String, Object?>>> listGetAllDataRecords() async {
+@@ -462,8 +475,7 @@ class HistoryDBHelper {
+   Future<List<Map<String, Object?>>> listGetDataById(int iID) async {
+     final Database? db = _db;
+     if (db == null || 0 == iID) return [];
+-    return await db
+-        .rawQuery("SELECT * FROM HISTORYINFO WHERE ID=" + iID.toString());
++    return await db.rawQuery("SELECT * FROM HISTORYINFO WHERE ID = ?", [iID]);
+   }
+ 
+   Future<void> listDeleteAllDataRecords() async {
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index 2df6fab..051e5f2 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -322,7 +322,8 @@ class _UsePoint extends State<UsePoint> {
+                 label: '手機',
+                 icon: Icons.phone_iphone,
+                 keyboardType: TextInputType.phone,
+-                maxLength: 4,
++                // W-19：和新增／修改頁一致，最多 10 碼；輸入任一段號碼都能模糊查詢。
++                maxLength: 10,
+                 onChanged: (String strValue) {
+                   if (strValue.isNotEmpty) {
+                     CustomerInfo info = new CustomerInfo();
+diff --git a/test/data_db_test.dart b/test/data_db_test.dart
+index 5afea42..41b1f16 100644
+--- a/test/data_db_test.dart
++++ b/test/data_db_test.dart
+@@ -293,4 +293,88 @@ void main() {
+       }
+     });
+   });
++
++  // W-19：查詢一律參數化，輸入含單引號不會壞；% 和 _ 只比對字面；手機 4 碼、10 碼都查得到。
++  group('W-19 查詢參數化', () {
++    late CustomerDBHelper helper;
++    setUp(() async {
++      helper = CustomerDBHelper();
++      await helper.vInitDB(factory: databaseFactoryFfi, path: '${dir.path}/CustomerInfo.db');
++      final List<(int, String, String, String)> rows = [
++        (1, "O'Neil", '0912345678', "台北市'信義區"),
++        (2, "王'小明", '0922222222', ''),
++        (7, '市話甲', '', ''),
++        (8, '市話乙', '', ''),
++        (3, '100%會員', '0933333333', ''),
++        (4, 'a_b', '0944444444', ''),
++        (5, 'axb', '0955555555', ''),
++        (6, r'c\d', '0966666666', ''),
++      ];
++      const Map<int, String> mapTel = {7: '02-12345678', 8: '04-22334455'};
++      for (final r in rows) {
++        expect(await helper.bInsertData(CustomerInfo()
++              ..vReset()
++              ..vSetData(r.$1, r.$2, mapTel[r.$1] ?? '-', r.$3, 0, r.$4, null)),
++            greaterThan(0));
++      }
++    });
++    tearDown(() => helper.vCloseDB());
++
++    Future<List<int>> ids(CustomerInfo q) async =>
++        (await helper.listGetRecords(q)).map((r) => iFromDB(r['ID'])).toList()..sort();
++    CustomerInfo byName(String s) => CustomerInfo()..vReset()..vSetData(0, s, '', '', 0, '', 0);
++    CustomerInfo byCell(String s) => CustomerInfo()..vReset()..vSetData(0, '', '', s, 0, '', 0);
++    CustomerInfo byAddress(String s) => CustomerInfo()..vReset()..vSetData(0, '', '', '', 0, s, 0);
++
++    test('姓名、地址含單引號可以新增也查得到，不丟例外', () async {
++      expect(await ids(byName("O'Neil")), [1]);
++      expect(await ids(byName("o'ne")), [1], reason: '大小寫不分、子字串');
++      expect(await ids(byName("王'小")), [2]);
++      expect(await ids(byName("'")), [1, 2]);
++      expect(await ids(byAddress("市'信")), [1]);
++    });
++
++    test('% 和 _ 和 \\ 只比對字面，不當萬用字元', () async {
++      expect(await ids(byName('%')), [3]);
++      expect(await ids(byName('_')), [4], reason: '不能比對到 axb');
++      expect(await ids(byName('a_b')), [4]);
++      expect(await ids(byName(r'\')), [6]);
++      expect(strLikeContains(r'a%b_c\d'), r'%a\%b\_c\\d%');
++    });
++
++    test('手機輸入 4 碼或完整 10 碼都查得到', () async {
++      expect(await ids(byCell('5678')), [1]);
++      expect(await ids(byCell('0912345678')), [1]);
++      expect(await ids(byCell('09')), [1, 2, 3, 4, 5, 6]);
++      expect(await ids(byCell('')), isEmpty, reason: '沒有任何條件時不查');
++      expect(await ids(byCell('0912345679')), isEmpty);
++    });
++
++    // 查詢按鈕傳「區碼-號碼」；即時查詢只傳單一欄、沒有「-」。
++    CustomerInfo byTel(String s) => CustomerInfo()..vReset()..vSetData(0, '', s, '', 0, '', 0);
++    test('市話：區碼＋號碼、只填號碼、只填區碼、即時查詢單一段', () async {
++      expect(await ids(byTel('02-12345678')), [7], reason: '兩段都填要查得到（舊版接成 0212345678 查不到）');
++      expect(await ids(byTel('02-1234')), [7]);
++      expect(await ids(byTel('-12345678')), [7], reason: '只填號碼：查號碼');
++      expect(await ids(byTel('-2233')), [8]);
++      // 只填區碼：維持舊行為，查「02」子字串（號碼裡含 02 的也會查到）
++      expect(await ids(byTel('02-')), [7]);
++      expect(await ids(byTel('-')), isEmpty, reason: '兩段都空：長度 1，不查市話');
++      expect(await ids(byTel('1234')), [7], reason: '即時查詢單一段不再列出全部');
++      expect(await ids(byTel('02-99999999')), isEmpty);
++    });
++
++    test('ID 查詢與歷程依 ID 查詢用參數', () async {
++      final q = CustomerInfo()..vReset()..vSetData(2, null, null, null, null, null, null);
++      expect(await ids(q), [2]);
++      final history = HistoryDBHelper();
++      await history.vInitDB(factory: databaseFactoryFfi, path: '${dir.path}/HistoryInfo.db');
++      await history.bInsertData(CustomerInfo()..vReset()..vSetData(7, "O'Neil", '', '', 0, '', null),
++          CommandType.Insert);
++      final rows = await history.listGetDataById(7);
++      expect(rows, hasLength(1));
++      expect(rows.first['NAME'], "O'NEIL");
++      await history.vCloseDB();
++    });
++  });
+ }

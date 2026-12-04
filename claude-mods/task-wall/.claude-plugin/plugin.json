@@ -1,0 +1,6 @@
+{
+  "name": "task-wall",
+  "version": "0.1.0",
+  "description": "herdr 團隊任務牆：成員正在做／準備做、進度條、待排工作認領與指派、manager 一鍵停工與復工",
+  "types": "./types/index.d.ts"
+}

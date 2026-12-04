@@ -1,0 +1,6 @@
+# MainActivity 是否編進 APK（dexdump build/app/outputs/flutter-apk/app-debug.apk）
+## classes10.dex
+  Class descriptor  : 'Lcom/example/flutter_point_app/MainActivity;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Lio/flutter/embedding/android/FlutterActivity;'
+  Interfaces        -

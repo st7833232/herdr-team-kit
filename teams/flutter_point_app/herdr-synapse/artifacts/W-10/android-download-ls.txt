@@ -1,0 +1,4 @@
+total 48
+-rw-rw---- 1 u0_a174 media_rw 12288 2026-11-20 17:33 CustomerInfo.db
+-rw-rw---- 1 u0_a174 media_rw 16384 2026-11-20 17:33 HistoryInfo.db
+-rw-rw---- 1 u0_a174 media_rw  8192 2026-11-20 17:24 legacy_HistoryInfo.db

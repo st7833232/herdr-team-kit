@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""herdr-team-new: start a team like skis-dev in the current herdr session (S-17).
+
+Usage (run by the person, in a shell pane of the new session, not inside Claude: the schedule is human only):
+  herdr-team-new <team> [project-dir, default: cwd] [--template skis-team] [--dry-run] [--self-test]
+  herdr-team-new --layout <team>   re-apply the step-3 layout to an existing team (e.g. after herdr restarts)
+
+Steps: 1 team from the template (fresh 2x2 panes in a new tab, reviewer opus@high, yolo), claude/codex kinds trusted
+       2 the routine check schedule to the manager
+       3 layout: manager full-height left column (34%), the other three + task-wall as an even 2x2 on the right, wall bottom-right
+       4 project rule skeletons CLAUDE.local.md (Claude) and AGENTS.override.md (codex), kept out of git
+"""
+import json, os, re, shlex, subprocess, sys
+
+WALL = os.path.expanduser('~/claude-mods/task-wall/pane/wall-pane.ts')
+SCHEDULE_TEXT = '例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工'
+SCHEDULE_CRON = '3,13,23,33,43,53 * * * *'
+RULES = """## 本使用者的範圍（{name}）
+
+- （待填）不在開發範圍的功能，例如：下單、正式環境寫入。
+- 某個外部環境連不上時，仍要驗證其他不依賴它的功能；只有確實依賴該環境的功能，才可以用連不上當作未驗證的理由。
+"""
+
+
+def run(cmd, dry=False, check=True):
+    print('$ ' + shlex.join(cmd))
+    if dry:
+        return ''
+    r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if check and r.returncode != 0:
+        sys.exit(f'失敗：{" ".join(cmd[:3])}…\n{r.stderr.strip() or r.stdout.strip()}')
+    return r.stdout
+
+
+def rule_files(project, has_agents_md):
+    """Which skeletons to write: AGENTS.override.md would hide a project AGENTS.md from codex (it reads only the first found)."""
+    files = ['CLAUDE.local.md']
+    if not has_agents_md:
+        files.append('AGENTS.override.md')
+    return [f for f in files if not os.path.exists(os.path.join(project, f))]
+
+
+def write_rules(project, dry):
+    name = os.path.basename(os.path.abspath(project))
+    todo = rule_files(project, os.path.exists(os.path.join(project, 'AGENTS.md')))
+    for f in todo:
+        print(f'{"會寫入" if dry else "寫入"} {f}（骨架，請補上這個專案的範圍）')
+        if not dry:
+            with open(os.path.join(project, f), 'w') as fh:
+                fh.write(RULES.format(name=name))
+    if os.path.exists(os.path.join(project, 'AGENTS.md')):
+        print('注意：專案已有 AGENTS.md，沒有建立 AGENTS.override.md（會把 AGENTS.md 蓋掉）；codex 要看的範圍請另外寫進 AGENTS.md')
+    exclude = os.path.join(project, '.git', 'info', 'exclude')
+    if os.path.isdir(os.path.dirname(exclude)):
+        have = open(exclude).read().split('\n') if os.path.exists(exclude) else []
+        add = [f for f in ('CLAUDE.local.md', 'AGENTS.override.md') if f not in have]
+        if add and not dry:
+            with open(exclude, 'a') as fh:
+                fh.write(('' if not have or have[-1] == '' else '\n') + '\n'.join(add) + '\n')
+        if add:
+            print(f'{"會加入" if dry else "加入"} .git/info/exclude：{"、".join(add)}')
+
+
+MANAGER_WIDTH = 81 / 237  # 2026-11-16 使用者定的比例：manager 全高左欄 81/237，右邊 2x2 四等份、task-wall 右下
+
+
+def right_order(agents):
+    """Non-manager members -> (top-left, top-right, bottom-left) of the right 2x2: codex, claude-dev, reviewer (reviewer shares the bottom row with the wall)."""
+    rest = [m for m in agents if not m.get('manager')]
+    slot = lambda m: 0 if m.get('kind') == 'codex' else 2 if 'review' in (m.get('role') or '') else 1  # codex's role is codex-reviewer
+    return [m['pane_id'] for m in sorted(rest, key=slot)]
+
+
+def nudge(ratio, target):
+    """('grow'|'shrink' for the split's first child, amount) that moves ratio to target."""
+    d = target - ratio
+    return ('grow' if d > 0 else 'shrink'), abs(d)
+
+
+def at_prompt(screen):
+    """True when the pane's last non-blank line is a bare shell prompt (zsh %, bash $), i.e. the wall is not running."""
+    lines = [l.rstrip() for l in (screen or '').splitlines() if l.strip()]
+    return not lines or lines[-1].endswith(('%', '$'))
+
+
+def arrange(team, agents, dry):
+    """Manager full-height left column (MANAGER_WIDTH), the other three plus task-wall as an even 2x2 on the right.
+    herdr moves a pane only across tabs, so every other pane goes to a temporary tab and comes back next to the manager."""
+    mgr = next((m['pane_id'] for m in agents if m.get('manager')), None)
+    if dry:
+        print('（dry-run：manager 全高左欄 34%，右邊 2x2：codex、claude-dev／reviewer、task-wall）')
+        return
+    a, b, c = right_order(agents)
+    panes = json.loads(run(['herdr', 'pane', 'list']))['result']['panes']
+    tab = next(p['tab_id'] for p in panes if p['pane_id'] == mgr)
+    wall = next((p['pane_id'] for p in panes if p.get('label') == 'task-wall'), None)
+    for p in [a, b, c] + ([wall] if wall else []):
+        run(['herdr', 'pane', 'move', p, '--new-tab', '--no-focus'])
+    run(['herdr', 'pane', 'move', a, '--tab', tab, '--target-pane', mgr, '--split', 'right', '--no-focus'])
+    run(['herdr', 'pane', 'move', c, '--tab', tab, '--target-pane', a, '--split', 'down', '--no-focus'])
+    run(['herdr', 'pane', 'move', b, '--tab', tab, '--target-pane', a, '--split', 'right', '--no-focus'])
+    if wall:
+        run(['herdr', 'pane', 'move', wall, '--tab', tab, '--target-pane', c, '--split', 'right', '--no-focus'])
+        if at_prompt(run(['herdr', 'pane', 'read', wall], check=False)):  # herdr restart keeps the pane but not the wall process
+            run(['herdr', 'pane', 'run', wall, f'node {WALL} --team {team}'])
+    else:
+        wall = json.loads(run(['herdr', 'pane', 'split', c, '--direction', 'right']))['result']['pane']['pane_id']
+        run(['herdr', 'pane', 'rename', wall, 'task-wall'])
+        run(['herdr', 'pane', 'run', wall, f'node {WALL} --team {team}'])
+    run(['herdr', 'tab', 'rename', tab, f'team:{team}'])
+    lay = json.loads(run(['herdr', 'pane', 'layout', '--pane', mgr]))['result']['layout']
+    top = {p['pane_id']: p['rect']['y'] for p in lay['panes']}[a]
+    for s in lay['splits']:  # resize each split through its first child: root->manager, column->a, top row->a, bottom row->c
+        r = s['rect']
+        if s['direction'] == 'right':
+            pane, target = (mgr, MANAGER_WIDTH) if r['x'] == 0 else ((a, 0.5) if r['y'] == top else (c, 0.5))
+        else:
+            pane, target = a, 0.5
+        way, amt = nudge(s['ratio'], target)
+        if amt > 0.002:
+            d = {'right': ('right', 'left'), 'down': ('down', 'up')}[s['direction']][way == 'shrink']
+            run(['herdr', 'pane', 'resize', '--pane', pane, '--direction', d, '--amount', f'{amt:.4f}'])
+
+
+def main(argv):
+    dry = '--dry-run' in argv
+    if '--layout' in argv:  # restore only: herdr-team-new --layout <team>
+        team = argv[argv.index('--layout') + 1]
+        who = json.loads(run(['herdr-synapse', 'who', '--team', team, '--json']))
+        arrange(team, [m for m in who['members'] if m.get('kind') != 'human' and m.get('pane_id')], dry)
+        return 0
+    template = argv[argv.index('--template') + 1] if '--template' in argv else 'skis-team'
+    pos = [a for i, a in enumerate(argv) if not a.startswith('--') and (i == 0 or argv[i - 1] != '--template')]
+    if not pos:
+        print(__doc__)
+        return 2
+    team, project = pos[0], os.path.abspath(pos[1] if len(pos) > 1 else os.getcwd())
+    if os.environ.get('HERDR_ENV') != '1' and not dry:
+        sys.exit('請在新 herdr session 的 shell pane 裡執行（先 cd 到專案，執行 herdr --session <名稱>）')
+    if not re.fullmatch(r'[a-z][a-z0-9_-]{0,31}', team):  # herdr-synapse team_name_invalid, checked up front so dry-run catches it
+        sys.exit(f'團隊名稱 {team} 不合規則：只能小寫英文開頭，後面接小寫英文、數字、- 或 _，最多 32 字，例如 test-dev')
+    if not os.path.isdir(project):
+        sys.exit(f'專案目錄不存在：{project}')
+    teams = json.loads(run(['herdr-synapse', 'teams', '--json'], check=False) or '{"teams": []}').get('teams', [])
+    if any(t.get('team') == team for t in teams):
+        sys.exit(f'這個 session 已經有團隊 {team}')
+
+    if dry:
+        print('（dry-run：只列出會做的事，不會實際執行）')
+    print(f'== 1 用範本 {template} 建團隊 {team}（{project}）')
+    run(['herdr-synapse', 'create', team, '--template', template, '--new', '--project', project,
+         '--model', 'claude-reviewer=opus@high', '--json'], dry)
+    who = {'members': []} if dry else json.loads(run(['herdr-synapse', 'who', '--team', team, '--json']))
+    agents = [m for m in who['members'] if m.get('kind') != 'human' and m.get('pane_id')]
+    manager = next((m['name'] for m in agents if m.get('manager')), f'{team}-claude-manager')
+
+    # kinds.json is per session: a fresh session trusts no kind, so every brief is held at kind_unverified (seen 2026-11-13, Test)
+    for kind in ('claude', 'codex'):
+        run(['herdr-synapse', 'kinds', 'trust', kind, '--reason', 'herdr-team-new：同 skis 的設定'], dry)
+
+    # same as skis-dev: no "waiting on you" popup, agents never wait on the person (they ask the manager first)
+    # (2026-11-13 使用者：「waiting on you 不要在跳出警示」)
+    run(['herdr-synapse', 'ask-policy', '--no-block', '--no-popup', '--team', team], dry)
+
+    print('== 2 例行排程')
+    run(['herdr-synapse', 'schedule', 'add', SCHEDULE_TEXT, '--cron', SCHEDULE_CRON, '--to', manager, '--team', team], dry)
+
+    print('== 3 版面與任務牆 pane')
+    arrange(team, agents, dry)
+
+    print('== 4 專案規則檔')
+    write_rules(project, dry)
+    print('dry-run 結束，沒有任何改動；拿掉 --dry-run 再跑一次才會實際建立' if dry else f'完成。檢查：herdr-synapse who --team {team}；herdr-synapse schedule list --team {team}')
+    return 0
+
+
+def self_test():
+    import tempfile
+    m = lambda pid, role, kind, mgr=False: {'pane_id': pid, 'role': role, 'kind': kind, 'manager': mgr}
+    assert right_order([m('p5', 'claude-reviewer', 'claude'), m('p2', 'claude-dev', 'claude'),
+                        m('p4', 'claude-manager', 'claude', True), m('p3', 'codex-reviewer', 'codex')]) == ['p3', 'p2', 'p5']
+    assert nudge(0.5, 0.3) == ('shrink', 0.2) and nudge(0.3, 0.5)[0] == 'grow'
+    assert at_prompt('x\nuser@host proj %\n\n') and at_prompt('') and not at_prompt('─ 待排 0\n\n更新 13:58:15\n')
+    with tempfile.TemporaryDirectory() as d:
+        assert rule_files(d, False) == ['CLAUDE.local.md', 'AGENTS.override.md']
+        assert rule_files(d, True) == ['CLAUDE.local.md']  # never hide a project AGENTS.md
+        os.makedirs(os.path.join(d, '.git', 'info'))
+        with open(os.path.join(d, '.git', 'info', 'exclude'), 'w') as fh:
+            fh.write('# x\nCLAUDE.local.md')
+        write_rules(d, False)
+        assert open(os.path.join(d, '.git', 'info', 'exclude')).read() == '# x\nCLAUDE.local.md\nAGENTS.override.md\n'
+        assert os.path.basename(d) in open(os.path.join(d, 'AGENTS.override.md')).read()
+        before = open(os.path.join(d, 'CLAUDE.local.md')).read()
+        write_rules(d, False)  # second run keeps what the person filled in
+        assert open(os.path.join(d, 'CLAUDE.local.md')).read() == before
+    print('self-test ok')
+
+
+if __name__ == '__main__':
+    if '--self-test' in sys.argv:
+        self_test()
+        sys.exit(0)
+    sys.exit(main(sys.argv[1:]))

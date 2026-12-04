@@ -1,0 +1,400 @@
+diff --git a/lib/SearchCustomer.dart b/lib/SearchCustomer.dart
+index 308bb7e..867cca0 100644
+--- a/lib/SearchCustomer.dart
++++ b/lib/SearchCustomer.dart
+@@ -4,13 +4,21 @@ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ 
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'ScreenSync.dart';
+ 
+ class SearchCustomer extends StatefulWidget {
+   const SearchCustomer(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      {Key? key,
++      required this.dbMyDBHelper,
++      required this.dbHistory,
++      this.sync,
++      this.iIndex = -1})
+       : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
++  /// W-14：切換畫面同步（null 表示單獨使用，例如測試）。
++  final ScreenSync? sync;
++  final int iIndex;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+@@ -42,16 +50,56 @@ class _SearchCustomer extends State<SearchCustomer> {
+ 
+   @override
+   void initState() {
+-    // TODO: implement initState
+     super.initState();
++    widget.sync?.selected.addListener(_onSelected);
++    widget.sync?.reset.addListener(_onReset);
+   }
+ 
+   @override
+   void dispose() {
+-    // TODO: implement dispose
++    widget.sync?.selected.removeListener(_onSelected);
++    widget.sync?.reset.removeListener(_onReset);
+     super.dispose();
+   }
+ 
++  // W-14（Manager #431）：記住上次查詢；切回可見時重跑，並更新已選會員，避免拿過期資料寫回。
++  CustomerInfo? _infoLastQuery;
++  Future<List<Map<String, Object?>>> _query(CustomerInfo info) {
++    _infoLastQuery = info;
++    return _dbMyDBHelper.listGetRecords(info);
++  }
++
++  void _onSelected() {
++    if (widget.sync?.selected.value == widget.iIndex) _vRefresh();
++  }
++
++  void _onReset() {
++    _infoLastQuery = null;
++    vInitial();
++    if (mounted) setState(() => _listData.clear());
++  }
++
++  void _vRefresh() {
++    final CustomerInfo? info = _infoLastQuery;
++    if (info == null) return;
++    _dbMyDBHelper.listGetRecords(info).then((value) {
++      if (!mounted) return;
++      final List<CustomerInfo> list = value.map(infoFromRow).toList();
++      setState(() => _listData
++        ..clear()
++        ..addAll(list));
++      if (_iSerialNumber != 0) {
++        final Iterable<CustomerInfo> cur =
++            list.where((e) => e.iSerialNumber == _iSerialNumber);
++        if (cur.isNotEmpty) {
++          vSetInfoToCol(cur.first);
++        } else {
++          vInitial();
++        }
++      }
++    });
++  }
++
+   void vInitial() {
+     _controllerID.clear();
+     _controllerName.clear();
+@@ -89,7 +137,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+   }
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+-    _dbMyDBHelper.listGetRecords(info).then((value) {
++    _query(info).then((value) {
+       if (value.isEmpty) {
+       } else {
+         setState(() {
+@@ -152,9 +200,9 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+             ),
+             SliverGrid(
+-              // 依寬度決定欄數：平板直向、橫向都是 2 欄（每欄最寬 640）
++              // 一列張數依寬度：每張最寬 430，平板直向（800）2 張、橫向（1280）3 張；高度容納 1×4 欄位
+               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+-                  maxCrossAxisExtent: 640, mainAxisExtent: 190),
++                  maxCrossAxisExtent: 430, mainAxisExtent: 320),
+               delegate: SliverChildBuilderDelegate(
+                 (context, index) =>
+                     CardInfo(info: _listData[index], widgetParent: this),
+@@ -463,7 +511,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                       _iPoint,
+                       _strAddress,
+                       null);
+-                  _dbMyDBHelper.listGetRecords(info).then((value) {
++                  _query(info).then((value) {
+                     if (value.isEmpty) {
+                       Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+@@ -549,7 +597,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                         _iPoint,
+                         _strAddress,
+                         _iSerialNumber);
+-                    _dbMyDBHelper.listGetRecords(info).then((value) {
++                    _query(info).then((value) {
+                       if (value.isEmpty) {
+                         Fluttertoast.showToast(msg: "無相關資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       } else {
+@@ -557,7 +605,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+                           if (value >= 0) {
+                             _dbHistory.bInsertData(info, CommandType.Update);
+                             Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                            _dbMyDBHelper.listGetRecords(info).then((value) {
++                            _query(info).then((value) {
+                               if (value.isNotEmpty) {
+                                 setState(() {
+                                   _listData.clear();
+@@ -704,15 +752,19 @@ class CardInfo extends StatelessWidget {
+   final CustomerInfo info;
+   final _SearchCustomer widgetParent;
+ 
+-  // 平板上一張卡片用 2×2 排列四個欄位；空的電話顯示「未填」，不顯示單獨的「-」。
++  // 卡片內部由上往下：姓名、市話、手機、紅利（W-15）。空的電話顯示「未填」，不顯示單獨的「-」。
+   Widget _tile(String strTitle, String strValue, IconData icon) {
+     return ListTile(
+       title: Text(strTitle, style: const TextStyle(fontWeight: FontWeight.w500)),
+-      subtitle: Text(strValue.isEmpty || strValue == '-' ? '未填' : strValue),
++      // 單行加省略號，避免超長內容撐高卡片而溢出
++      subtitle: Text(strValue, maxLines: 1, overflow: TextOverflow.ellipsis),
+       leading: Icon(icon, color: Colors.blue[500]),
+     );
+   }
+ 
++  String _strOrUnfilled(String strValue) =>
++      strValue.isEmpty || strValue == '-' ? '未填' : strValue;
++
+   @override
+   Widget build(BuildContext context) {
+     return Card(
+@@ -722,25 +774,13 @@ class CardInfo extends StatelessWidget {
+       child: TextButton(
+         onPressed: () => widgetParent.vSetInfoToCol(info),
+         child: Column(
++          mainAxisSize: MainAxisSize.min,
+           children: <Widget>[
+-            Expanded(
+-              child: Row(children: <Widget>[
+-                Expanded(child: _tile('姓名', info.strName, Icons.people)),
+-                Expanded(child: _tile('市話', info.strTelPhone, Icons.phone)),
+-              ]),
+-            ),
+-            Expanded(
+-              child: Row(children: <Widget>[
+-                Expanded(child: _tile('手機', info.strCelPhone, Icons.phone_iphone)),
+-                Expanded(
+-                    child: ListTile(
+-                  title: const Text('紅利',
+-                      style: TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: Text('${info.iPoint}'),
+-                  leading: Icon(Icons.card_giftcard, color: Colors.blue[500]),
+-                )),
+-              ]),
+-            ),
++            _tile('姓名', info.strName, Icons.people),
++            const Divider(height: 1),
++            _tile('市話', _strOrUnfilled(info.strTelPhone), Icons.phone),
++            _tile('手機', _strOrUnfilled(info.strCelPhone), Icons.phone_iphone),
++            _tile('紅利', '${info.iPoint}', Icons.card_giftcard),
+           ],
+         ),
+       ),
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index e1f6675..4b7f469 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
++import 'ScreenSync.dart';
+ import 'DataDB.dart';
+ 
+ class UsePoint extends StatefulWidget {
+   const UsePoint(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
++      {Key? key,
++      required this.dbMyDBHelper,
++      required this.dbHistory,
++      this.sync,
++      this.iIndex = -1})
+       : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
++  /// W-14：切換畫面同步（null 表示單獨使用，例如測試）。
++  final ScreenSync? sync;
++  final int iIndex;
+   @override
+   State<StatefulWidget> createState() {
+     // TODO: implement createState
+@@ -65,6 +73,58 @@ class _UsePoint extends State<UsePoint> {
+     }
+   }
+ 
++  @override
++  void initState() {
++    super.initState();
++    widget.sync?.selected.addListener(_onSelected);
++    widget.sync?.reset.addListener(_onReset);
++  }
++
++  @override
++  void dispose() {
++    widget.sync?.selected.removeListener(_onSelected);
++    widget.sync?.reset.removeListener(_onReset);
++    super.dispose();
++  }
++
++  // W-14（Manager #431）：記住上次查詢；切回可見時重跑，並更新已選會員，避免拿過期資料寫回。
++  CustomerInfo? _infoLastQuery;
++  Future<List<Map<String, Object?>>> _query(CustomerInfo info) {
++    _infoLastQuery = info;
++    return _dbMyDBHelper.listGetRecords(info);
++  }
++
++  void _onSelected() {
++    if (widget.sync?.selected.value == widget.iIndex) _vRefresh();
++  }
++
++  void _onReset() {
++    _infoLastQuery = null;
++    vInitial();
++    if (mounted) setState(() => _listData.clear());
++  }
++
++  void _vRefresh() {
++    final CustomerInfo? info = _infoLastQuery;
++    if (info == null) return;
++    _dbMyDBHelper.listGetRecords(info).then((value) {
++      if (!mounted) return;
++      final List<CustomerInfo> list = value.map(infoFromRow).toList();
++      setState(() => _listData
++        ..clear()
++        ..addAll(list));
++      if (_iSerialNumber != 0) {
++        final Iterable<CustomerInfo> cur =
++            list.where((e) => e.iSerialNumber == _iSerialNumber);
++        if (cur.isNotEmpty) {
++          vSetInfoToCol(cur.first);
++        } else {
++          vInitial();
++        }
++      }
++    });
++  }
++
+   void vInitial() {
+     _controllerID.clear();
+     _controllerName.clear();
+@@ -85,7 +145,7 @@ class _UsePoint extends State<UsePoint> {
+   }
+ 
+   void vDoFuzzySearch(CustomerInfo info) {
+-    _dbMyDBHelper.listGetRecords(info).then((value) {
++    _query(info).then((value) {
+       if (value.isEmpty) {
+       } else {
+         setState(() {
+@@ -148,9 +208,9 @@ class _UsePoint extends State<UsePoint> {
+               ),
+             ),
+             SliverGrid(
+-              // 依寬度決定欄數：平板直向、橫向都是 2 欄（每欄最寬 640）
++              // 一列張數依寬度：每張最寬 430，平板直向（800）2 張、橫向（1280）3 張；高度容納 1×4 欄位
+               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+-                  maxCrossAxisExtent: 640, mainAxisExtent: 190),
++                  maxCrossAxisExtent: 430, mainAxisExtent: 320),
+               delegate: SliverChildBuilderDelegate(
+                 (context, index) =>
+                     CardInfo(info: _listData[index], widgetParent: this),
+@@ -456,7 +516,7 @@ class _UsePoint extends State<UsePoint> {
+                       _iPoint,
+                       _strAddress,
+                       null);
+-                  _dbMyDBHelper.listGetRecords(info).then((value) {
++                  _query(info).then((value) {
+                     if (value.isEmpty) {
+                       Fluttertoast.showToast(msg: "找不到此會員", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+                       setState(() {
+@@ -556,8 +616,7 @@ class _UsePoint extends State<UsePoint> {
+                                     if (value >= 0) {
+                                       _dbHistory.bInsertData(info, CommandType.Update);
+                                       Fluttertoast.showToast(msg: "已更新資料", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                                      _dbMyDBHelper
+-                                          .listGetRecords(info)
++                                      _query(info)
+                                           .then((value) {
+                                         if (value.isNotEmpty) {
+                                           setState(() {
+@@ -670,15 +729,19 @@ class CardInfo extends StatelessWidget {
+   final CustomerInfo info;
+   final _UsePoint widgetParent;
+ 
+-  // 平板上一張卡片用 2×2 排列四個欄位；空的電話顯示「未填」，不顯示單獨的「-」。
++  // 卡片內部由上往下：姓名、市話、手機、紅利（W-15）。空的電話顯示「未填」，不顯示單獨的「-」。
+   Widget _tile(String strTitle, String strValue, IconData icon) {
+     return ListTile(
+       title: Text(strTitle, style: const TextStyle(fontWeight: FontWeight.w500)),
+-      subtitle: Text(strValue.isEmpty || strValue == '-' ? '未填' : strValue),
++      // 單行加省略號，避免超長內容撐高卡片而溢出
++      subtitle: Text(strValue, maxLines: 1, overflow: TextOverflow.ellipsis),
+       leading: Icon(icon, color: Colors.blue[500]),
+     );
+   }
+ 
++  String _strOrUnfilled(String strValue) =>
++      strValue.isEmpty || strValue == '-' ? '未填' : strValue;
++
+   @override
+   Widget build(BuildContext context) {
+     return Card(
+@@ -688,25 +751,13 @@ class CardInfo extends StatelessWidget {
+       child: TextButton(
+         onPressed: () => widgetParent.vSetInfoToCol(info),
+         child: Column(
++          mainAxisSize: MainAxisSize.min,
+           children: <Widget>[
+-            Expanded(
+-              child: Row(children: <Widget>[
+-                Expanded(child: _tile('姓名', info.strName, Icons.people)),
+-                Expanded(child: _tile('市話', info.strTelPhone, Icons.phone)),
+-              ]),
+-            ),
+-            Expanded(
+-              child: Row(children: <Widget>[
+-                Expanded(child: _tile('手機', info.strCelPhone, Icons.phone_iphone)),
+-                Expanded(
+-                    child: ListTile(
+-                  title: const Text('紅利',
+-                      style: TextStyle(fontWeight: FontWeight.w500)),
+-                  subtitle: Text('${info.iPoint}'),
+-                  leading: Icon(Icons.card_giftcard, color: Colors.blue[500]),
+-                )),
+-              ]),
+-            ),
++            _tile('姓名', info.strName, Icons.people),
++            const Divider(height: 1),
++            _tile('市話', _strOrUnfilled(info.strTelPhone), Icons.phone),
++            _tile('手機', _strOrUnfilled(info.strCelPhone), Icons.phone_iphone),
++            _tile('紅利', '${info.iPoint}', Icons.card_giftcard),
+           ],
+         ),
+       ),
+diff --git a/test/layout_test.dart b/test/layout_test.dart
+index 05afcd2..5d9dd38 100644
+--- a/test/layout_test.dart
++++ b/test/layout_test.dart
+@@ -88,12 +88,26 @@ void main() {
+     for (final entry in screensWithCards.entries) {
+       for (final size in [_landscape, _portrait]) {
+         final String strOrient = size == _landscape ? '橫向' : '直向';
++        testWidgets('${entry.key} $strOrient＋字體 1.3 倍：5 張卡片不溢出（reviewer #464）', (tester) async {
++          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
++          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
++          await _pump(tester, entry.value.$1(), size);
++          await tester.tap(find.text(entry.value.$2));
++          await tester.pumpAndSettle();
++          expect(tester.takeException(), isNull, reason: '字體放大時卡片溢出');
++          await tester.pump(const Duration(seconds: 2));
++        });
+         testWidgets('${entry.key} $strOrient：5 張卡片（含長姓名、無市話）不溢出', (tester) async {
+           await _pump(tester, entry.value.$1(), size);
+           await tester.tap(find.text(entry.value.$2));
+           await tester.pumpAndSettle();
+           expect(tester.takeException(), isNull, reason: '卡片版面溢出');
+           expect(find.text('未填'), findsWidgets);
++          // W-15：一列張數依寬度（直向 2 張、橫向 3 張）
++          final List<Rect> listCard = tester.widgetList(find.byType(Card)).map((w) => tester.getRect(find.byWidget(w))).toList();
++          final double dTop = listCard.first.top;
++          expect(listCard.where((r) => (r.top - dTop).abs() < 1).length, size == _landscape ? 3 : 2,
++              reason: '一列張數不符');
+           // 捲到最後一張卡片也不能出錯
+           await tester.scrollUntilVisible(find.text('0900000005'), 200,
+               scrollable: find.descendant(

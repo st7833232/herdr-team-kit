@@ -1,0 +1,44 @@
+# 簽章設定靜態核對（W-9）
+## 改動前（git HEAD android/app/build.gradle）
+27:def keystorePropertiesFile = rootProject.file("key.properties")
+28:def keystoreProperties = new Properties()
+29:keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+59:    signingConfigs {
+60:        release {
+61:            keyAlias keystoreProperties['keyAlias']
+62:            keyPassword keystoreProperties['keyPassword']
+63:            storeFile file(keystoreProperties['storeFile'])
+64:            storePassword keystoreProperties['storePassword']
+69:        release {
+71:            // Signing with the debug keys for now, so `flutter run --release` works.
+72:            signingConfig signingConfigs.debug
+73:            signingConfig signingConfigs.release
+
+## 改動後（工作區）
+7:def keystorePropertiesFile = rootProject.file("key.properties")
+8:def keystoreProperties = new Properties()
+9:if (keystorePropertiesFile.exists()) {
+10:    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+12:// keystore 只在有 storeFile 的機器上存在（目前是 Windows 的 C:/KeyStore/）。
+13:// 不存在時不建立 release 簽章：debug 照常建置，release 建置會因缺簽章而失敗，不會默默改用 debug 簽。
+14:def releaseKeystoreFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+15:def hasReleaseKeystore = releaseKeystoreFile != null && releaseKeystoreFile.exists()
+39:    signingConfigs {
+40:        if (hasReleaseKeystore) {
+41:            release {
+42:                keyAlias keystoreProperties['keyAlias']
+43:                keyPassword keystoreProperties['keyPassword']
+44:                storeFile file(keystoreProperties['storeFile'])
+45:                storePassword keystoreProperties['storePassword']
+51:        release {
+52:            // release 一律用 key.properties 的 keystore 簽章（舊版是先設 debug 再被 release 覆蓋，結果相同）。
+53:            if (hasReleaseKeystore) {
+54:                signingConfig signingConfigs.release
+70:// 沒有 keystore 時明確擋下 release 建置，避免產出未簽章或簽錯的 APK（簽錯就無法覆蓋安裝舊版）。
+72:    if (!hasReleaseKeystore && graph.allTasks.any { it.project == project && it.name.toLowerCase().contains("release") }) {
+73:        throw new GradleException("找不到 release keystore（key.properties 的 storeFile），無法建置 release。")
+
+## 結論
+- 四個鍵 keyAlias/keyPassword/storeFile/storePassword 仍從 key.properties 讀入 signingConfigs.release。
+- buildTypes.release 使用 signingConfigs.release；已移除原本會被覆蓋的 signingConfig signingConfigs.debug（舊版第 72 行，實際上被第 73 行覆蓋，結果相同）。
+- keystore 檔不存在時（本機）不建立 release 簽章，並在 release 任務時丟出 GradleException；release 實際簽章未驗證，屬使用者待辦 Q8。

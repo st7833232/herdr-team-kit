@@ -1,0 +1,10 @@
+ lib/AddCustomer.dart       |  60 ++---
+ lib/DataDB.dart            | 529 ++++++++++++++++++++++++++-------------------
+ lib/MyDrawer.dart          |  51 +++--
+ lib/SearchCustomer.dart    | 148 ++++++-------
+ lib/SearchHistoryData.dart |  53 +++--
+ lib/SettingDB.dart         |  31 ++-
+ lib/SqfliteBackup.dart     | 120 +---------
+ lib/UsePoint.dart          | 145 ++++++-------
+ lib/main.dart              |  58 +----
+ 9 files changed, 556 insertions(+), 639 deletions(-)

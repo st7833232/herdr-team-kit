@@ -1,0 +1,1690 @@
+diff --git a/docs/specs/ui-redesign.md b/docs/specs/ui-redesign.md
+new file mode 100644
+index 0000000..b84a3ef
+--- /dev/null
++++ b/docs/specs/ui-redesign.md
+@@ -0,0 +1,137 @@
++# UI 重構設計提案（W-16）
++
++- 狀態：**提案，待使用者確認**。確認後才全面套用到 5 個畫面。
++- 日期：2026-11-30
++- 範圍：只改外觀與版面。不動 DB、SQL、匯出匯入邏輯，也不改選單名稱與順序。
++- 預覽已實作：`lib/AppTheme.dart`（主題＋共用元件）、`lib/main.dart`（淺色／深色主題跟隨系統）、`lib/MyDrawer.dart`（選單）、`lib/AddCustomer.dart`（新增會員）、`lib/UsePoint.dart`（會員紅利使用）。
++- 截圖：`.herdr-synapse/flutter_point_app/artifacts/W-16/`（見 §6）。
++
++## 1. 設計方向與理由
++
++**方向：Material 3、簡潔的「櫃台工具」風格。** 用乾淨的表面色、清楚的區塊和大按鈕，不加裝飾性漸層。
++
++理由：
++
++- **使用情境**：店員在櫃台用平板，常常一手拿東西一手操作。所以字要大、按鈕要大（高 56），主要動作要一眼就看得出來。
++- **Material 3 是 Flutter 內建的設計系統**：深色主題、對比、元件狀態（按下、停用、焦點）都有現成的設定。用 `ThemeData` 統一管理，不必在每頁寫死顏色與字級。
++- **延續舊版的識別**：舊版用藍色按鈕和橘色選中標記。新版主色用品牌藍 `#2563EB`，用來產生色票；橘色保留給「紅利」相關動作（tertiary）。
++- **移除 `nice_buttons`**：它的漸層按鈕不支援深色主題，文字固定白色。改用內建的 `FilledButton`／`OutlinedButton`／`TextButton`。全面實作後，可以從 `pubspec.yaml` 移除這個套件。
++
++## 2. 色票（WCAG AA）
++
++色票由 `ColorScheme.fromSeed(seedColor: #2563EB, dynamicSchemeVariant: fidelity)` 產生。選 fidelity 是因為它的主色貼近品牌藍；預設的 tonalSpot 會把藍色洗淡。
++
++`test/theme_test.dart` 會用實際的 ColorScheme 計算對比，每一組都要 ≥ 4.5:1，也就是 AA 一般文字的標準。下表的數值就是這個測試的輸出。
++
++### 淺色
++
++| 角色 | 底色 | 文字色 | 對比 |
++| --- | --- | --- | --- |
++| 主色 primary（查詢、新增等主要按鈕、AppBar） | `#004AC6` | `#FFFFFF` | 7.51 |
++| primaryContainer（卡片頭像） | `#2563EB` | `#EEEFFF` | 4.54 |
++| secondaryContainer（選單選中項目） | `#ACBFFF` | `#394C84` | 4.59 |
++| tertiary 橘（新增/使用紅利） | `#943700` | `#FFFFFF` | 7.48 |
++| error（刪除、錯誤） | `#BA1A1A` | `#FFFFFF` | 6.46 |
++| 背景 surface | `#FAF8FF` | `#191B23` | 16.31 |
++| 次要文字 | `#FAF8FF` | `#434655` | 8.88 |
++| 卡片／區塊 surfaceContainerLow | `#F3F3FE` | `#191B23` | 15.59 |
++| 輸入框 surfaceContainerHighest | `#E1E2ED` | `#434655` | 7.26 |
++| 卡片上的主色文字（紅利數字） | `#F3F3FE` | `#004AC6` | 6.82 |
++| 成功 success（提案） | `#15803D` | `#FFFFFF` | 5.02 |
++| 警示 warning（提案） | `#B45309` | `#FFFFFF` | 5.02 |
++
++### 深色
++
++| 角色 | 底色 | 文字色 | 對比 |
++| --- | --- | --- | --- |
++| 主色 primary | `#B4C5FF` | `#002A78` | 7.72 |
++| primaryContainer | `#2563EB` | `#EEEFFF` | 4.54 |
++| secondaryContainer | `#33467E` | `#A4B6F5` | 4.57 |
++| tertiary 橘 | `#FFB596` | `#581E00` | 7.69 |
++| error | `#FFB4AB` | `#690005` | 7.72 |
++| 背景 surface | `#11131B` | `#E1E2ED` | 14.39 |
++| 次要文字 | `#11131B` | `#C3C6D7` | 10.93 |
++| 卡片／區塊 surfaceContainerLow | `#191B23` | `#E1E2ED` | 13.34 |
++| 輸入框 surfaceContainerHighest | `#32343D` | `#C3C6D7` | 7.31 |
++| 卡片上的主色文字 | `#191B23` | `#B4C5FF` | 10.12 |
++| 成功 success（提案） | `#4ADE80` | `#052E16` | 8.55 |
++| 警示 warning（提案） | `#FBBF24` | `#451A03` | 8.97 |
++
++- ColorScheme 沒有內建的成功和警示角色，所以這兩組先寫在測試裡當提案值。全面實作時再放進 `ThemeExtension`，用在紅利增減和匯入結果的提示上。
++- 深色模式的 AppBar 改用表面色 `surfaceContainerHigh`，不用主色，避免大面積亮藍色刺眼。
++
++## 3. 字級、圓角、間距與元件
++
++### 字級
++
++字型用系統字型：Android 是 Noto Sans CJK TC，iOS 是 PingFang TC。不另外打包字型，因為中文字型檔很大，而系統字型在兩個平台的顯示都已經很好。
++
++字級比 M3 預設大一級，保留舊版 20／25 的可讀性：
++
++| 樣式 | 大小／字重 | 用途 |
++| --- | --- | --- |
++| titleLarge | 24 / w600 | AppBar 標題、卡片上的姓名、選單標頭 |
++| titleMedium | 20 / w600 | 區塊標題、選單項目、卡片上的欄位值 |
++| bodyLarge | 20 | 輸入框的文字、提示字、label |
++| bodyMedium | 18 | 卡片上的欄位標籤（次要文字色） |
++| labelLarge | 20 / w600 | 按鈕文字 |
++| headlineSmall | 24 / w700 主色 | 卡片上的紅利數字（強調） |
++
++- ListTile 維持 M3 預設的 16／14。這樣尚未改版的畫面（修改會員資料、歷程查詢）在字體放大 1.3 倍時也不會溢出。
++
++### 圓角與間距
++
++- 圓角：輸入框和按鈕 12，卡片和區塊 16，對話框 28（M3 預設），選單項目用膠囊形。
++- 間距以 4 為基準：欄位間距 8（每個欄位外圍 8），區塊內距 16，區塊和畫面邊緣的距離 16，按鈕之間 16。
++- 觸控目標：按鈕高 56，輸入框高約 56，清除鈕 48×48。都大於 44 的下限。
++
++### 元件
++
++| 元件 | 樣式 |
++| --- | --- |
++| AppBar | 淺色：主色底、白字；深色：表面色。標題用 titleLarge。 |
++| Drawer | `surfaceContainerLow` 底。標頭顯示「金德成客戶紅利系統」。每個項目有圖示，選中項目用 secondaryContainer 膠囊底色（取代舊版的 cyan 底和橘線）。 |
++| 區塊 `AppSection` | 卡片加上標題（例如「會員資料」「查詢會員」）。表單放在區塊裡面，和背景分開。 |
++| 輸入框 `AppField` | 填色加圓角，label 放在框內（取代左側的「會員ID:」文字）。有前置圖示和「清除」鈕（附 tooltip）；聚焦時顯示 2px 主色框。「區碼」欄比較窄，不放圖示（直向加上 1.3 倍字體時，放了圖示 label 會被擠掉），電話圖示改放在「市話」欄。 |
++| 按鈕 | 主要動作用 `FilledButton`（主色），紅利動作用 `FilledButton`（tertiary 橘），清除和次要動作用 `OutlinedButton`，危險動作用 error 色並跳確認框。所有按鈕都附圖示，排在區塊下方、靠右。 |
++| 會員卡片 | 頭像加姓名當標頭，下面一條分隔線，再來是市話、手機、紅利各一列：標籤靠左、值靠右。紅利用主色加大。整張卡片可以點（InkWell 水波紋）。順序沿用 W-15 的 1×4。 |
++| 對話框 | 「取消」用 TextButton，「確定」用 FilledButton，取代兩個藍色漸層按鈕。 |
++
++## 4. 主題切換
++
++- **預設跟隨系統**：已實作，`MaterialApp(themeMode: ThemeMode.system)`。
++- **手動切換（建議，尚未實作）**：三個選項「跟隨系統／淺色／深色」。
++  - 入口：AppBar 右上角放一個圖示按鈕，點開是三選一的選單。每一頁都能切換，也不用改選單名稱和順序。
++  - 狀態：在 `main.dart` 放一個 `ValueNotifier<ThemeMode>`，用 `ValueListenableBuilder` 包住 `MaterialApp`。
++  - 存放位置：`getApplicationSupportDirectory()/settings.json`，內容例如 `{"themeMode":"system"}`。
++    - 用已經裝好的 `path_provider` 就夠了，不新增套件。
++    - 不放在 Documents（DB 檔所在的資料夾），避免和 DB 備份還原混在一起。
++    - 讀取失敗時當作「跟隨系統」。
++  - 替代方案：用 `shared_preferences`。它是官方套件，但要多一個相依套件，這個需求用不到。
++
++## 5. 五個畫面的版面調整
++
++| 畫面 | 調整 | 狀態 |
++| --- | --- | --- |
++| 新增會員 | 表單放進「會員資料」區塊，分三列：ID／姓名／紅利；區碼／市話／手機；地址。按鈕靠右：「清除資料欄位」用外框，「新增會員資料」用主色。 | **已預覽** |
++| 會員紅利使用 | 表單放進「查詢會員」區塊，排法同上；紅利欄位唯讀、沒有清除鈕。按鈕靠右：清除（外框）、新增/使用紅利（橘）、查詢會員資料（主色）。結果用新的會員卡片，一列張數不變（直向 2 張、橫向 3 張），卡片高度從 320 改成 280。結果格線左右各內縮 8，和表單區塊對齊。紅利對話框改成 TextButton 加 FilledButton。 | **已預覽** |
++| 修改會員資料 | 表單和卡片同「會員紅利使用」。按鈕：清除欄位（外框）、查詢資料、修改資料（主色）、刪除客戶（error 色，保留原本的確認框）。 | 待實作 |
++| 會員歷程查詢 | 會員ID 輸入框和兩個查詢按鈕放在同一個區塊。結果改成卡片列表：左側用圖示和顏色標出動作類別（新增＝success、修改＝primary、刪除＝error），時間用次要文字色。 | 待實作 |
++| 資料庫設定 | 6 個按鈕分成兩個區塊：「會員資料」「會員歷程」。每個區塊有匯出、匯入（外框）和刪除全部（error 色，保留確認框）。每個按鈕下方加一行說明，例如匯出位置。 | 待實作 |
++
++- 所有畫面都移除寫死的 `fontSize`、`Colors.blue`、`Colors.white`，一律從 `Theme.of(context)` 取值。
++- 欄位順序（`TextFormField` 的順序）和所有查詢、寫入邏輯都不變，現有的測試可以繼續使用。
++
++## 6. 預覽截圖
++
++截圖放在 `.herdr-synapse/flutter_point_app/artifacts/W-16/`，檔名格式為 `<平台>-<淺色/深色>-<方向>-<畫面>.png`，清單見同一資料夾的 `summary.md`。
++
++## 7. 待使用者確認
++
++1. **主色**：品牌藍 `#2563EB` 可以嗎？也可以換成店家的識別色，換色只要改 `AppTheme.seed` 這一個值，其他顏色會自動推算，對比由測試把關。
++2. **紅利按鈕用橘色**（tertiary，呼應舊版選中項目的橘色）可以嗎？
++3. **淺色模式的 AppBar**：用藍底白字（目前預覽的做法），還是白底黑字（比較素）？
++4. **字級**：輸入框和按鈕 20 這樣的大小，在櫃台的距離看起來夠不夠大？
++5. **手動切換的入口**：放 AppBar 右上角（建議），還是放在「資料庫設定」頁？
++6. **選單標頭**顯示「金德成客戶紅利系統」可以嗎？另外，App 視窗標題目前還是 `Flutter Demo`，是否一起改？
++7. 舊版行為：「會員紅利使用」頁的手機欄位最多只能輸入 4 碼（「新增會員」是 10 碼），預覽沿用。請確認這是不是刻意的設計（只查末 4 碼）。
+diff --git a/lib/AddCustomer.dart b/lib/AddCustomer.dart
+index 49a5d92..517e307 100644
+--- a/lib/AddCustomer.dart
++++ b/lib/AddCustomer.dart
+@@ -1,13 +1,14 @@
+ import 'package:flutter/material.dart';
+-import 'package:flutter/services.dart';
+-import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
+ import 'package:flutter_point_app/DataDB.dart';
++import 'package:flutter_point_app/AppTheme.dart';
+ 
+ class AddCustomer extends StatefulWidget {
+-  const AddCustomer(
+-      {Key? key, required this.dbMyDBHelper, required this.dbHistory})
+-      : super(key: key);
++  const AddCustomer({
++    Key? key,
++    required this.dbMyDBHelper,
++    required this.dbHistory,
++  }) : super(key: key);
+   final CustomerDBHelper dbMyDBHelper;
+   final HistoryDBHelper dbHistory;
+   @override
+@@ -68,336 +69,194 @@ class _AddCustomer extends State<AddCustomer> {
+           FocusScope.of(context).requestFocus(FocusNode());
+         },
+         child: SingleChildScrollView(
+-          child: Column(
+-            children: [
+-              widgetEditBlock(),
+-              widgetButton(),
+-            ],
+-          ),
++          child: Column(children: [widgetEditBlock(), widgetButton()]),
+         ),
+       ),
+     );
+   }
+ 
++  // W-16：label 放進輸入框、分三列（基本資料／電話／地址），欄位順序不變。
+   Widget widgetEditBlock() {
+     return Form(
+       key: _form,
+-      child: Column(
+-        children: <Widget>[
+-          Flex(direction: Axis.horizontal, children: <Widget>[
+-            Expanded(
+-              flex: 3,
+-              child: Text(
+-                "會員ID:",
+-                style: TextStyle(fontSize: 20),
+-                textAlign: TextAlign.center,
+-              ),
+-            ),
+-            Expanded(
+-              flex: 6,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
++      child: AppSection(
++        title: '會員資料',
++        child: Column(
++          children: <Widget>[
++            Row(
++              children: <Widget>[
++                Expanded(
++                  child: AppField(
+                     controller: _controllerID,
++                    label: '會員ID',
++                    hint: '輸入ID',
++                    icon: Icons.badge_outlined,
+                     keyboardType: TextInputType.number,
+-                    decoration: InputDecoration(
+-                      hintText: "輸入ID",
+-                      hintStyle: TextStyle(fontSize: 20),
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerID.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _iID = int.tryParse(strValue) ?? 0;
+-                    },
++                    onSaved: (String? strNullable) =>
++                        _iID = int.tryParse(strNullable ?? '') ?? 0,
+                   ),
+                 ),
+-              ),
+-            ),
+-            Expanded(
+-              flex: 4,
+-              child: Text(
+-                '會員姓名:',
+-                style: TextStyle(fontSize: 20),
+-                textAlign: TextAlign.center,
+-              ),
+-            ),
+-            Expanded(
+-              flex: 6,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    keyboardType: TextInputType.name,
++                Expanded(
++                  child: AppField(
+                     controller: _controllerName,
+-                    decoration: InputDecoration(
+-                      hintText: "輸入姓名",
+-                      hintStyle: TextStyle(fontSize: 20),
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerName.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _strName = strValue;
+-                    },
++                    label: '會員姓名',
++                    hint: '輸入姓名',
++                    icon: Icons.person_outline,
++                    keyboardType: TextInputType.name,
++                    onSaved: (String? strNullable) =>
++                        _strName = strNullable ?? '',
+                   ),
+                 ),
+-              ),
+-            ),
+-            Expanded(
+-              flex: 2,
+-              child: Text(
+-                '紅利:',
+-                style: TextStyle(fontSize: 20),
+-                textAlign: TextAlign.center,
+-              ),
+-            ),
+-            Expanded(
+-              flex: 6,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    keyboardType: TextInputType.number,
++                Expanded(
++                  child: AppField(
+                     controller: _controllerPoint,
+-                    decoration: InputDecoration(
+-                      hintText: "輸入紅利",
+-                      hintStyle: TextStyle(fontSize: 20),
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerPoint.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _iPoint = int.tryParse(strValue) ?? 0;
+-                    },
++                    label: '紅利',
++                    hint: '輸入紅利',
++                    icon: Icons.card_giftcard,
++                    keyboardType: TextInputType.number,
++                    onSaved: (String? strNullable) =>
++                        _iPoint = int.tryParse(strNullable ?? '') ?? 0,
+                   ),
+                 ),
+-              ),
+-            ),
+-          ]),
+-          Flex(direction: Axis.horizontal, children: <Widget>[
+-            Expanded(
+-              flex: 2,
+-              child: Text('市話:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
++              ],
+             ),
+-            Expanded(
+-              flex: 4,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    inputFormatters: [new LengthLimitingTextInputFormatter(3)],
+-                    keyboardType: TextInputType.phone,
++            Row(
++              children: <Widget>[
++                Expanded(
++                  flex: 2,
++                  child: AppField(
+                     controller: _controllerTelFirst,
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _strTelFirst = strValue;
+-                    },
+-                    decoration: InputDecoration(
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerTelFirst.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
++                    label: '區碼',
++                    keyboardType: TextInputType.phone,
++                    maxLength: 3,
++                    onSaved: (String? strNullable) =>
++                        _strTelFirst = strNullable ?? '',
+                   ),
+                 ),
+-              ),
+-            ),
+-            Expanded(
+-              child: Center(
+-                child: Text('-', style: TextStyle(fontSize: 50.0)),
+-              ),
+-            ),
+-            Expanded(
+-              flex: 18,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    inputFormatters: [new LengthLimitingTextInputFormatter(8)],
+-                    keyboardType: TextInputType.phone,
++                Expanded(
++                  flex: 3,
++                  child: AppField(
+                     controller: _controllerTelLast,
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _strTelLast = strValue;
+-                    },
+-                    decoration: InputDecoration(
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerTelLast.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
++                    label: '市話',
++                    // 區碼欄窄，直向＋大字體時放不下圖示，所以圖示放在市話欄。
++                    icon: Icons.phone_outlined,
++                    keyboardType: TextInputType.phone,
++                    maxLength: 8,
++                    onSaved: (String? strNullable) =>
++                        _strTelLast = strNullable ?? '',
+                   ),
+                 ),
+-              ),
+-            ),
+-          ]),
+-          Flex(direction: Axis.horizontal, children: <Widget>[
+-            Expanded(
+-              flex: 2,
+-              child: Text('手機:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+-            ),
+-            Expanded(
+-              flex: 23,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    inputFormatters: [new LengthLimitingTextInputFormatter(10)],
+-                    keyboardType: TextInputType.phone,
++                Expanded(
++                  flex: 4,
++                  child: AppField(
+                     controller: _controllerCelPhone,
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _strCellPhone = strValue;
+-                    },
+-                    decoration: InputDecoration(
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerCelPhone.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
++                    label: '手機',
++                    icon: Icons.phone_iphone,
++                    keyboardType: TextInputType.phone,
++                    maxLength: 10,
++                    onSaved: (String? strNullable) =>
++                        _strCellPhone = strNullable ?? '',
+                   ),
+                 ),
+-              ),
+-            ),
+-          ]),
+-          Flex(direction: Axis.horizontal, children: <Widget>[
+-            Expanded(
+-              flex: 2,
+-              child: Text('地址:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
++              ],
+             ),
+-            Expanded(
+-              flex: 23,
+-              child: Padding(
+-                padding: const EdgeInsets.all(8.0),
+-                child: ConstrainedBox(
+-                  constraints: BoxConstraints.tight(const Size(200, 50)),
+-                  child: TextFormField(
+-                    keyboardType: TextInputType.name,
+-                    controller: _controllerAddress,
+-                    style: TextStyle(fontSize: 20),
+-                    onSaved: (String? strNullable) {
+-                      final String strValue = strNullable ?? '';
+-                      _strAddress = strValue;
+-                    },
+-                    decoration: InputDecoration(
+-                      suffixIcon: IconButton(
+-                        onPressed: () => _controllerAddress.clear(),
+-                        icon: Icon(Icons.clear),
+-                      ),
+-                    ),
+-                  ),
+-                ),
+-              ),
++            AppField(
++              controller: _controllerAddress,
++              label: '地址',
++              icon: Icons.home_outlined,
++              keyboardType: TextInputType.name,
++              onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
+             ),
+-          ]),
+-        ],
++          ],
++        ),
+       ),
+     );
+   }
+ 
+   Widget widgetButton() {
+-    return Flex(
+-      direction: Axis.horizontal,
+-      children: <Widget>[
+-        Expanded(
+-          child: Container(
+-            alignment: Alignment.center,
+-            padding: EdgeInsets.all(15.0),
+-            child: NiceButtons(
+-              child: Text(
+-                '新增會員資料',
+-                style: TextStyle(fontSize: 25, color: Colors.white),
+-              ),
+-              onTap: (finish) {
+-                FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState!.validate()) {
+-                  _form.currentState!.save();
+-                  bool bOK = false;
+-                  if (_iID == 0 || _strName.isEmpty) {
+-                    bOK = false;
+-                  } else if (_strTelFirst.isEmpty && _strTelLast.isNotEmpty) {
+-                    bOK = false;
+-                  } else if (_strTelFirst.isNotEmpty && _strTelLast.isEmpty) {
+-                    bOK = false;
+-                  } else if (_strTelFirst.isEmpty &&
+-                      _strTelLast.isEmpty &&
+-                      _strCellPhone.isEmpty) {
+-                    bOK = false;
+-                  } else {
+-                    bOK = true;
+-                  }
+-
+-                  if (true == bOK) {
+-                    CustomerInfo info = new CustomerInfo();
+-                    info.vReset();
+-                    info.vSetData(
+-                        _iID,
+-                        _strName,
+-                        _strTelFirst + '-' + _strTelLast,
+-                        _strCellPhone,
+-                        _iPoint,
+-                        _strAddress,
+-                        null);
+-                    _dbMyDBHelper.listGetRecords(info).then((value) {
+-                      if (value.isEmpty) {
+-                        _dbMyDBHelper.bInsertData(info);
+-                        _dbHistory.bInsertData(info, CommandType.Insert);
+-                        vInitial();
+-                        Fluttertoast.showToast(msg: "輸入正確", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                      } else {
+-                        _controllerID.clear();
+-                        _iID = 0;
+-                        Fluttertoast.showToast(msg: "已有相同會員ID，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                      }
+-                    });
+-                  } else {
+-                    Fluttertoast.showToast(msg: "輸入資料有誤，請重新輸入", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.TOP);
+-                  }
+-                }
+-              },
+-            ),
++    return Padding(
++      padding: const EdgeInsets.all(16),
++      child: Row(
++        mainAxisAlignment: MainAxisAlignment.end,
++        children: <Widget>[
++          OutlinedButton.icon(
++            icon: const Icon(Icons.clear_all),
++            label: const Text('清除資料欄位'),
++            onPressed: () {
++              FocusScope.of(context).requestFocus(FocusNode());
++              if (_form.currentState!.validate()) {
++                _form.currentState!.save();
++                vInitial();
++              }
++            },
+           ),
+-        ),
+-        Expanded(
+-          child: Container(
+-            alignment: Alignment.center,
+-            padding: EdgeInsets.all(15.0),
+-            child: NiceButtons(
+-              child: Text(
+-                '清除資料欄位',
+-                style: TextStyle(fontSize: 25, color: Colors.white),
+-              ),
+-              onTap: (finish) {
+-                FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState!.validate()) {
+-                  _form.currentState!.save();
+-                  vInitial();
++          const SizedBox(width: 16),
++          FilledButton.icon(
++            icon: const Icon(Icons.person_add_alt_1),
++            label: const Text('新增會員資料'),
++            onPressed: () {
++              FocusScope.of(context).requestFocus(FocusNode());
++              if (_form.currentState!.validate()) {
++                _form.currentState!.save();
++                bool bOK = false;
++                if (_iID == 0 || _strName.isEmpty) {
++                  bOK = false;
++                } else if (_strTelFirst.isEmpty && _strTelLast.isNotEmpty) {
++                  bOK = false;
++                } else if (_strTelFirst.isNotEmpty && _strTelLast.isEmpty) {
++                  bOK = false;
++                } else if (_strTelFirst.isEmpty &&
++                    _strTelLast.isEmpty &&
++                    _strCellPhone.isEmpty) {
++                  bOK = false;
++                } else {
++                  bOK = true;
+                 }
+-              },
+-            ),
++
++                if (true == bOK) {
++                  CustomerInfo info = new CustomerInfo();
++                  info.vReset();
++                  info.vSetData(
++                    _iID,
++                    _strName,
++                    _strTelFirst + '-' + _strTelLast,
++                    _strCellPhone,
++                    _iPoint,
++                    _strAddress,
++                    null,
++                  );
++                  _dbMyDBHelper.listGetRecords(info).then((value) {
++                    if (value.isEmpty) {
++                      _dbMyDBHelper.bInsertData(info);
++                      _dbHistory.bInsertData(info, CommandType.Insert);
++                      vInitial();
++                      Fluttertoast.showToast(
++                        msg: "輸入正確",
++                        toastLength: Toast.LENGTH_SHORT,
++                        gravity: ToastGravity.TOP,
++                      );
++                    } else {
++                      _controllerID.clear();
++                      _iID = 0;
++                      Fluttertoast.showToast(
++                        msg: "已有相同會員ID，請重新輸入",
++                        toastLength: Toast.LENGTH_SHORT,
++                        gravity: ToastGravity.TOP,
++                      );
++                    }
++                  });
++                } else {
++                  Fluttertoast.showToast(
++                    msg: "輸入資料有誤，請重新輸入",
++                    toastLength: Toast.LENGTH_SHORT,
++                    gravity: ToastGravity.TOP,
++                  );
++                }
++              }
++            },
+           ),
+-        ),
+-      ],
++        ],
++      ),
+     );
+   }
+ }
+diff --git a/lib/AppTheme.dart b/lib/AppTheme.dart
+new file mode 100644
+index 0000000..30fdb0d
+--- /dev/null
++++ b/lib/AppTheme.dart
+@@ -0,0 +1,188 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++
++/// W-16 UI 重構：Material 3 淺色／深色主題與共用表單元件。規格見 docs/specs/ui-redesign.md。
++class AppTheme {
++  /// 品牌主色（信任藍），延續舊版的藍色按鈕。
++  static const Color seed = Color(0xFF2563EB);
++
++  static final ThemeData light = _build(Brightness.light);
++  static final ThemeData dark = _build(Brightness.dark);
++
++  static ColorScheme scheme(Brightness b) => ColorScheme.fromSeed(
++    seedColor: seed,
++    brightness: b,
++    // fidelity：主色貼近品牌藍，tonalSpot 會把藍色洗淡。
++    dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
++  );
++
++  static ThemeData _build(Brightness b) {
++    final ColorScheme cs = scheme(b);
++    final bool bLight = b == Brightness.light;
++    final ThemeData base = ThemeData(colorScheme: cs, useMaterial3: true);
++    final TextTheme t = base.textTheme;
++    // 櫃台平板：比 M3 預設大一級，保留舊版 20／25 的可讀性。
++    final TextTheme text = t.copyWith(
++      titleLarge: t.titleLarge!.copyWith(
++        fontSize: 24,
++        fontWeight: FontWeight.w600,
++      ),
++      titleMedium: t.titleMedium!.copyWith(
++        fontSize: 20,
++        fontWeight: FontWeight.w600,
++      ),
++      bodyLarge: t.bodyLarge!.copyWith(fontSize: 20),
++      bodyMedium: t.bodyMedium!.copyWith(fontSize: 18),
++      labelLarge: t.labelLarge!.copyWith(
++        fontSize: 20,
++        fontWeight: FontWeight.w600,
++      ),
++    );
++    final RoundedRectangleBorder shape12 = RoundedRectangleBorder(
++      borderRadius: BorderRadius.circular(12),
++    );
++    final ButtonStyle buttonStyle = ButtonStyle(
++      minimumSize: const WidgetStatePropertyAll(Size(0, 56)),
++      padding: const WidgetStatePropertyAll(
++        EdgeInsets.symmetric(horizontal: 24),
++      ),
++      shape: WidgetStatePropertyAll(shape12),
++      textStyle: WidgetStatePropertyAll(text.labelLarge),
++    );
++    return base.copyWith(
++      textTheme: text,
++      appBarTheme: AppBarTheme(
++        // 淺色用品牌藍標題列；深色用表面色，避免大面積亮色刺眼。
++        backgroundColor: bLight ? cs.primary : cs.surfaceContainerHigh,
++        foregroundColor: bLight ? cs.onPrimary : cs.onSurface,
++        titleTextStyle: text.titleLarge!.copyWith(
++          color: bLight ? cs.onPrimary : cs.onSurface,
++        ),
++      ),
++      drawerTheme: DrawerThemeData(backgroundColor: cs.surfaceContainerLow),
++      listTileTheme: ListTileThemeData(
++        // ListTile 維持 M3 預設字級（16／14），尚未改版的卡片才不會溢出。
++        titleTextStyle: t.bodyLarge,
++        subtitleTextStyle: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
++        selectedColor: cs.onSecondaryContainer,
++        selectedTileColor: cs.secondaryContainer,
++        iconColor: cs.onSurfaceVariant,
++      ),
++      cardTheme: CardThemeData(
++        elevation: 0,
++        color: cs.surfaceContainerLow,
++        margin: const EdgeInsets.all(8),
++        shape: RoundedRectangleBorder(
++          borderRadius: BorderRadius.circular(16),
++          side: BorderSide(color: cs.outlineVariant),
++        ),
++      ),
++      inputDecorationTheme: InputDecorationTheme(
++        filled: true,
++        fillColor: cs.surfaceContainerHighest,
++        contentPadding: const EdgeInsets.symmetric(
++          horizontal: 16,
++          vertical: 16,
++        ),
++        border: OutlineInputBorder(
++          borderRadius: BorderRadius.circular(12),
++          borderSide: BorderSide.none,
++        ),
++        focusedBorder: OutlineInputBorder(
++          borderRadius: BorderRadius.circular(12),
++          borderSide: BorderSide(color: cs.primary, width: 2),
++        ),
++      ),
++      filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
++      outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
++      textButtonTheme: TextButtonThemeData(
++        style: ButtonStyle(textStyle: WidgetStatePropertyAll(text.labelLarge)),
++      ),
++    );
++  }
++}
++
++/// 帶標題的白色區塊（表單、按鈕列共用）。
++class AppSection extends StatelessWidget {
++  const AppSection({Key? key, required this.title, required this.child})
++    : super(key: key);
++  final String title;
++  final Widget child;
++
++  @override
++  Widget build(BuildContext context) {
++    return Card(
++      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
++      child: Padding(
++        padding: const EdgeInsets.all(16),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.start,
++          children: [
++            Padding(
++              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
++              child: Text(
++                title,
++                style: Theme.of(context).textTheme.titleMedium,
++              ),
++            ),
++            child,
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// 表單輸入框：label 在框內、可選圖示、清除鈕。取代各頁重複的 Text 標籤＋ConstrainedBox。
++class AppField extends StatelessWidget {
++  const AppField({
++    Key? key,
++    required this.controller,
++    required this.label,
++    this.hint,
++    this.icon,
++    this.keyboardType,
++    this.maxLength,
++    this.readOnly = false,
++    this.onChanged,
++    this.onSaved,
++  }) : super(key: key);
++  final TextEditingController controller;
++  final String label;
++  final String? hint;
++  final IconData? icon;
++  final TextInputType? keyboardType;
++  final int? maxLength;
++  final bool readOnly;
++  final ValueChanged<String>? onChanged;
++  final FormFieldSetter<String>? onSaved;
++
++  @override
++  Widget build(BuildContext context) {
++    return Padding(
++      padding: const EdgeInsets.all(8),
++      child: TextFormField(
++        controller: controller,
++        readOnly: readOnly,
++        keyboardType: keyboardType,
++        inputFormatters: maxLength == null
++            ? null
++            : [LengthLimitingTextInputFormatter(maxLength)],
++        onChanged: onChanged,
++        onSaved: onSaved,
++        decoration: InputDecoration(
++          labelText: label,
++          hintText: hint,
++          prefixIcon: icon == null ? null : Icon(icon),
++          suffixIcon: readOnly
++              ? null
++              : IconButton(
++                  tooltip: '清除',
++                  onPressed: () => controller.clear(),
++                  icon: const Icon(Icons.clear),
++                ),
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/MyDrawer.dart b/lib/MyDrawer.dart
+index 44a0f6f..aa7b4de 100644
+--- a/lib/MyDrawer.dart
++++ b/lib/MyDrawer.dart
+@@ -37,6 +37,13 @@ class _MyDrawerMenu extends State<MyDrawerMenu> {
+     "會員歷程查詢",
+     "資料庫設定",
+   ];
++  static const List<IconData> _listMenuIcon = [
++    Icons.person_add_alt_1,
++    Icons.edit_note,
++    Icons.card_giftcard,
++    Icons.history,
++    Icons.storage,
++  ];
+   int _iSelected = 2;
+   late final ScreenSync _sync = widget.sync ?? ScreenSync(2);
+   late final List<Widget> _listScreen;
+@@ -74,30 +81,27 @@ class _MyDrawerMenu extends State<MyDrawerMenu> {
+   }
+ 
+   Widget _widgetDrawer(BuildContext context) {
++    final TextTheme text = Theme.of(context).textTheme;
+     return Drawer(
+-      backgroundColor: Colors.cyan,
+       child: SafeArea(
+         child: ListView(
++          padding: const EdgeInsets.all(12),
+           children: <Widget>[
++            Padding(
++              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
++              child: Text('金德成客戶紅利系統', style: text.titleLarge),
++            ),
+             for (int i = 0; i < _listMenuName.length; i++)
+-              ListTile(
+-                selected: i == _iSelected,
+-                // 選中項目左側橘色線，沿用 hidden_drawer_menu 的 colorLineSelected。
+-                leading: Container(
+-                  width: 4,
+-                  height: 32,
+-                  color: i == _iSelected ? Colors.orange : Colors.transparent,
+-                ),
+-                title: Text(
+-                  _listMenuName[i],
+-                  style: TextStyle(
+-                    fontSize: 25.0,
+-                    color: i == _iSelected
+-                        ? Colors.orange
+-                        : Colors.white.withOpacity(0.8),
+-                  ),
++              Padding(
++                padding: const EdgeInsets.only(bottom: 4),
++                // W-16：選中項目用 M3 膠囊底色，取代舊版 cyan 底＋橘色線。
++                child: ListTile(
++                  selected: i == _iSelected,
++                  shape: const StadiumBorder(),
++                  leading: Icon(_listMenuIcon[i]),
++                  title: Text(_listMenuName[i], style: text.titleMedium),
++                  onTap: () => _vSelect(context, i),
+                 ),
+-                onTap: () => _vSelect(context, i),
+               ),
+           ],
+         ),
+diff --git a/lib/UsePoint.dart b/lib/UsePoint.dart
+index 4b7f469..ba4bfa1 100644
+--- a/lib/UsePoint.dart
++++ b/lib/UsePoint.dart
+@@ -1,8 +1,8 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+-import 'package:nice_buttons/nice_buttons.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
+ import 'ScreenSync.dart';
++import 'AppTheme.dart';
+ import 'DataDB.dart';
+ 
+ class UsePoint extends StatefulWidget {
+@@ -207,14 +207,19 @@ class _UsePoint extends State<UsePoint> {
+                 ],
+               ),
+             ),
+-            SliverGrid(
+-              // 一列張數依寬度：每張最寬 430，平板直向（800）2 張、橫向（1280）3 張；高度容納 1×4 欄位
+-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+-                  maxCrossAxisExtent: 430, mainAxisExtent: 320),
+-              delegate: SliverChildBuilderDelegate(
+-                (context, index) =>
+-                    CardInfo(info: _listData[index], widgetParent: this),
+-                childCount: _listData.length,
++            // W-16：左右 8＋卡片外距 8＝16，和上方表單區塊對齊。
++            SliverPadding(
++              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
++              sliver: SliverGrid(
++                // 一列張數依寬度：每張最寬 430，平板直向（800）2 張、橫向（1280）3 張；
++                // 高度 280 容納姓名標頭＋3 列（字體 1.3 倍也不溢出，見 layout_test）
++                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
++                    maxCrossAxisExtent: 430, mainAxisExtent: 280),
++                delegate: SliverChildBuilderDelegate(
++                  (context, index) =>
++                      CardInfo(info: _listData[index], widgetParent: this),
++                  childCount: _listData.length,
++                ),
+               ),
+             ),
+           ],
+@@ -223,285 +228,166 @@ class _UsePoint extends State<UsePoint> {
+     );
+   }
+ 
++  // W-16：label 放進輸入框、分三列，欄位順序與模糊查詢行為不變。
+   Widget widgetEditBlock() {
+-    return Column(
+-      children: <Widget>[
+-        Flex(direction: Axis.horizontal, children: <Widget>[
+-          Expanded(
+-            flex: 3,
+-            child: Text(
+-              "會員ID:",
+-              style: TextStyle(fontSize: 20),
+-              textAlign: TextAlign.center,
+-            ),
+-          ),
+-          Expanded(
+-            flex: 6,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  controller: _controllerID,
+-                  keyboardType: TextInputType.number,
+-                  decoration: InputDecoration(
+-                    hintText: "輸入ID",
+-                    hintStyle: TextStyle(fontSize: 20),
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerID.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                  style: TextStyle(fontSize: 20),
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _iID = int.tryParse(strValue) ?? 0;
+-                  },
+-                ),
++    return AppSection(
++      title: '查詢會員',
++      child: Column(
++        children: <Widget>[
++          Row(children: <Widget>[
++            Expanded(
++              child: AppField(
++                controller: _controllerID,
++                label: '會員ID',
++                hint: '輸入ID',
++                icon: Icons.badge_outlined,
++                keyboardType: TextInputType.number,
++                onSaved: (String? strNullable) =>
++                    _iID = int.tryParse(strNullable ?? '') ?? 0,
+               ),
+             ),
+-          ),
+-          Expanded(
+-            flex: 4,
+-            child: Text(
+-              '會員姓名:',
+-              style: TextStyle(fontSize: 20),
+-              textAlign: TextAlign.center,
+-            ),
+-          ),
+-          Expanded(
+-            flex: 6,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  onChanged: (String strValue) {
+-                    if (strValue.isNotEmpty) {
+-                      CustomerInfo info = new CustomerInfo();
+-                      info.vSetData(0, strValue, '', '', 0, '', 0);
+-                      vDoFuzzySearch(info);
+-                    }
+-                  },
+-                  keyboardType: TextInputType.name,
+-                  controller: _controllerName,
+-                  decoration: InputDecoration(
+-                    hintText: "輸入姓名",
+-                    hintStyle: TextStyle(fontSize: 20),
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerName.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                  style: TextStyle(fontSize: 20),
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _strName = strValue;
+-                  },
+-                ),
++            Expanded(
++              child: AppField(
++                controller: _controllerName,
++                label: '會員姓名',
++                hint: '輸入姓名',
++                icon: Icons.person_outline,
++                keyboardType: TextInputType.name,
++                onChanged: (String strValue) {
++                  if (strValue.isNotEmpty) {
++                    CustomerInfo info = new CustomerInfo();
++                    info.vSetData(0, strValue, '', '', 0, '', 0);
++                    vDoFuzzySearch(info);
++                  }
++                },
++                onSaved: (String? strNullable) => _strName = strNullable ?? '',
+               ),
+             ),
+-          ),
+-          Expanded(
+-            flex: 2,
+-            child: Text(
+-              '紅利:',
+-              style: TextStyle(fontSize: 20),
+-              textAlign: TextAlign.center,
+-            ),
+-          ),
+-          Expanded(
+-            flex: 6,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  readOnly: true,
+-                  keyboardType: TextInputType.number,
+-                  controller: _controllerPoint,
+-                  decoration: InputDecoration(
+-                    hintText: "目前紅利",
+-                    hintStyle: TextStyle(fontSize: 20),
+-                  ),
+-                  style: TextStyle(fontSize: 20),
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _iPoint = int.tryParse(strValue) ?? 0;
+-                  },
+-                ),
++            Expanded(
++              child: AppField(
++                controller: _controllerPoint,
++                label: '紅利',
++                hint: '目前紅利',
++                icon: Icons.card_giftcard,
++                readOnly: true,
++                onSaved: (String? strNullable) =>
++                    _iPoint = int.tryParse(strNullable ?? '') ?? 0,
+               ),
+             ),
+-          ),
+-        ]),
+-        Flex(direction: Axis.horizontal, children: <Widget>[
+-          Expanded(
+-            flex: 2,
+-            child: Text('市話:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+-          ),
+-          Expanded(
+-            flex: 4,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  inputFormatters: [new LengthLimitingTextInputFormatter(3)],
+-                  keyboardType: TextInputType.phone,
+-                  controller: _controllerTelFirst,
+-                  style: TextStyle(fontSize: 20),
+-                  onChanged: (String strValue) {
+-                    if (strValue.isNotEmpty) {
+-                      CustomerInfo info = new CustomerInfo();
+-                      info.vSetData(0, '', strValue, '', 0, '', 0);
+-                      vDoFuzzySearch(info);
+-                    }
+-                  },
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _strTelFirst = strValue;
+-                  },
+-                  decoration: InputDecoration(
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerTelFirst.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                ),
+-              ),
+-            ),
+-          ),
+-          Expanded(
+-            child: Center(
+-              child: Text('-', style: TextStyle(fontSize: 50.0)),
+-            ),
+-          ),
+-          Expanded(
+-            flex: 18,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  inputFormatters: [new LengthLimitingTextInputFormatter(8)],
+-                  keyboardType: TextInputType.phone,
+-                  controller: _controllerTelLast,
+-                  style: TextStyle(fontSize: 20),
+-                  onChanged: (String strValue) {
+-                    if (strValue.isNotEmpty) {
+-                      CustomerInfo info = new CustomerInfo();
+-                      info.vSetData(0, '', strValue, '', 0, '', 0);
+-                      vDoFuzzySearch(info);
+-                    }
+-                  },
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _strTelLast = strValue;
+-                  },
+-                  decoration: InputDecoration(
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerTelLast.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                ),
++          ]),
++          Row(children: <Widget>[
++            Expanded(
++              flex: 2,
++              child: AppField(
++                controller: _controllerTelFirst,
++                label: '區碼',
++                keyboardType: TextInputType.phone,
++                maxLength: 3,
++                onChanged: (String strValue) {
++                  if (strValue.isNotEmpty) {
++                    CustomerInfo info = new CustomerInfo();
++                    info.vSetData(0, '', strValue, '', 0, '', 0);
++                    vDoFuzzySearch(info);
++                  }
++                },
++                onSaved: (String? strNullable) => _strTelFirst = strNullable ?? '',
+               ),
+             ),
+-          ),
+-        ]),
+-        Flex(direction: Axis.horizontal, children: <Widget>[
+-          Expanded(
+-            flex: 2,
+-            child: Text('手機:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+-          ),
+-          Expanded(
+-            flex: 23,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  inputFormatters: [new LengthLimitingTextInputFormatter(4)],
+-                  keyboardType: TextInputType.phone,
+-                  controller: _controllerCelPhone,
+-                  style: TextStyle(fontSize: 20),
+-                  onChanged: (String strValue) {
+-                    if (strValue.isNotEmpty) {
+-                      CustomerInfo info = new CustomerInfo();
+-                      info.vSetData(0, '', '', strValue, 0, '', 0);
+-                      vDoFuzzySearch(info);
+-                    }
+-                  },
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _strCellPhone = strValue;
+-                  },
+-                  decoration: InputDecoration(
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerCelPhone.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                ),
++            Expanded(
++              flex: 3,
++              child: AppField(
++                controller: _controllerTelLast,
++                label: '市話',
++                // 區碼欄窄，直向＋大字體時放不下圖示，所以圖示放在市話欄。
++                icon: Icons.phone_outlined,
++                keyboardType: TextInputType.phone,
++                maxLength: 8,
++                onChanged: (String strValue) {
++                  if (strValue.isNotEmpty) {
++                    CustomerInfo info = new CustomerInfo();
++                    info.vSetData(0, '', strValue, '', 0, '', 0);
++                    vDoFuzzySearch(info);
++                  }
++                },
++                onSaved: (String? strNullable) => _strTelLast = strNullable ?? '',
+               ),
+             ),
+-          ),
+-        ]),
+-        Flex(direction: Axis.horizontal, children: <Widget>[
+-          Expanded(
+-            flex: 2,
+-            child: Text('地址:', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+-          ),
+-          Expanded(
+-            flex: 23,
+-            child: Padding(
+-              padding: const EdgeInsets.all(8.0),
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints.tight(const Size(200, 50)),
+-                child: TextFormField(
+-                  keyboardType: TextInputType.name,
+-                  controller: _controllerAddress,
+-                  style: TextStyle(fontSize: 20),
+-                  onChanged: (String strValue) {
+-                    if (strValue.isNotEmpty) {
+-                      CustomerInfo info = new CustomerInfo();
+-                      info.vSetData(0, '', '', '', 0, strValue, 0);
+-                      vDoFuzzySearch(info);
+-                    }
+-                  },
+-                  onSaved: (String? strNullable) {
+-                    final String strValue = strNullable ?? '';
+-                    _strAddress = strValue;
+-                  },
+-                  decoration: InputDecoration(
+-                    suffixIcon: IconButton(
+-                      onPressed: () => _controllerAddress.clear(),
+-                      icon: Icon(Icons.clear),
+-                    ),
+-                  ),
+-                ),
++            Expanded(
++              flex: 4,
++              child: AppField(
++                controller: _controllerCelPhone,
++                label: '手機',
++                icon: Icons.phone_iphone,
++                keyboardType: TextInputType.phone,
++                maxLength: 4,
++                onChanged: (String strValue) {
++                  if (strValue.isNotEmpty) {
++                    CustomerInfo info = new CustomerInfo();
++                    info.vSetData(0, '', '', strValue, 0, '', 0);
++                    vDoFuzzySearch(info);
++                  }
++                },
++                onSaved: (String? strNullable) => _strCellPhone = strNullable ?? '',
+               ),
+             ),
++          ]),
++          AppField(
++            controller: _controllerAddress,
++            label: '地址',
++            icon: Icons.home_outlined,
++            keyboardType: TextInputType.name,
++            onChanged: (String strValue) {
++                  if (strValue.isNotEmpty) {
++                    CustomerInfo info = new CustomerInfo();
++                    info.vSetData(0, '', '', '', 0, strValue, 0);
++                    vDoFuzzySearch(info);
++                  }
++                },
++            onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
+           ),
+-        ]),
+-      ],
++        ],
++      ),
+     );
+   }
+ 
+   Widget widgetButtonBlock() {
+-    return Flex(
+-      direction: Axis.horizontal,
+-      children: <Widget>[
+-        Expanded(
+-          child: Container(
+-            alignment: Alignment.center,
+-            padding: EdgeInsets.all(15.0),
+-            child: NiceButtons(
+-              child: Text(
+-                '查詢會員資料',
+-                style: TextStyle(fontSize: 25, color: Colors.white),
+-              ),
+-              onTap: (finish) {
++    // W-16：查詢用主色、紅利用橘色 tertiary（呼應舊版橘色）、清除用外框；靠右排列。
++    final ColorScheme cs = Theme.of(context).colorScheme;
++    return Container(
++      width: double.infinity,
++      padding: const EdgeInsets.all(16),
++      child: Wrap(
++        alignment: WrapAlignment.end,
++        spacing: 16,
++        runSpacing: 12,
++        children: <Widget>[
++          OutlinedButton.icon(
++            icon: const Icon(Icons.clear_all),
++            label: const Text('清除資料欄位'),
++            onPressed: () {
++              FocusScope.of(context).requestFocus(FocusNode());
++              if (_form.currentState!.validate()) {
++                _form.currentState!.save();
++                vInitial();
++                if (_listData.isNotEmpty) {
++                  setState(() {
++                    _listData.clear();
++                  });
++                }
++              }
++            },
++          ),
++          FilledButton.icon(
++            style: FilledButton.styleFrom(
++                backgroundColor: cs.tertiary, foregroundColor: cs.onTertiary),
++            icon: const Icon(Icons.add_card),
++            label: const Text('新增/使用紅利'),
++            onPressed: _vShowPointDialog,
++          ),
++          FilledButton.icon(
++            icon: const Icon(Icons.search),
++            label: const Text('查詢會員資料'),
++            onPressed: () {
+                 FocusScope.of(context).requestFocus(FocusNode());
+                 if (_form.currentState!.validate()) {
+                   _form.currentState!.save();
+@@ -560,18 +446,13 @@ class _UsePoint extends State<UsePoint> {
+                   });
+                 }
+               },
+-            ),
+           ),
+-        ),
+-        Expanded(
+-          child: Container(
+-            alignment: Alignment.center,
+-            child: NiceButtons(
+-              child: Text(
+-                '新增/使用紅利',
+-                style: TextStyle(fontSize: 25, color: Colors.white),
+-              ),
+-              onTap: (finish) {
++        ],
++      ),
++    );
++  }
++
++  void _vShowPointDialog() {
+                 FocusScope.of(context).requestFocus(FocusNode());
+                 if (0 == _iSerialNumber) return;
+ 
+@@ -663,62 +544,23 @@ class _UsePoint extends State<UsePoint> {
+                           ),
+                         ),
+                         actions: <Widget>[
+-                          NiceButtons(
+-                            onTap: (finish) {
+-                              Navigator.pop(context);
+-                            },
+-                            child: Text(
+-                              '取消',
+-                              style: TextStyle(fontSize: 25, color: Colors.white),
+-                            ),
++                          TextButton(
++                            onPressed: () => Navigator.pop(context),
++                            child: const Text('取消'),
+                           ),
+-                          Divider(),
+-                          NiceButtons(
+-                            onTap: (finish) {
++                          FilledButton(
++                            onPressed: () {
+                               FocusScope.of(context).requestFocus(FocusNode());
+                               if (_formDialog.currentState!.validate()) {
+                                 _formDialog.currentState!.save();
+                               }
+                               Navigator.pop(context);
+                             },
+-                            child: Text(
+-                              '確定',
+-                              style: TextStyle(fontSize: 25, color: Colors.white),
+-                            ),
++                            child: const Text('確定'),
+                           ),
+                         ],
+                       );
+                     });
+-              },
+-            ),
+-          ),
+-        ),
+-        Expanded(
+-          child: Container(
+-            alignment: Alignment.center,
+-            padding: EdgeInsets.all(15.0),
+-            child: NiceButtons(
+-              child: Text(
+-                '清除資料欄位',
+-                style: TextStyle(fontSize: 25, color: Colors.white),
+-              ),
+-              onTap: (finish) {
+-                FocusScope.of(context).requestFocus(FocusNode());
+-                if (_form.currentState!.validate()) {
+-                  _form.currentState!.save();
+-                  vInitial();
+-                  if (_listData.isNotEmpty) {
+-                    setState(() {
+-                      _listData.clear();
+-                    });
+-                  }
+-                }
+-              },
+-            ),
+-          ),
+-        )
+-      ],
+-    );
+   }
+ }
+ 
+@@ -730,12 +572,30 @@ class CardInfo extends StatelessWidget {
+   final _UsePoint widgetParent;
+ 
+   // 卡片內部由上往下：姓名、市話、手機、紅利（W-15）。空的電話顯示「未填」，不顯示單獨的「-」。
+-  Widget _tile(String strTitle, String strValue, IconData icon) {
+-    return ListTile(
+-      title: Text(strTitle, style: const TextStyle(fontWeight: FontWeight.w500)),
+-      // 單行加省略號，避免超長內容撐高卡片而溢出
+-      subtitle: Text(strValue, maxLines: 1, overflow: TextOverflow.ellipsis),
+-      leading: Icon(icon, color: Colors.blue[500]),
++  // W-16：姓名做標頭，其餘一列一項（標籤靠左、值靠右），紅利用主色加大。
++  Widget _row(BuildContext context, IconData icon, String strTitle, String strValue,
++      {bool bEmphasis = false}) {
++    final ThemeData theme = Theme.of(context);
++    final ColorScheme cs = theme.colorScheme;
++    return Padding(
++      padding: const EdgeInsets.symmetric(vertical: 6),
++      child: Row(children: <Widget>[
++        Icon(icon, size: 22, color: cs.primary),
++        const SizedBox(width: 12),
++        Text(strTitle, style: theme.textTheme.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
++        const SizedBox(width: 12),
++        Expanded(
++          // 單行加省略號，避免超長內容撐高卡片而溢出
++          child: Text(strValue,
++              maxLines: 1,
++              overflow: TextOverflow.ellipsis,
++              textAlign: TextAlign.end,
++              style: bEmphasis
++                  ? theme.textTheme.headlineSmall!
++                      .copyWith(color: cs.primary, fontWeight: FontWeight.w700)
++                  : theme.textTheme.titleMedium),
++        ),
++      ]),
+     );
+   }
+ 
+@@ -744,21 +604,36 @@ class CardInfo extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
++    final ColorScheme cs = Theme.of(context).colorScheme;
+     return Card(
+-      elevation: 15.0,
+-      shape: const RoundedRectangleBorder(
+-          borderRadius: BorderRadius.all(Radius.circular(14.0))),
+-      child: TextButton(
+-        onPressed: () => widgetParent.vSetInfoToCol(info),
+-        child: Column(
+-          mainAxisSize: MainAxisSize.min,
+-          children: <Widget>[
+-            _tile('姓名', info.strName, Icons.people),
+-            const Divider(height: 1),
+-            _tile('市話', _strOrUnfilled(info.strTelPhone), Icons.phone),
+-            _tile('手機', _strOrUnfilled(info.strCelPhone), Icons.phone_iphone),
+-            _tile('紅利', '${info.iPoint}', Icons.card_giftcard),
+-          ],
++      clipBehavior: Clip.antiAlias,
++      child: InkWell(
++        onTap: () => widgetParent.vSetInfoToCol(info),
++        child: Padding(
++          padding: const EdgeInsets.all(16),
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: <Widget>[
++              Row(children: <Widget>[
++                CircleAvatar(
++                  backgroundColor: cs.primaryContainer,
++                  foregroundColor: cs.onPrimaryContainer,
++                  child: const Icon(Icons.person),
++                ),
++                const SizedBox(width: 12),
++                Expanded(
++                  child: Text(info.strName,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: Theme.of(context).textTheme.titleLarge),
++                ),
++              ]),
++              const Divider(height: 24),
++              _row(context, Icons.phone_outlined, '市話', _strOrUnfilled(info.strTelPhone)),
++              _row(context, Icons.phone_iphone, '手機', _strOrUnfilled(info.strCelPhone)),
++              _row(context, Icons.card_giftcard, '紅利', '${info.iPoint}', bEmphasis: true),
++            ],
++          ),
+         ),
+       ),
+     );
+diff --git a/lib/main.dart b/lib/main.dart
+index 474a229..64a779d 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,6 +1,7 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_localizations/flutter_localizations.dart';
+ import 'package:flutter_point_app/MyDrawer.dart';
++import 'package:flutter_point_app/AppTheme.dart';
+ 
+ void main() {
+   runApp(MyApp());
+@@ -21,22 +22,10 @@ class MyApp extends StatelessWidget {
+         Locale('en', 'US'),
+         Locale('zh', 'TW'),
+       ],
+-      theme: ThemeData(
+-        // This is the theme of your application.
+-        //
+-        // Try running your application with "flutter run". You'll see the
+-        // application has a blue toolbar. Then, without quitting the app, try
+-        // changing the primarySwatch below to Colors.green and then invoke
+-        // "hot reload" (press "r" in the console where you ran "flutter run",
+-        // or simply save your changes to "hot reload" in a Flutter IDE).
+-        // Notice that the counter didn't reset back to zero; the application
+-        // is not restarted.
+-        primarySwatch: Colors.blue,
+-        // This makes the visual density adapt to the platform that you run
+-        // the app on. For desktop platforms, the controls will be smaller and
+-        // closer together (more dense) than on mobile platforms.
+-        visualDensity: VisualDensity.adaptivePlatformDensity,
+-      ),
++      theme: AppTheme.light,
++      darkTheme: AppTheme.dark,
++      // shortcut: 只跟隨系統深淺色；手動切換見 docs/specs/ui-redesign.md §4，使用者確認後再做。
++      themeMode: ThemeMode.system,
+       home: MyHomePage(title: 'Flutter Demo Home Page'),
+     );
+   }
+diff --git a/test/layout_test.dart b/test/layout_test.dart
+index 5d9dd38..b5beca7 100644
+--- a/test/layout_test.dart
++++ b/test/layout_test.dart
+@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/rendering.dart';
+ import 'package:flutter/services.dart';
+ import 'package:flutter_point_app/AddCustomer.dart';
++import 'package:flutter_point_app/AppTheme.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:flutter_point_app/SearchCustomer.dart';
+ import 'package:flutter_point_app/SearchHistoryData.dart';
+@@ -22,7 +23,7 @@ Future<void> _pump(WidgetTester tester, Widget screen, Size size, {double keyboa
+   tester.view.devicePixelRatio = 1.0;
+   tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+   addTearDown(tester.view.reset);
+-  await tester.pumpWidget(MaterialApp(home: screen));
++  await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: screen));
+   await tester.pumpAndSettle();
+   expect(tester.takeException(), isNull, reason: '版面不能溢出或丟例外');
+ }
+@@ -104,7 +105,7 @@ void main() {
+           expect(tester.takeException(), isNull, reason: '卡片版面溢出');
+           expect(find.text('未填'), findsWidgets);
+           // W-15：一列張數依寬度（直向 2 張、橫向 3 張）
+-          final List<Rect> listCard = tester.widgetList(find.byType(Card)).map((w) => tester.getRect(find.byWidget(w))).toList();
++          final List<Rect> listCard = tester.widgetList(find.descendant(of: find.byType(SliverGrid), matching: find.byType(Card))).map((w) => tester.getRect(find.byWidget(w))).toList();
+           final double dTop = listCard.first.top;
+           expect(listCard.where((r) => (r.top - dTop).abs() < 1).length, size == _landscape ? 3 : 2,
+               reason: '一列張數不符');
+diff --git a/test/theme_test.dart b/test/theme_test.dart
+new file mode 100644
+index 0000000..12e0d94
+--- /dev/null
++++ b/test/theme_test.dart
+@@ -0,0 +1,51 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_point_app/AppTheme.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++// W-16：淺色、深色主題的文字／底色組合都要達 WCAG AA（一般文字 4.5:1）。
++// 成功／警示色 ColorScheme 沒有內建角色，這裡是提案值，規格見 docs/specs/ui-redesign.md §2。
++
++double _contrast(Color a, Color b) {
++  final double la = a.computeLuminance(), lb = b.computeLuminance();
++  return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
++}
++
++String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
++
++const Map<Brightness, Map<String, (Color, Color)>> _semantic = {
++  Brightness.light: {
++    'success': (Color(0xFF15803D), Color(0xFFFFFFFF)),
++    'warning': (Color(0xFFB45309), Color(0xFFFFFFFF)),
++  },
++  Brightness.dark: {
++    'success': (Color(0xFF4ADE80), Color(0xFF052E16)),
++    'warning': (Color(0xFFFBBF24), Color(0xFF451A03)),
++  },
++};
++
++void main() {
++  for (final Brightness b in Brightness.values) {
++    test('${b.name} 主題文字對比 ≥ 4.5', () {
++      final ColorScheme cs = AppTheme.scheme(b);
++      final Map<String, (Color, Color)> pairs = {
++        'primary': (cs.primary, cs.onPrimary),
++        'primaryContainer': (cs.primaryContainer, cs.onPrimaryContainer),
++        'secondaryContainer': (cs.secondaryContainer, cs.onSecondaryContainer),
++        'tertiary': (cs.tertiary, cs.onTertiary),
++        'error': (cs.error, cs.onError),
++        'surface': (cs.surface, cs.onSurface),
++        'surface/variant 文字': (cs.surface, cs.onSurfaceVariant),
++        'surfaceContainerLow（卡片）': (cs.surfaceContainerLow, cs.onSurface),
++        'surfaceContainerHighest（輸入框）': (cs.surfaceContainerHighest, cs.onSurfaceVariant),
++        'surface 上的主色文字': (cs.surfaceContainerLow, cs.primary),
++        ..._semantic[b]!,
++      };
++      for (final MapEntry<String, (Color, Color)> e in pairs.entries) {
++        final double r = _contrast(e.value.$1, e.value.$2);
++        // ignore: avoid_print
++        print('${b.name}\t${e.key}\t${_hex(e.value.$1)}\t${_hex(e.value.$2)}\t${r.toStringAsFixed(2)}');
++        expect(r, greaterThanOrEqualTo(4.5), reason: '${b.name} ${e.key} 對比 ${r.toStringAsFixed(2)}');
++      }
++    });
++  }
++}

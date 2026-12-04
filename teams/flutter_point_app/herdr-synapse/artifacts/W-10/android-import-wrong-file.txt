@@ -1,0 +1,11 @@
+# Android：在「匯入會員資料」選了 HistoryInfo.db（選錯檔）
+- 選檔前 CustomerInfo.db md5：bc40df671a47e1e9b7752aee5eb44890（10:31）
+- 三次選錯檔後 md5：bc40df671a47e1e9b7752aee5eb44890  app_flutter/CustomerInfo.db
+- 系統 log 有 App 的 Toast 視窗（10:32:09、10:33:36、10:37:09），但模擬器 SurfaceSyncGroup 逾時，截圖拍不到內容
+11-30 10:35:47.176 W/NotificationService(  530): Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@cd93d7f
+11-30 10:37:09.559 E/SurfaceSyncGroup( 7101): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[Toast]#18) as ready
+11-30 10:37:09.595 E/SurfaceSyncGroup( 7101): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[Toast]#19) as ready
+11-30 10:37:11.506 W/NotificationService(  530): Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@738abd6
+- 之後查詢 901 仍可見：
+content-desc="姓名&#10;舊會員甲"
+content-desc="紅利&#10;100"

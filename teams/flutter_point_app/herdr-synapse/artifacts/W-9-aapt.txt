@@ -1,0 +1,15 @@
+package: name='com.example.flutter_point_app' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'金德成客戶紅利系統'
+package: com.example.flutter_point_app
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE'
+uses-permission: name='android.permission.MANAGE_EXTERNAL_STORAGE'
+uses-permission: name='android.permission.ACCESS_MEDIA_LOCATION'
+permission: com.example.flutter_point_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.example.flutter_point_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+package: name='com.example.flutter_point_app' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+launchable-activity: name='com.example.flutter_point_app.MainActivity'  label='' icon=''

@@ -1,0 +1,437 @@
+Analyzing flutter_point_app...                                  
+
+   info • The imported package 'toast' isn't a dependency of the importing package. Try adding a dependency for 'toast' in the 'pubspec.yaml' file • lib/AddCustomer.dart:4:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:toast/toast.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/AddCustomer.dart:4:8 • uri_does_not_exist
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: AddCustomer.dbMyDBHelper, AddCustomer.dbHistory • lib/AddCustomer.dart:7:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/AddCustomer.dart:8:20 • missing_default_value_for_parameter
+  error • The parameter 'dbMyDBHelper' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/AddCustomer.dart:8:30 • missing_default_value_for_parameter
+  error • The parameter 'dbHistory' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/AddCustomer.dart:8:49 • missing_default_value_for_parameter
+   info • Don't put any logic in 'createState'. Try moving the logic out of 'createState' • lib/AddCustomer.dart:14:12 • no_logic_in_create_state
+   info • The private field _dbMyDBHelper could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:21:20 • prefer_final_fields
+   info • The private field _dbHistory could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:22:19 • prefer_final_fields
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:31:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:32:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:33:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:34:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:35:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:36:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/AddCustomer.dart:37:25 • prefer_final_fields
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:115:30 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/AddCustomer.dart:116:30 • invalid_assignment
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:148:30 • argument_type_not_assignable
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:181:30 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/AddCustomer.dart:182:33 • invalid_assignment
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/AddCustomer.dart:201:39 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:205:30 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/AddCustomer.dart:230:39 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:234:30 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/AddCustomer.dart:260:39 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:264:30 • argument_type_not_assignable
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/AddCustomer.dart:293:30 • argument_type_not_assignable
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/AddCustomer.dart:327:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/AddCustomer.dart:328:38 • unchecked_use_of_nullable_value
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/AddCustomer.dart:345:41 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/AddCustomer.dart:350:25 • prefer_interpolation_to_compose_strings
+  error • The argument type 'Null' can't be assigned to the parameter type 'int'.  • lib/AddCustomer.dart:354:25 • argument_type_not_assignable
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:360:25 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/AddCustomer.dart:360:44 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:361:39 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:361:68 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:365:25 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/AddCustomer.dart:365:54 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:366:39 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:366:68 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:370:21 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:371:35 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/AddCustomer.dart:371:64 • undefined_identifier
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/AddCustomer.dart:389:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/AddCustomer.dart:390:38 • unchecked_use_of_nullable_value
+   info • The imported package 'jiffy' isn't a dependency of the importing package. Try adding a dependency for 'jiffy' in the 'pubspec.yaml' file • lib/DataDB.dart:5:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:jiffy/jiffy.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/DataDB.dart:5:8 • uri_does_not_exist
+  error • Non-nullable instance field 'iSerialNumber' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:26:7 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'iID' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:27:7 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'strName' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:28:10 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'strTelPhone' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:29:10 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'strCelPhone' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:30:10 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'iPoint' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:31:7 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'strAddress' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:32:10 • not_initialized_non_nullable_instance_field
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:46:23 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:49:13 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:52:17 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:55:21 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:58:21 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:61:16 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:64:20 • unnecessary_null_comparison
+  error • Non-nullable instance field 'strCommand' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:71:10 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'strTime' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:72:10 • not_initialized_non_nullable_instance_field
+   info • The member 'vReset' overrides an inherited member but isn't annotated with '@override'. Try adding the '@override' annotation • lib/DataDB.dart:90:8 • annotate_overrides
+  error • Non-nullable instance field '_dbCustomer' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:98:12 • not_initialized_non_nullable_instance_field
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:109:7 • avoid_print
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:120:21 • unnecessary_null_comparison
+  error • The non-nullable local variable 'iId' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:138:12 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'iId' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:154:12 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'iId' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:163:12 • not_assigned_potentially_non_nullable_local_variable
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:171:22 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:174:22 • prefer_interpolation_to_compose_strings
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:181:13 • unnecessary_null_comparison
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:184:22 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:188:22 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:192:22 • prefer_interpolation_to_compose_strings
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty. Try rewriting the expression to use 'isNotEmpty' • lib/DataDB.dart:196:11 • prefer_is_empty
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/DataDB.dart:197:9 • curly_braces_in_flow_control_structures
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:199:12 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:207:12 • not_assigned_potentially_non_nullable_local_variable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/DataDB.dart:213:27 • unnecessary_new
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty. Try rewriting the expression to use 'isNotEmpty' • lib/DataDB.dart:215:17 • prefer_is_empty
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/DataDB.dart:217:23 • avoid_function_literals_in_foreach_calls
+  error • A value of type 'Object?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/DataDB.dart:221:46 • invalid_assignment
+   info • Unnecessary 'this.' qualifier. Try removing 'this.' • lib/DataDB.dart:225:19 • unnecessary_this
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:230:12 • not_assigned_potentially_non_nullable_local_variable
+  error • Non-nullable instance field '_dbCustomer' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/DataDB.dart:235:12 • not_initialized_non_nullable_instance_field
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/DataDB.dart:246:7 • avoid_print
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/DataDB.dart:257:21 • unnecessary_null_comparison
+  error • The method 'Jiffy' isn't defined for the type 'HistoryDBHelper'. Try correcting the name to the name of an existing method, or defining a method named 'Jiffy' • lib/DataDB.dart:279:23 • undefined_method
+  error • The non-nullable local variable 'iId' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:293:12 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'iId' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:302:12 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:311:12 • not_assigned_potentially_non_nullable_local_variable
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/DataDB.dart:319:22 • prefer_interpolation_to_compose_strings
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty. Try rewriting the expression to use 'isNotEmpty' • lib/DataDB.dart:321:11 • prefer_is_empty
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/DataDB.dart:322:9 • curly_braces_in_flow_control_structures
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:324:12 • not_assigned_potentially_non_nullable_local_variable
+   info • Use 'isNotEmpty' instead of 'length' to test whether the collection is empty. Try rewriting the expression to use 'isNotEmpty' • lib/DataDB.dart:332:17 • prefer_is_empty
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/DataDB.dart:334:23 • avoid_function_literals_in_foreach_calls
+  error • A value of type 'Object?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/DataDB.dart:338:41 • invalid_assignment
+   info • Unnecessary 'this.' qualifier. Try removing 'this.' • lib/DataDB.dart:342:19 • unnecessary_this
+  error • The non-nullable local variable 'iSerialNumber' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:342:36 • not_assigned_potentially_non_nullable_local_variable
+  error • The non-nullable local variable 'listData' must be assigned before it can be used. Try giving it an initializer expression, or ensure that it's assigned on every execution path • lib/DataDB.dart:347:12 • not_assigned_potentially_non_nullable_local_variable
+   info • Constructors for public widgets should have a named 'key' parameter. Try adding a named parameter to the constructor • lib/MyDrawer.dart:11:7 • use_key_in_widget_constructors
+  error • Non-nullable instance field 'dbMyDBHelper' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/MyDrawer.dart:20:20 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'dbHistory' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/MyDrawer.dart:21:19 • not_initialized_non_nullable_instance_field
+  error • Non-nullable instance field 'listItem' must be initialized. Try adding an initializer expression, or a generative constructor that initializes it, or mark it 'late' • lib/MyDrawer.dart:22:28 • not_initialized_non_nullable_instance_field
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/MyDrawer.dart:28:9 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/MyDrawer.dart:31:9 • unnecessary_null_comparison
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/MyDrawer.dart:39:5 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/MyDrawer.dart:39:9 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/MyDrawer.dart:39:31 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/MyDrawer.dart:39:46 • unnecessary_new
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/MyDrawer.dart:40:5 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/MyDrawer.dart:40:9 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/MyDrawer.dart:40:28 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/MyDrawer.dart:40:40 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/MyDrawer.dart:42:22 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/MyDrawer.dart:45:19 • unnecessary_null_comparison
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/MyDrawer.dart:55:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/MyDrawer.dart:71:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/MyDrawer.dart:87:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/MyDrawer.dart:103:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/MyDrawer.dart:118:41 • deprecated_member_use
+   info • The imported package 'toast' isn't a dependency of the importing package. Try adding a dependency for 'toast' in the 'pubspec.yaml' file • lib/SearchCustomer.dart:6:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:toast/toast.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/SearchCustomer.dart:6:8 • uri_does_not_exist
+   info • The imported package 'flutter_staggered_grid_view' isn't a dependency of the importing package. Try adding a dependency for 'flutter_staggered_grid_view' in the 'pubspec.yaml' file • lib/SearchCustomer.dart:7:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/SearchCustomer.dart:7:8 • uri_does_not_exist
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: SearchCustomer.dbMyDBHelper, SearchCustomer.dbHistory • lib/SearchCustomer.dart:9:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:10:23 • missing_default_value_for_parameter
+  error • The parameter 'dbMyDBHelper' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:10:33 • missing_default_value_for_parameter
+  error • The parameter 'dbHistory' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:10:52 • missing_default_value_for_parameter
+   info • Don't put any logic in 'createState'. Try moving the logic out of 'createState' • lib/SearchCustomer.dart:16:12 • no_logic_in_create_state
+   info • The private field _dbMyDBHelper could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:23:20 • prefer_final_fields
+   info • The private field _dbHistory could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:24:19 • prefer_final_fields
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:34:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:35:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:36:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:37:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:38:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:39:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:40:25 • prefer_final_fields
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/SearchCustomer.dart:42:22 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:42:34 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:75:9 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:82:13 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SearchCustomer.dart:94:11 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:98:17 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:99:33 • unnecessary_new
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:128:9 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchCustomer.dart:128:45 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:129:23 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:129:52 • undefined_identifier
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:211:28 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/SearchCustomer.dart:212:28 • invalid_assignment
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/SearchCustomer.dart:213:21 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SearchCustomer.dart:213:25 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/SearchCustomer.dart:213:39 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:240:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:254:28 • argument_type_not_assignable
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:287:28 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/SearchCustomer.dart:288:31 • invalid_assignment
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/SearchCustomer.dart:289:21 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SearchCustomer.dart:289:25 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/SearchCustomer.dart:289:42 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:310:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:316:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:321:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:346:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:352:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:357:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:383:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:389:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:394:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:425:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchCustomer.dart:430:28 • argument_type_not_assignable
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:463:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:464:38 • unchecked_use_of_nullable_value
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:466:39 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/SearchCustomer.dart:471:23 • prefer_interpolation_to_compose_strings
+  error • The argument type 'Null' can't be assigned to the parameter type 'int'.  • lib/SearchCustomer.dart:475:23 • argument_type_not_assignable
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SearchCustomer.dart:477:25 • unnecessary_null_comparison
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:478:23 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchCustomer.dart:478:44 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:479:37 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:479:66 • undefined_identifier
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:486:31 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:487:47 • unnecessary_new
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:516:23 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchCustomer.dart:516:59 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:517:37 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:517:66 • undefined_identifier
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:536:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:537:38 • unchecked_use_of_nullable_value
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:554:41 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/SearchCustomer.dart:559:25 • prefer_interpolation_to_compose_strings
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:566:25 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchCustomer.dart:566:45 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:567:39 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:567:68 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:572:29 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchCustomer.dart:572:49 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:573:43 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:574:42 • undefined_identifier
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:576:41 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchCustomer.dart:579:41 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:580:57 • unnecessary_new
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:617:21 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:618:35 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchCustomer.dart:618:64 • undefined_identifier
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:636:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:637:38 • unchecked_use_of_nullable_value
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:639:23 • unnecessary_null_comparison
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:660:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchCustomer.dart:661:38 • unchecked_use_of_nullable_value
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:662:23 • unnecessary_null_comparison
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:681:53 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:684:37 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:689:37 • unnecessary_null_comparison
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: CardInfo.info, CardInfo.widgetParent • lib/SearchCustomer.dart:716:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:717:17 • missing_default_value_for_parameter
+  error • The parameter 'info' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:717:27 • missing_default_value_for_parameter
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/SearchCustomer.dart:717:38 • library_private_types_in_public_api
+  error • The parameter 'widgetParent' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchCustomer.dart:717:38 • missing_default_value_for_parameter
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/SearchCustomer.dart:720:3 • library_private_types_in_public_api
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchCustomer.dart:733:17 • unnecessary_null_comparison
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:742:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:743:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:744:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/SearchCustomer.dart:744:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:745:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:755:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:756:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:757:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/SearchCustomer.dart:757:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:758:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:767:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:768:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:769:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/SearchCustomer.dart:769:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:770:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:779:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:780:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:781:29 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchCustomer.dart:782:28 • unnecessary_new
+   info • The imported package 'toast' isn't a dependency of the importing package. Try adding a dependency for 'toast' in the 'pubspec.yaml' file • lib/SearchHistoryData.dart:4:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:toast/toast.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/SearchHistoryData.dart:4:8 • uri_does_not_exist
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: SearchHistoryData.dbHistory • lib/SearchHistoryData.dart:6:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchHistoryData.dart:7:26 • missing_default_value_for_parameter
+  error • The parameter 'dbHistory' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SearchHistoryData.dart:7:36 • missing_default_value_for_parameter
+   info • Don't put any logic in 'createState'. Try moving the logic out of 'createState' • lib/SearchHistoryData.dart:13:12 • no_logic_in_create_state
+   info • The private field _dbHistory could be 'final'. Try making the field 'final' • lib/SearchHistoryData.dart:19:19 • prefer_final_fields
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/SearchHistoryData.dart:21:21 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchHistoryData.dart:21:33 • unnecessary_new
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/SearchHistoryData.dart:22:25 • prefer_final_fields
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/SearchHistoryData.dart:29:13 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/SearchHistoryData.dart:30:28 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:73:9 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:75:23 • unnecessary_null_comparison
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/SearchHistoryData.dart:109:23 • prefer_interpolation_to_compose_strings
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/SearchHistoryData.dart:161:26 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/SearchHistoryData.dart:162:29 • invalid_assignment
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:163:23 • unnecessary_null_comparison
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchHistoryData.dart:190:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/SearchHistoryData.dart:191:38 • unchecked_use_of_nullable_value
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:206:25 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchHistoryData.dart:206:47 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:207:39 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:207:68 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:211:21 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:212:35 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:212:64 • undefined_identifier
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:233:21 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:235:25 • unnecessary_null_comparison
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/SearchHistoryData.dart:236:23 • curly_braces_in_flow_control_structures
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:238:23 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SearchHistoryData.dart:238:44 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:239:37 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SearchHistoryData.dart:239:66 • undefined_identifier
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SearchHistoryData.dart:253:9 • unnecessary_null_comparison
+   info • The imported package 'toast' isn't a dependency of the importing package. Try adding a dependency for 'toast' in the 'pubspec.yaml' file • lib/SettingDB.dart:3:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:toast/toast.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/SettingDB.dart:3:8 • uri_does_not_exist
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: SettingDB.dbMyDBHelper, SettingDB.dbHistory • lib/SettingDB.dart:7:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SettingDB.dart:8:18 • missing_default_value_for_parameter
+  error • The parameter 'dbMyDBHelper' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SettingDB.dart:8:28 • missing_default_value_for_parameter
+  error • The parameter 'dbHistory' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/SettingDB.dart:8:47 • missing_default_value_for_parameter
+   info • Don't put any logic in 'createState'. Try moving the logic out of 'createState' • lib/SettingDB.dart:15:12 • no_logic_in_create_state
+   info • The private field _dbMyDBHelper could be 'final'. Try making the field 'final' • lib/SettingDB.dart:22:20 • prefer_final_fields
+   info • The private field _dbHistory could be 'final'. Try making the field 'final' • lib/SettingDB.dart:23:19 • prefer_final_fields
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SettingDB.dart:39:35 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SettingDB.dart:65:43 • unnecessary_null_comparison
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:66:41 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SettingDB.dart:66:63 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:66:82 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:66:111 • undefined_identifier
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:90:17 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:101:17 • avoid_print
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/SettingDB.dart:112:35 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/SettingDB.dart:138:39 • unnecessary_null_comparison
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:139:35 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/SettingDB.dart:139:58 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:139:77 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/SettingDB.dart:139:106 • undefined_identifier
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:163:17 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SettingDB.dart:174:17 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:14:3 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:22:5 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:28:5 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/SqfliteBackup.dart:33:7 • avoid_print
+  error • Undefined class 'FilePickerResult'. Try changing the name to the name of an existing class, or creating a class with the name 'FilePickerResult' • lib/SqfliteBackup.dart:54:3 • undefined_class
+  error • The getter 'platform' isn't defined for the type 'FilePicker'. Try importing the library that defines 'platform', correcting the name to the name of an existing getter, or defining a getter or field named 'platform' • lib/SqfliteBackup.dart:54:46 • undefined_getter
+   info • The imported package 'flutter_staggered_grid_view' isn't a dependency of the importing package. Try adding a dependency for 'flutter_staggered_grid_view' in the 'pubspec.yaml' file • lib/UsePoint.dart:3:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/UsePoint.dart:3:8 • uri_does_not_exist
+   info • The imported package 'toast' isn't a dependency of the importing package. Try adding a dependency for 'toast' in the 'pubspec.yaml' file • lib/UsePoint.dart:5:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:toast/toast.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/UsePoint.dart:5:8 • uri_does_not_exist
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: UsePoint.dbMyDBHelper, UsePoint.dbHistory • lib/UsePoint.dart:8:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:9:17 • missing_default_value_for_parameter
+  error • The parameter 'dbMyDBHelper' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:9:27 • missing_default_value_for_parameter
+  error • The parameter 'dbHistory' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:9:46 • missing_default_value_for_parameter
+   info • Don't put any logic in 'createState'. Try moving the logic out of 'createState' • lib/UsePoint.dart:15:12 • no_logic_in_create_state
+   info • The private field _dbMyDBHelper could be 'final'. Try making the field 'final' • lib/UsePoint.dart:22:20 • prefer_final_fields
+   info • The private field _dbHistory could be 'final'. Try making the field 'final' • lib/UsePoint.dart:23:19 • prefer_final_fields
+   info • The private field _controllerID could be 'final'. Try making the field 'final' • lib/UsePoint.dart:34:25 • prefer_final_fields
+   info • The private field _controllerName could be 'final'. Try making the field 'final' • lib/UsePoint.dart:35:25 • prefer_final_fields
+   info • The private field _controllerPoint could be 'final'. Try making the field 'final' • lib/UsePoint.dart:36:25 • prefer_final_fields
+   info • The private field _controllerTelFirst could be 'final'. Try making the field 'final' • lib/UsePoint.dart:37:25 • prefer_final_fields
+   info • The private field _controllerTelLast could be 'final'. Try making the field 'final' • lib/UsePoint.dart:38:25 • prefer_final_fields
+   info • The private field _controllerCelPhone could be 'final'. Try making the field 'final' • lib/UsePoint.dart:39:25 • prefer_final_fields
+   info • The private field _controllerAddress could be 'final'. Try making the field 'final' • lib/UsePoint.dart:40:25 • prefer_final_fields
+   info • The private field _controllerDialogPoint could be 'final'. Try making the field 'final' • lib/UsePoint.dart:41:25 • prefer_final_fields
+   info • The private field _listData could be 'final'. Try making the field 'final' • lib/UsePoint.dart:42:22 • prefer_final_fields
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:42:34 • unnecessary_new
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:45:9 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:55:13 • unnecessary_null_comparison
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/UsePoint.dart:90:11 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:94:17 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:95:33 • unnecessary_new
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:124:9 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/UsePoint.dart:124:45 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:125:23 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:125:52 • undefined_identifier
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:206:28 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/UsePoint.dart:207:28 • invalid_assignment
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/UsePoint.dart:208:21 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/UsePoint.dart:208:25 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/UsePoint.dart:208:39 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:233:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:249:28 • argument_type_not_assignable
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:279:28 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/UsePoint.dart:280:31 • invalid_assignment
+   info • The 'if' statement could be replaced by a null-aware assignment. Try using the '??=' operator to conditionally assign a value • lib/UsePoint.dart:281:21 • prefer_conditional_assignment
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/UsePoint.dart:281:25 • unnecessary_null_comparison
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/UsePoint.dart:281:42 • dead_code
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:302:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:308:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:313:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:338:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:344:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:349:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:375:37 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:381:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:386:28 • argument_type_not_assignable
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:417:43 • unnecessary_new
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:422:28 • argument_type_not_assignable
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:455:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:456:38 • unchecked_use_of_nullable_value
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:458:39 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/UsePoint.dart:463:23 • prefer_interpolation_to_compose_strings
+  error • The argument type 'Null' can't be assigned to the parameter type 'int'.  • lib/UsePoint.dart:467:23 • argument_type_not_assignable
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/UsePoint.dart:469:25 • unnecessary_null_comparison
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:470:23 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/UsePoint.dart:470:44 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:471:37 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:471:66 • undefined_identifier
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:478:31 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:479:47 • unnecessary_new
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:508:23 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/UsePoint.dart:508:59 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:509:37 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:509:66 • undefined_identifier
+warning • The operand can't be 'null', so the condition is always 'false'. Try removing the condition, an enclosing condition, or the whole conditional statement • lib/UsePoint.dart:527:36 • unnecessary_null_comparison
+  error • The argument type 'void Function(String)' can't be assigned to the parameter type 'FormFieldSetter<String>?'.  • lib/UsePoint.dart:548:38 • argument_type_not_assignable
+  error • A value of type 'int?' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/UsePoint.dart:549:44 • invalid_assignment
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:551:35 • unnecessary_null_comparison
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:553:35 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:554:49 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:555:48 • undefined_identifier
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:558:55 • unnecessary_new
+   info • Use interpolation to compose strings and values. Try using string interpolation to build the composite string • lib/UsePoint.dart:562:39 • prefer_interpolation_to_compose_strings
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:570:39 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/UsePoint.dart:570:59 • use_build_context_synchronously
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:571:53 • undefined_identifier
+  error • Undefined name 'Toast'. Try correcting the name to one that is defined, or defining the name • lib/UsePoint.dart:572:52 • undefined_identifier
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:576:51 • unnecessary_null_comparison
+   info • Function literals shouldn't be passed to 'forEach'. Try using a 'for' loop • lib/UsePoint.dart:579:51 • avoid_function_literals_in_foreach_calls
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:581:51 • unnecessary_new
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:634:60 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:635:58 • unchecked_use_of_nullable_value
+  error • The method 'validate' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:662:40 • unchecked_use_of_nullable_value
+  error • The method 'save' can't be unconditionally invoked because the receiver can be 'null'. Try making the call conditional (using '?.') or adding a null check to the target ('!') • lib/UsePoint.dart:663:38 • unchecked_use_of_nullable_value
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:665:23 • unnecessary_null_comparison
+warning • This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: CardInfo.info, CardInfo.widgetParent • lib/UsePoint.dart:680:7 • must_be_immutable
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:681:17 • missing_default_value_for_parameter
+  error • The parameter 'info' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:681:27 • missing_default_value_for_parameter
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/UsePoint.dart:681:38 • library_private_types_in_public_api
+  error • The parameter 'widgetParent' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/UsePoint.dart:681:38 • missing_default_value_for_parameter
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/UsePoint.dart:684:3 • library_private_types_in_public_api
+warning • The operand can't be 'null', so the condition is always 'true'. Remove the condition • lib/UsePoint.dart:697:17 • unnecessary_null_comparison
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:706:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:707:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:708:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/UsePoint.dart:708:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:709:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:719:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:720:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:721:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/UsePoint.dart:721:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:722:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:731:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:732:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:733:29 • unnecessary_new
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/UsePoint.dart:733:38 • unnecessary_string_interpolations
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:734:28 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:743:26 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:744:30 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:745:29 • unnecessary_new
+   info • Unnecessary 'new' keyword. Try removing the 'new' keyword • lib/UsePoint.dart:746:28 • unnecessary_new
+   info • Constructors for public widgets should have a named 'key' parameter. Try adding a named parameter to the constructor • lib/main.dart:9:7 • use_key_in_widget_constructors
+   info • Constructors in '@immutable' classes should be declared as 'const'. Try adding 'const' to the constructor declaration • lib/main.dart:46:3 • prefer_const_constructors_in_immutables
+  error • The parameter 'key' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/main.dart:46:19 • missing_default_value_for_parameter
+  error • The parameter 'title' can't have a value of 'null' because of its type, but the implicit default value is 'null'. Try adding either an explicit non-'null' default value or the 'required' modifier • lib/main.dart:46:29 • missing_default_value_for_parameter
+   info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/main.dart:60:3 • library_private_types_in_public_api
+
+433 issues found. (ran in 4.8s)

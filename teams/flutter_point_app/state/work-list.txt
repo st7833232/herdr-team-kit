@@ -1,0 +1,24 @@
+W-1    done              flutter_point_app-claude-dev 建立專案現況分析文件（as-is baseline）
+W-2    done              flutter_point_app-reviewer 審查 W-1 現況分析文件
+W-3    done              flutter_point_app-claude-dev 補強 as-is-baseline 文件（W-2 三項建議）
+W-4    done              flutter_point_app-claude-dev 安裝最新穩定版 Flutter 並確認建置環境
+W-5    done              flutter_point_app-claude-dev 產出套件升級與 null-safety 遷移計畫
+W-6    done              flutter_point_app-claude-dev S1：寫入使用者決策並完成相依解析
+W-7    done              flutter_point_app-claude-dev S2：lib/ 9 檔 null-safety 遷移（含 R3 與 Q2 台灣時間）
+W-8    done              flutter_point_app-claude-dev S3：單元測試與 DB 測試
+W-9    done              flutter_point_app-claude-dev S4：Android／iOS 建置升級
+W-10   done              flutter_point_app-claude-dev S5：匯出（全檔案存取）與匯入 close/reopen 修正
+W-11   done              flutter_point_app-claude-dev 規劃：資料庫上雲（Firebase Firestore、多人同時查詢／新增／修改）
+W-12   done              flutter_point_app-claude-dev 平板版面修正（Android 平板＋iPad）
+W-13   done              flutter_point_app-claude-dev 補拍 W-12 Android 平板修正後截圖
+W-14   done              flutter_point_app-claude-dev 換掉 hidden_drawer_menu，切換選單保留畫面狀態
+W-15   done              flutter_point_app-claude-dev 會員卡片內部改回 1×4，一列張數照寬度
+W-16   done              flutter_point_app-claude-dev UI 重構設計提案（含深色／淺色主題）
+W-17   done              flutter_point_app-claude-dev UI 全面實作（其餘 3 頁改版＋手動切換深淺色＋標題）
+W-18   done              flutter_point_app-claude-dev 調查 Dependabot 安全提示（唯讀）
+W-19   done              flutter_point_app-claude-dev 紅利頁手機查詢改 10 碼＋DataDB 查詢參數化（修單引號）
+W-20   done              flutter_point_app-claude-dev 郵遞區號帶入地址：計畫＋6 碼資料來源查證
+W-21   done              flutter_point_app-claude-dev 郵遞區號層級一實作（3 碼帶出縣市區，計畫 S1～S2）
+W-22   done              flutter_point_app-claude-dev W-21 小修：清除地址時一併清郵遞區號＋規格補註
+W-23   done              flutter_point_app-claude-dev 郵遞區號提示改『3 碼』＋計畫文件三處修正
+W-24   done              flutter_point_app-claude-dev 郵遞區號規格文件（計畫 S5，層級一）

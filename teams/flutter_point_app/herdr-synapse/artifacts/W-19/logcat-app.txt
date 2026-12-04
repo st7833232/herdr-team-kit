@@ -1,0 +1,56 @@
+12-01 11:58:34.214 19473 19521 D FlutterJNI: Beginning load of flutter...
+12-01 11:58:34.796 19473 19521 D FlutterJNI: flutter (null) was loaded normally!
+12-01 11:58:40.799 19473 19543 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-01 11:58:41.308 19473 19550 I flutter : The Dart VM service is listening on http://127.0.0.1:41989/DPsvnVEIZpc=/
+12-01 11:58:46.461 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:58:48.557 19473 19473 I flutter : Customerdb version 1
+12-01 11:58:48.561 19473 19473 I flutter : Historydb version 1
+12-01 11:58:52.913 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:58:58.727 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:58:59.708 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:14.793 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:14.804 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:14.861 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:15.022 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:15.106 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:15.107 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.540 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.558 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.589 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.712 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.903 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:29.904 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:46.856 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:46.877 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:46.913 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:47.021 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:47.098 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:47.148 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:47.197 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:47.198 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:50.918 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:50.934 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:50.950 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:51.088 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:51.194 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:51.218 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:51.325 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 11:59:51.326 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:09.128 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:09.136 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:09.691 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:09.692 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:16.344 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:16.374 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:16.935 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:16.941 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:38.992 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:39.010 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:39.121 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:39.297 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:39.427 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:39.428 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:49.552 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:49.613 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:50.187 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 12:00:50.231 19473 19473 D FlutterJNI: Sending viewport metrics to the engine.

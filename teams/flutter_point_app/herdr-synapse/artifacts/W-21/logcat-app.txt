@@ -1,0 +1,338 @@
+12-01 14:13:46.715   538  1703 I ActivityManager: Force stopping com.example.flutter_point_app appid=10190 user=0: from pid 4617
+12-01 14:13:46.798   909   909 D CarrierSvcBindHelper: onHandleForceStop: [com.example.flutter_point_app]
+12-01 14:13:46.948   538  1725 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.flutter_point_app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-01 14:13:47.054   538  1725 D CoreBackPreview: Window{6d4503 u0 Splash Screen com.example.flutter_point_app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e1732b9, mPriority=0, mIsAnimationCallback=false}
+12-01 14:13:47.085   538   565 I ActivityManager: Start proc 4630:com.example.flutter_point_app/u0a190 for next-top-activity {com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}
+12-01 14:13:47.436   538   554 V WindowManager:     info={id=6 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{2f1e8db Task{4141926 #66 type=standard A=10190:com.example.flutter_point_app}}} m=OPEN f=MOVE_TO_TOP p=WCT{RemoteToken{a550f78 DefaultTaskDisplayArea@216510136}} leash=Surface(name=Task=66)/@0x82b71d5 sb=Rect(0, 0 - 1600, 2560) eb=Rect(0, 0 - 1600, 2560) d=0},{WCT{RemoteToken{fbe5651 Task{5059cd0 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER p=WCT{RemoteToken{a550f78 DefaultTaskDisplayArea@216510136}} leash=Surface(name=Task=1)/@0x4e9a03e sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1600, 2560) d=0 r=0->1:-1},{WCT{RemoteToken{a550f78 DefaultTaskDisplayArea@216510136}} m=CHANGE f=SHOW_WALLPAPER p=WCT{RemoteToken{be199d Display{#0 state=ON size=1600x2560 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x38ac8f9 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1600, 2560) d=0 r=0->1:-1},{null m=CHANGE f=IS_WALLPAPER p=WCT{RemoteToken{be199d Display{#0 state=ON size=1600x2560 ROTATION_90}}} leash=Surface(name=WallpaperWindowToken{863cf68 token=android.os.Binder@d64f28b})/@0xc79b047 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1600, 2560) d=0 r=0->1:-1},{WCT{RemoteToken{be199d Display{#0 state=ON size=1600x2560 ROTATION_90}}} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x5b2e61f sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1600, 2560) d=0 r=0->1:-1}]}
+12-01 14:13:47.521  4630  4630 W ziparchive: Unable to open '/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.dm': No such file or directory
+12-01 14:13:47.527  4630  4630 W ziparchive: Unable to open '/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.dm': No such file or directory
+12-01 14:13:47.975  4628  4628 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:13:47.980  4628  4628 I AndroidRuntime: Using default boot image
+12-01 14:13:47.980  4628  4628 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:13:48.030  4630  4630 D nativeloader: Configuring clns-6 for other apk /data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/lib/arm64:/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.flutter_point_app
+12-01 14:13:48.071  4630  4630 V GraphicsEnvironment: ANGLE GameManagerService for com.example.flutter_point_app: false
+12-01 14:13:48.071  4630  4630 V GraphicsEnvironment: com.example.flutter_point_app is not listed in per-application setting
+12-01 14:13:48.204  4630  4657 D FlutterJNI: Beginning load of flutter...
+12-01 14:13:48.340  4630  4657 D FlutterJNI: flutter (null) was loaded normally!
+12-01 14:13:48.612  4628  4628 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:13:49.517  4630  4658 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+12-01 14:13:49.518  4630  4658 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+12-01 14:13:49.653  4630  4658 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+12-01 14:13:49.700  4630  4630 W utter_point_app: type=1400 audit(0.0:26): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=49329 scontext=u:r:untrusted_app:s0:c190,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.example.flutter_point_app
+12-01 14:13:49.762  4630  4676 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-01 14:13:49.961  4630  4683 I flutter : The Dart VM service is listening on http://127.0.0.1:42883/D14CmV5IJZU=/
+12-01 14:13:50.304  4628  4628 D AndroidRuntime: Shutting down VM
+12-01 14:13:50.413   538  1384 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8f507b, mPriority=0, mIsAnimationCallback=false}
+12-01 14:13:51.408  4630  4630 I flutter : Customerdb version 1
+12-01 14:13:51.409  4630  4630 I flutter : Historydb version 1
+12-01 14:13:51.736   538   554 W ziparchive: Unable to open '/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.dm': No such file or directory
+12-01 14:13:51.738   538   554 I ActivityTaskManager: Displayed com.example.flutter_point_app/.MainActivity for user 0: +4s743ms
+12-01 14:13:51.738   538   554 I ActivityTaskManager: Fully drawn com.example.flutter_point_app/.MainActivity: +4s743ms
+12-01 14:13:51.738   538   554 W ziparchive: Unable to open '/data/app/~~V84Ycsj3wN3j6CGCW-8g-Q==/com.example.flutter_point_app-CTgw9zjtwZmq8rYuP-RX9g==/base.dm': No such file or directory
+12-01 14:13:52.215   538  1384 D CoreBackPreview: Window{6d4503 u0 Splash Screen com.example.flutter_point_app EXITING}: Setting back callback null
+12-01 14:13:52.215   538  1725 W InputManager-JNI: Input channel object '6d4503 Splash Screen com.example.flutter_point_app (client)' was disposed without first being removed with the input manager!
+12-01 14:13:53.281  4700  4700 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:13:53.286  4700  4700 I AndroidRuntime: Using default boot image
+12-01 14:13:53.286  4700  4700 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:13:53.352   538  1725 I AppsFilter: interaction: PackageSetting{c269b6a com.example.flutter_point_app/10190} -> PackageSetting{953af40 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-01 14:13:53.454  4700  4700 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:13:53.655   538  2821 I ImeTracker: com.example.flutter_point_app:9764953f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-01 14:13:53.655   538  2821 I ImeTracker: com.example.flutter_point_app:9764953f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:13:54.087  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=0}}, false)
+12-01 14:13:54.976  4700  4700 D AndroidRuntime: Shutting down VM
+12-01 14:13:56.273  4630  4726 D ProfileInstaller: Installing profile for com.example.flutter_point_app
+12-01 14:13:57.757  4734  4734 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:13:57.759  4734  4734 I AndroidRuntime: Using default boot image
+12-01 14:13:57.759  4734  4734 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:13:57.827  4734  4734 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:13:58.929  4734  4734 D AndroidRuntime: Shutting down VM
+12-01 14:14:01.936  4763  4763 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:01.941  4763  4763 I AndroidRuntime: Using default boot image
+12-01 14:14:01.941  4763  4763 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:02.035  4763  4763 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:03.149  4763  4763 D AndroidRuntime: Shutting down VM
+12-01 14:14:04.057  4782  4782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:04.059  4782  4782 I AndroidRuntime: Using default boot image
+12-01 14:14:04.059  4782  4782 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:04.124  4782  4782 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:05.230  4782  4782 D AndroidRuntime: Shutting down VM
+12-01 14:14:06.202  4630  4630 I ImeTracker: com.example.flutter_point_app:605643d: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:14:06.213  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F....ID 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:14:06.215  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:14:06.433  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:14:06.479   538  3448 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:06.555   538  3448 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f84adf1, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:07.575  4630  4630 I ImeTracker: com.example.flutter_point_app:605643d: onShown
+12-01 14:14:12.191   538  2822 I ImeTracker: com.example.flutter_point_app:3e0ba894: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:14:12.254   538  3448 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b34f79d, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:12.733  4630  4630 I ImeTracker: com.example.flutter_point_app:9b2d03f2: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:14:12.734   538  2821 I ImeTracker: com.example.flutter_point_app:9b2d03f2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:12.736  4630  4630 I ImeTracker: com.example.flutter_point_app:3e0ba894: onHidden
+12-01 14:14:12.761  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=0}}, true)
+12-01 14:14:12.763   538  2821 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:13.519  4857  4857 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:13.523  4857  4857 I AndroidRuntime: Using default boot image
+12-01 14:14:13.523  4857  4857 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:13.725  4857  4857 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:14.934  4857  4857 D AndroidRuntime: Shutting down VM
+12-01 14:14:16.200  4882  4882 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:16.203  4882  4882 I AndroidRuntime: Using default boot image
+12-01 14:14:16.203  4882  4882 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:16.328  4882  4882 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:17.491  4882  4882 D AndroidRuntime: Shutting down VM
+12-01 14:14:18.406  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:18.408  4630  4630 I ImeTracker: com.example.flutter_point_app:2d34f743: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:14:18.409   538  2822 I ImeTracker: com.example.flutter_point_app:2d34f743: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:19.951  4912  4912 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:19.956  4912  4912 I AndroidRuntime: Using default boot image
+12-01 14:14:19.956  4912  4912 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:20.051  4912  4912 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:21.232  4912  4912 D AndroidRuntime: Shutting down VM
+12-01 14:14:22.154  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:22.154  4630  4630 I ImeTracker: com.example.flutter_point_app:d88fb84a: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:14:22.154  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:14:22.158   538   552 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:22.159  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:14:22.197   538  1703 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8ceaf9e, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:22.819  4630  4630 I ImeTracker: com.example.flutter_point_app:d88fb84a: onShown
+12-01 14:14:27.040   538   551 I ImeTracker: com.example.flutter_point_app:64e66efb: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:14:27.072   538   551 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@56d0b49, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:27.522  4630  4630 I ImeTracker: com.example.flutter_point_app:d8e43b1a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:14:27.539   538   552 I ImeTracker: com.example.flutter_point_app:d8e43b1a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:27.539  4630  4630 I ImeTracker: com.example.flutter_point_app:64e66efb: onHidden
+12-01 14:14:27.549  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=0}}, true)
+12-01 14:14:27.571   538  1703 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:28.392  4965  4965 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:28.397  4965  4965 I AndroidRuntime: Using default boot image
+12-01 14:14:28.397  4965  4965 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:28.553  4965  4965 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:29.784  4965  4965 D AndroidRuntime: Shutting down VM
+12-01 14:14:31.047  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:31.121  4630  4630 I ImeTracker: com.example.flutter_point_app:f10332ff: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:14:31.122   538  1860 I ImeTracker: com.example.flutter_point_app:f10332ff: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:33.116  4995  4995 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:33.119  4995  4995 I AndroidRuntime: Using default boot image
+12-01 14:14:33.119  4995  4995 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:33.201  4995  4995 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:34.319  4995  4995 D AndroidRuntime: Shutting down VM
+12-01 14:14:35.410  5018  5018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:35.413  5018  5018 I AndroidRuntime: Using default boot image
+12-01 14:14:35.413  5018  5018 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:35.486  5018  5018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:36.592  5018  5018 D AndroidRuntime: Shutting down VM
+12-01 14:14:39.045  5049  5049 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:39.049  5049  5049 I AndroidRuntime: Using default boot image
+12-01 14:14:39.049  5049  5049 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:39.128  5049  5049 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:40.226  5049  5049 D AndroidRuntime: Shutting down VM
+12-01 14:14:41.328  5072  5072 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:41.331  5072  5072 I AndroidRuntime: Using default boot image
+12-01 14:14:41.331  5072  5072 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:41.409  5072  5072 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:42.626  5072  5072 D AndroidRuntime: Shutting down VM
+12-01 14:14:43.618  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:43.618  4630  4630 I ImeTracker: com.example.flutter_point_app:ba60afae: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:14:43.619  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:14:43.623   538  1710 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:43.631  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:14:43.711   538  2822 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@88e24ca, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:44.526  4630  4630 I ImeTracker: com.example.flutter_point_app:ba60afae: onShown
+12-01 14:14:46.343   538  2822 I ImeTracker: com.example.flutter_point_app:17fecbe1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:14:46.439   538  1595 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2f3660f, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:46.744  4630  4630 I ImeTracker: com.example.flutter_point_app:a0b1bb06: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:14:46.744   538  2822 I ImeTracker: com.example.flutter_point_app:a0b1bb06: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:46.745  4630  4630 I ImeTracker: com.example.flutter_point_app:17fecbe1: onHidden
+12-01 14:14:46.760  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:46.762   538  1595 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:47.939  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:47.986  4630  4630 I ImeTracker: com.example.flutter_point_app:da558fbe: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:14:47.986   538  3448 I ImeTracker: com.example.flutter_point_app:da558fbe: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:14:50.039  5125  5125 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:50.042  5125  5125 I AndroidRuntime: Using default boot image
+12-01 14:14:50.042  5125  5125 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:50.133  5125  5125 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:51.276  5125  5125 D AndroidRuntime: Shutting down VM
+12-01 14:14:52.172  5146  5146 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:52.174  5146  5146 I AndroidRuntime: Using default boot image
+12-01 14:14:52.174  5146  5146 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:52.245  5146  5146 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:53.344  5146  5146 D AndroidRuntime: Shutting down VM
+12-01 14:14:55.821  5172  5172 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:14:55.824  5172  5172 I AndroidRuntime: Using default boot image
+12-01 14:14:55.824  5172  5172 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:14:55.920  5172  5172 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:14:57.080  5172  5172 D AndroidRuntime: Shutting down VM
+12-01 14:14:58.136  4630  4630 I ImeTracker: com.example.flutter_point_app:5a0d3807: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:14:58.138  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:14:58.139  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:14:58.143   538  2821 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:14:58.147  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:14:58.222   538  2821 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@841b119, mPriority=0, mIsAnimationCallback=false}
+12-01 14:14:58.927  4630  4630 I ImeTracker: com.example.flutter_point_app:5a0d3807: onShown
+12-01 14:15:02.995   538  2822 I ImeTracker: com.example.flutter_point_app:30ccbbf7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:15:03.000   538  1595 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@41289, mPriority=0, mIsAnimationCallback=false}
+12-01 14:15:03.415  4630  4630 I ImeTracker: com.example.flutter_point_app:b0902718: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:15:03.415   538  2821 I ImeTracker: com.example.flutter_point_app:b0902718: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:15:03.415  4630  4630 I ImeTracker: com.example.flutter_point_app:30ccbbf7: onHidden
+12-01 14:15:03.424  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=3, initialSelEnd=3, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=0}}, true)
+12-01 14:15:03.425   538  2821 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:04.566  5223  5223 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:04.572  5223  5223 I AndroidRuntime: Using default boot image
+12-01 14:15:04.572  5223  5223 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:04.807  5223  5223 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:06.057  5223  5223 D AndroidRuntime: Shutting down VM
+12-01 14:15:07.208  5247  5247 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:07.210  5247  5247 I AndroidRuntime: Using default boot image
+12-01 14:15:07.210  5247  5247 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:07.294  5247  5247 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:08.415  5247  5247 D AndroidRuntime: Shutting down VM
+12-01 14:15:09.450  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:09.451  4630  4630 I ImeTracker: com.example.flutter_point_app:942abb54: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:15:09.452   538   552 I ImeTracker: com.example.flutter_point_app:942abb54: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:15:10.990  5283  5283 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:10.994  5283  5283 I AndroidRuntime: Using default boot image
+12-01 14:15:10.994  5283  5283 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:11.093  5283  5283 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:12.216  5283  5283 D AndroidRuntime: Shutting down VM
+12-01 14:15:13.149  4630  4630 I ImeTracker: com.example.flutter_point_app:c4861e47: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:15:13.149  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:13.149  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:15:13.153  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:15:13.155   538  1703 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:13.189   538  1595 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@eebc9, mPriority=0, mIsAnimationCallback=false}
+12-01 14:15:13.710  4630  4630 I ImeTracker: com.example.flutter_point_app:c4861e47: onShown
+12-01 14:15:16.671  5314  5314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:16.679  5314  5314 I AndroidRuntime: Using default boot image
+12-01 14:15:16.679  5314  5314 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:16.834  5314  5314 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:18.036  5314  5314 D AndroidRuntime: Shutting down VM
+12-01 14:15:18.967  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:18.969  4630  4630 I ImeTracker: com.example.flutter_point_app:eb5f0256: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:15:18.971  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:15:18.973  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:18.975   538  3448 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:19.075  1403  1403 I AbstractIme: AbstractIme.onActivate():111 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}, IncognitoMode = false, DeviceLocked = false
+12-01 14:15:19.337  4630  4630 I ImeTracker: com.example.flutter_point_app:eb5f0256: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-01 14:15:23.761  5361  5361 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:23.764  5361  5361 I AndroidRuntime: Using default boot image
+12-01 14:15:23.764  5361  5361 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:23.938  5361  5361 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:25.064  5361  5361 D AndroidRuntime: Shutting down VM
+12-01 14:15:26.297  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=3, inputTypeString=Phone, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:26.297  4630  4630 I ImeTracker: com.example.flutter_point_app:4a24e261: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:15:26.298  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:15:26.298  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=3, inputTypeString=Phone, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:26.300   538  1806 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:26.335  4630  4630 I ImeTracker: com.example.flutter_point_app:4a24e261: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-01 14:15:29.865  5397  5397 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:29.869  5397  5397 I AndroidRuntime: Using default boot image
+12-01 14:15:29.870  5397  5397 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:30.058  5397  5397 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:31.293  5397  5397 D AndroidRuntime: Shutting down VM
+12-01 14:15:32.327  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:32.330  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=2, inputTypeString=Number, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:32.330   538  2822 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:32.332  4630  4630 I ImeTracker: com.example.flutter_point_app:4a691d2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:15:32.333  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:15:32.385  4630  4630 I ImeTracker: com.example.flutter_point_app:4a691d2: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-01 14:15:35.741  5428  5428 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:35.744  5428  5428 I AndroidRuntime: Using default boot image
+12-01 14:15:35.744  5428  5428 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:35.968  5428  5428 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:37.200  5428  5428 D AndroidRuntime: Shutting down VM
+12-01 14:15:38.285  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=6, initialSelEnd=6, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:38.286  4630  4630 I ImeTracker: com.example.flutter_point_app:553f15ea: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:15:38.286  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:15:38.288  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=6, initialSelEnd=6, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:38.288   538  2822 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:38.299  1403  1403 I AbstractIme: AbstractIme.onActivate():111 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=6, initialSelEnd=6, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}, IncognitoMode = false, DeviceLocked = false
+12-01 14:15:38.455  4630  4630 I ImeTracker: com.example.flutter_point_app:553f15ea: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-01 14:15:42.795   538  1703 I ImeTracker: com.example.flutter_point_app:f0d41a3c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:15:42.803   538  3448 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5a22859, mPriority=0, mIsAnimationCallback=false}
+12-01 14:15:43.202  4630  4630 I ImeTracker: com.example.flutter_point_app:aa2a2bd: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:15:43.203   538  3448 I ImeTracker: com.example.flutter_point_app:aa2a2bd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:15:43.203  4630  4630 I ImeTracker: com.example.flutter_point_app:f0d41a3c: onHidden
+12-01 14:15:43.210  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=8061, inputTypeString=PersonName[AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=9, initialSelEnd=9, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:43.216   538  3448 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:15:44.067  5483  5483 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:44.072  5483  5483 I AndroidRuntime: Using default boot image
+12-01 14:15:44.072  5483  5483 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:44.330  5483  5483 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:45.583  5483  5483 D AndroidRuntime: Shutting down VM
+12-01 14:15:46.785  5506  5506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:46.787  5506  5506 I AndroidRuntime: Using default boot image
+12-01 14:15:46.787  5506  5506 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:46.869  5506  5506 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:48.018  5506  5506 D AndroidRuntime: Shutting down VM
+12-01 14:15:49.229  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:15:49.237  4630  4630 I ImeTracker: com.example.flutter_point_app:674ee53c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:15:49.238   538  1595 I ImeTracker: com.example.flutter_point_app:674ee53c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:15:52.125   538  2821 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@1c2e1e5
+12-01 14:15:53.198  5544  5544 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:53.202  5544  5544 I AndroidRuntime: Using default boot image
+12-01 14:15:53.202  5544  5544 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:53.292  5544  5544 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:54.360  5544  5544 D AndroidRuntime: Shutting down VM
+12-01 14:15:57.317  5578  5578 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:57.320  5578  5578 I AndroidRuntime: Using default boot image
+12-01 14:15:57.320  5578  5578 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:57.378  5578  5578 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:15:58.506  5578  5578 D AndroidRuntime: Shutting down VM
+12-01 14:15:59.402  5597  5597 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:15:59.405  5597  5597 I AndroidRuntime: Using default boot image
+12-01 14:15:59.405  5597  5597 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:15:59.502  5597  5597 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:00.613  5597  5597 D AndroidRuntime: Shutting down VM
+12-01 14:16:01.479  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=3, inputTypeString=Phone, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:16:01.480  4630  4630 I ImeTracker: com.example.flutter_point_app:fdb42737: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-01 14:16:01.480  4630  4630 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{368b759 VFE...... .F...... 0,0-1600,2496 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 14:16:01.482   538  2822 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:16:01.484  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1700 onStartInputView(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=3, inputTypeString=Phone, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[], initialToolType=1}}, false)
+12-01 14:16:01.502   538  1595 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7742c43, mPriority=0, mIsAnimationCallback=false}
+12-01 14:16:02.019  4630  4630 I ImeTracker: com.example.flutter_point_app:fdb42737: onShown
+12-01 14:16:03.570   538  2822 E NotificationService: Package has already queued 5 toasts. Not showing more. Package=com.example.flutter_point_app
+12-01 14:16:03.691   538  2822 E NotificationService: Package has already queued 5 toasts. Not showing more. Package=com.example.flutter_point_app
+12-01 14:16:03.699   538  1806 E NotificationService: Package has already queued 5 toasts. Not showing more. Package=com.example.flutter_point_app
+12-01 14:16:03.743   538  1806 E NotificationService: Package has already queued 5 toasts. Not showing more. Package=com.example.flutter_point_app
+12-01 14:16:03.793   538  1806 E NotificationService: Package has already queued 5 toasts. Not showing more. Package=com.example.flutter_point_app
+12-01 14:16:05.834   538  1595 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@1c6037f
+12-01 14:16:06.797   538  1595 I ImeTracker: com.example.flutter_point_app:3f2441d3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-01 14:16:06.844   538  2821 D CoreBackPreview: Window{43dcb2 u0 com.example.flutter_point_app/com.example.flutter_point_app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6ae694e, mPriority=0, mIsAnimationCallback=false}
+12-01 14:16:07.333  4630  4630 I ImeTracker: com.example.flutter_point_app:23198820: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-01 14:16:07.334   538  2821 I ImeTracker: com.example.flutter_point_app:23198820: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:16:07.337  4630  4630 I ImeTracker: com.example.flutter_point_app:3f2441d3: onHidden
+12-01 14:16:07.347  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=3, inputTypeString=Phone, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=10, initialSelEnd=10, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[], initialToolType=0}}, true)
+12-01 14:16:07.357   538  1806 W PackageConfigPersister: App-specific configuration not found for packageName: com.example.flutter_point_app and userId: 0
+12-01 14:16:08.319  5649  5649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:16:08.325  5649  5649 I AndroidRuntime: Using default boot image
+12-01 14:16:08.325  5649  5649 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:16:08.353   538   552 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@f065271
+12-01 14:16:08.553  5649  5649 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:09.741  5649  5649 D AndroidRuntime: Shutting down VM
+12-01 14:16:10.760  1403  1403 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1614 onStartInput(EditorInfo{EditorInfo{packageName=com.example.flutter_point_app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[], initialToolType=1}}, true)
+12-01 14:16:10.773  4630  4630 I ImeTracker: com.example.flutter_point_app:9ff2ba66: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-01 14:16:10.773   538  1806 I ImeTracker: com.example.flutter_point_app:9ff2ba66: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 14:16:11.049   538  1806 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@b44f760
+12-01 14:16:13.558   538  1806 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@25e5278
+12-01 14:16:14.354  5683  5683 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:16:14.359  5683  5683 I AndroidRuntime: Using default boot image
+12-01 14:16:14.359  5683  5683 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:16:14.509  5683  5683 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:15.639  5683  5683 D AndroidRuntime: Shutting down VM
+12-01 14:16:16.093   538  1806 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@a9cedcb
+12-01 14:16:18.752   538  2311 W NotificationService: Toast already killed. pkg=com.example.flutter_point_app token=android.os.BinderProxy@90e7ab3
+12-01 14:16:18.838  5717  5717 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:16:18.843  5717  5717 I AndroidRuntime: Using default boot image
+12-01 14:16:18.843  5717  5717 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:16:19.030  5717  5717 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:20.327  5717  5717 D AndroidRuntime: Shutting down VM
+12-01 14:16:22.998  5748  5748 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:16:23.001  5748  5748 I AndroidRuntime: Using default boot image
+12-01 14:16:23.001  5748  5748 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:16:23.068  5748  5748 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:24.146  5748  5748 D AndroidRuntime: Shutting down VM
+12-01 14:16:29.649  5789  5789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 14:16:29.654  5789  5789 I AndroidRuntime: Using default boot image
+12-01 14:16:29.654  5789  5789 I AndroidRuntime: Leaving lock profiling enabled
+12-01 14:16:29.762  5789  5789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-01 14:16:30.857  5789  5789 D AndroidRuntime: Shutting down VM

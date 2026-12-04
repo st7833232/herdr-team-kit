@@ -1,0 +1,95 @@
+# flutter create（Flutter 3.47.9）範本 Android 設定原文，產生於 2026-11-20
+
+## android/settings.gradle.kts
+     1	pluginManagement {
+     2	    val flutterSdkPath =
+     3	        run {
+     4	            val properties = java.util.Properties()
+     5	            file("local.properties").inputStream().use { properties.load(it) }
+     6	            val flutterSdkPath = properties.getProperty("flutter.sdk")
+     7	            require(flutterSdkPath != null) { "flutter.sdk not set in local.properties" }
+     8	            flutterSdkPath
+     9	        }
+    10	
+    11	    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+    12	
+    13	    repositories {
+    14	        google()
+    15	        mavenCentral()
+    16	        gradlePluginPortal()
+    17	    }
+    18	}
+    19	
+    20	plugins {
+    21	    id("dev.flutter.flutter-plugin-loader") version "1.0.0"
+    22	    id("com.android.application") version "9.1.0" apply false
+    23	    id("org.jetbrains.kotlin.android") version "2.4.0" apply false
+    24	}
+    25	
+    26	include(":app")
+
+## android/app/build.gradle.kts
+     1	plugins {
+     2	    id("com.android.application")
+     3	    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+     4	    id("dev.flutter.flutter-gradle-plugin")
+     5	}
+     6	
+     7	android {
+     8	    namespace = "com.example.tmpl"
+     9	    compileSdk = flutter.compileSdkVersion
+    10	    ndkVersion = flutter.ndkVersion
+    11	
+    12	    compileOptions {
+    13	        sourceCompatibility = JavaVersion.VERSION_17
+    14	        targetCompatibility = JavaVersion.VERSION_17
+    15	    }
+    16	
+    17	    defaultConfig {
+    18	        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+    19	        applicationId = "com.example.tmpl"
+    20	        // You can update the following values to match your application needs.
+    21	        // For more information, see: https://flutter.dev/to/review-gradle-config.
+    22	        minSdk = flutter.minSdkVersion
+    23	        targetSdk = flutter.targetSdkVersion
+    24	        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
+    25	        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+    26	        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
+    27	        // flag during build.
+    28	        versionCode = flutter.versionCode
+    29	        versionName = flutter.versionName
+    30	    }
+    31	
+    32	    buildTypes {
+    33	        release {
+    34	            // TODO: Add your own signing config for the release build.
+    35	            // Signing with the debug keys for now, so `flutter run --release` works.
+    36	            signingConfig = signingConfigs.getByName("debug")
+    37	        }
+    38	    }
+    39	}
+    40	
+    41	kotlin {
+    42	    compilerOptions {
+    43	        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    44	    }
+    45	}
+    46	
+    47	flutter {
+    48	    source = "../.."
+    49	}
+
+## android/gradle/wrapper/gradle-wrapper.properties
+     1	distributionBase=GRADLE_USER_HOME
+     2	distributionPath=wrapper/dists
+     3	zipStoreBase=GRADLE_USER_HOME
+     4	zipStorePath=wrapper/dists
+     5	distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-all.zip
+
+## android/gradle.properties
+     1	org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
+     2	android.useAndroidX=true
+     3	# This newDsl flag was added by the Flutter template
+     4	android.newDsl=false
+     5	# This builtInKotlin flag was added by the Flutter template
+     6	android.builtInKotlin=false

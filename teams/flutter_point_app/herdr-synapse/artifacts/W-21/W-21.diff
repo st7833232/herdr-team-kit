@@ -1,0 +1,1196 @@
+diff --git a/lib/AddCustomer.dart b/lib/AddCustomer.dart
+index a138d4c..f96c6e4 100644
+--- a/lib/AddCustomer.dart
++++ b/lib/AddCustomer.dart
+@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
+ import 'package:fluttertoast/fluttertoast.dart';
+ import 'package:flutter_point_app/DataDB.dart';
+ import 'package:flutter_point_app/AppTheme.dart';
++import 'package:flutter_point_app/ZipcodeField.dart';
+ 
+ class AddCustomer extends StatefulWidget {
+   const AddCustomer({
+@@ -36,6 +37,8 @@ class _AddCustomer extends State<AddCustomer> {
+   TextEditingController _controllerTelLast = TextEditingController();
+   TextEditingController _controllerCelPhone = TextEditingController();
+   TextEditingController _controllerAddress = TextEditingController();
++  // W-21：郵遞區號欄（只當輸入輔助，不存 DB）。
++  late final ZipcodeAssist _zip = ZipcodeAssist(controllerAddress: _controllerAddress);
+ 
+   void vInitial() {
+     _controllerID.clear();
+@@ -45,6 +48,7 @@ class _AddCustomer extends State<AddCustomer> {
+     _controllerTelLast.clear();
+     _controllerCelPhone.clear();
+     _controllerAddress.clear();
++    _zip.vReset();
+     _iID = 0;
+     _strName = "";
+     _iPoint = 0;
+@@ -56,7 +60,7 @@ class _AddCustomer extends State<AddCustomer> {
+ 
+   @override
+   void dispose() {
+-    // TODO: implement dispose
++    _zip.dispose();
+     super.dispose();
+   }
+ 
+@@ -160,12 +164,23 @@ class _AddCustomer extends State<AddCustomer> {
+                 ),
+               ],
+             ),
+-            AppField(
+-              controller: _controllerAddress,
+-              label: '地址',
+-              icon: Icons.home_outlined,
+-              keyboardType: TextInputType.name,
+-              onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
++            // W-21：郵遞區號＋地址一列；郵遞區號插在地址前（地址欄的 index 由 6 變 7）。
++            Row(
++              crossAxisAlignment: CrossAxisAlignment.start,
++              children: <Widget>[
++                Expanded(flex: 4, child: ZipcodeField(assist: _zip)),
++                Expanded(
++                  flex: 8,
++                  child: AppField(
++                    controller: _controllerAddress,
++                    label: '地址',
++                    icon: Icons.home_outlined,
++                    keyboardType: TextInputType.name,
++                    onChanged: _zip.vOnAddressChanged,
++                    onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
++                  ),
++                ),
++              ],
+             ),
+           ],
+         ),
+diff --git a/lib/AppTheme.dart b/lib/AppTheme.dart
+index 6d07a9f..c88c11d 100644
+--- a/lib/AppTheme.dart
++++ b/lib/AppTheme.dart
+@@ -176,6 +176,11 @@ class AppField extends StatelessWidget {
+     this.onChanged,
+     this.onSaved,
+     this.onCleared,
++    this.digitsOnly = false,
++    this.focusNode,
++    this.errorText,
++    this.textInputAction,
++    this.onFieldSubmitted,
+   }) : super(key: key);
+   final TextEditingController controller;
+   final String label;
+@@ -188,6 +193,12 @@ class AppField extends StatelessWidget {
+   final FormFieldSetter<String>? onSaved;
+   /// 按清除鈕後額外要做的事（例如把已存的 ID 歸零）。
+   final VoidCallback? onCleared;
++  // W-21：郵遞區號欄用（只收數字、失焦／完成鍵處理、錯誤文字）。
++  final bool digitsOnly;
++  final FocusNode? focusNode;
++  final String? errorText;
++  final TextInputAction? textInputAction;
++  final ValueChanged<String>? onFieldSubmitted;
+ 
+   @override
+   Widget build(BuildContext context) {
+@@ -195,16 +206,21 @@ class AppField extends StatelessWidget {
+       padding: const EdgeInsets.all(8),
+       child: TextFormField(
+         controller: controller,
++        focusNode: focusNode,
+         readOnly: readOnly,
+         keyboardType: keyboardType,
+-        inputFormatters: maxLength == null
+-            ? null
+-            : [LengthLimitingTextInputFormatter(maxLength)],
++        textInputAction: textInputAction,
++        inputFormatters: [
++          if (digitsOnly) FilteringTextInputFormatter.digitsOnly,
++          if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
++        ],
+         onChanged: onChanged,
++        onFieldSubmitted: onFieldSubmitted,
+         onSaved: onSaved,
+         decoration: InputDecoration(
+           labelText: label,
+           hintText: hint,
++          errorText: errorText,
+           prefixIcon: icon == null ? null : Icon(icon),
+           suffixIcon: readOnly
+               ? null
+diff --git a/lib/SearchCustomer.dart b/lib/SearchCustomer.dart
+index 2347f2e..83198c3 100644
+--- a/lib/SearchCustomer.dart
++++ b/lib/SearchCustomer.dart
+@@ -6,6 +6,7 @@ import 'package:fluttertoast/fluttertoast.dart';
+ import 'ScreenSync.dart';
+ import 'AppTheme.dart';
+ import 'MemberCard.dart';
++import 'ZipcodeField.dart';
+ 
+ class SearchCustomer extends StatefulWidget {
+   const SearchCustomer(
+@@ -46,6 +47,8 @@ class _SearchCustomer extends State<SearchCustomer> {
+   TextEditingController _controllerTelLast = TextEditingController();
+   TextEditingController _controllerCelPhone = TextEditingController();
+   TextEditingController _controllerAddress = TextEditingController();
++  // W-21：郵遞區號欄（只當輸入輔助，不存 DB）。
++  late final ZipcodeAssist _zip = ZipcodeAssist(controllerAddress: _controllerAddress);
+ 
+   List<CustomerInfo> _listData = new List<CustomerInfo>.empty(growable: true);
+ 
+@@ -60,6 +63,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+   void dispose() {
+     widget.sync?.selected.removeListener(_onSelected);
+     widget.sync?.reset.removeListener(_onReset);
++    _zip.dispose();
+     super.dispose();
+   }
+ 
+@@ -109,6 +113,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+     _controllerTelLast.clear();
+     _controllerCelPhone.clear();
+     _controllerAddress.clear();
++    _zip.vReset();
+     _iSerialNumber = 0;
+     _iID = 0;
+     _strName = "";
+@@ -133,6 +138,7 @@ class _SearchCustomer extends State<SearchCustomer> {
+         }
+         _controllerCelPhone.text = info.strCelPhone;
+         _controllerAddress.text = info.strAddress;
++        _zip.vResetFromAddress(info.strAddress); // 換會員：先清空再反查
+       });
+     }
+   }
+@@ -325,19 +331,30 @@ class _SearchCustomer extends State<SearchCustomer> {
+               ),
+             ),
+           ]),
+-          AppField(
+-            controller: _controllerAddress,
+-            label: '地址',
+-            icon: Icons.home_outlined,
+-            keyboardType: TextInputType.name,
+-            onChanged: (String strValue) {
+-                  if (strValue.isNotEmpty) {
+-                    CustomerInfo info = new CustomerInfo();
+-                    info.vSetData(0, '', '', '', 0, strValue, 0);
+-                    vDoFuzzySearch(info);
+-                  }
+-                },
+-            onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
++          // W-21：郵遞區號＋地址一列；郵遞區號插在地址前（地址欄的 index 由 6 變 7）。
++          Row(
++            crossAxisAlignment: CrossAxisAlignment.start,
++            children: <Widget>[
++              Expanded(flex: 4, child: ZipcodeField(assist: _zip)),
++              Expanded(
++                flex: 8,
++                child: AppField(
++                  controller: _controllerAddress,
++                  label: '地址',
++                  icon: Icons.home_outlined,
++                  keyboardType: TextInputType.name,
++                  onChanged: (String strValue) {
++                    _zip.vOnAddressChanged(strValue);
++                    if (strValue.isNotEmpty) {
++                      CustomerInfo info = new CustomerInfo();
++                      info.vSetData(0, '', '', '', 0, strValue, 0);
++                      vDoFuzzySearch(info);
++                    }
++                  },
++                  onSaved: (String? strNullable) => _strAddress = strNullable ?? '',
++                ),
++              ),
++            ],
+           ),
+         ],
+       ),
+diff --git a/lib/SettingDB.dart b/lib/SettingDB.dart
+index 71bc244..f282f4b 100644
+--- a/lib/SettingDB.dart
++++ b/lib/SettingDB.dart
+@@ -5,6 +5,13 @@ import 'package:flutter_point_app/SqfliteBackup.dart';
+ import 'ScreenSync.dart';
+ import 'AppTheme.dart';
+ 
++/// 郵遞區號 3 碼資料的顯名聲明（格式依 https://data.gov.tw/license 附件）。
++const String strZipcodeAttribution =
++    '郵遞區號（3 碼）：中華郵政股份有限公司 2016 3碼郵遞區號與行政區中心點經緯度對照表（1050812 版）\n'
++    '此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，'
++    '使用者於遵守本條款各項規定之前提下，得利用之。\n'
++    '政府資料開放授權條款：https://data.gov.tw/license';
++
+ class SettingDB extends StatefulWidget {
+   const SettingDB(
+       {Key? key, required this.dbMyDBHelper, required this.dbHistory, this.sync})
+@@ -101,6 +108,16 @@ class _SettingDB extends State<SettingDB> {
+               });
+             },
+           ),
++          // W-21：政府資料開放授權條款第 1 版要求的顯名聲明（docs/plans/zipcode-address.md §3.5）。
++          AppSection(
++            title: '資料來源',
++            child: Padding(
++              padding: const EdgeInsets.symmetric(horizontal: 8),
++              child: Text(strZipcodeAttribution,
++                  style: Theme.of(context).textTheme.bodyMedium!
++                      .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
++            ),
++          ),
+         ],
+       ),
+     );
+diff --git a/test/layout_test.dart b/test/layout_test.dart
+index b5beca7..d8f21f8 100644
+--- a/test/layout_test.dart
++++ b/test/layout_test.dart
+@@ -47,8 +47,8 @@ void main() {
+     '會員歷程查詢': '查詢全部歷程',
+   };
+   const hints = <String, List<String>>{
+-    '新增會員': ['輸入ID', '輸入姓名', '輸入紅利'],
+-    '修改會員資料': ['輸入ID', '輸入姓名', '輸入紅利'],
++    '新增會員': ['輸入ID', '輸入姓名', '輸入紅利', '郵遞區號'],
++    '修改會員資料': ['輸入ID', '輸入姓名', '輸入紅利', '郵遞區號'],
+     '會員紅利使用': ['輸入ID', '輸入姓名', '目前紅利'],
+     '會員歷程查詢': ['輸入ID'],
+   };
+@@ -77,6 +77,20 @@ void main() {
+   }
+ 
+   // 有卡片時的版面（reviewer #333 建議）：用假 helper 直接回傳會員，避免依賴真的 DB。
++  // W-21：郵遞區號＋地址一列，字體 1.3 倍時也不溢出、label 不截斷。
++  for (final strScreen in ['新增會員', '修改會員資料']) {
++    for (final size in [_landscape, _portrait]) {
++      final String strOrient = size == _landscape ? '橫向' : '直向';
++      testWidgets('$strScreen $strOrient＋字體 1.3 倍：郵遞區號列不溢出、label 不截斷', (tester) async {
++        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
++        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
++        await _pump(tester, screens[strScreen]!(), size);
++        _expectHintNotTruncated(tester, '郵遞區號');
++        _expectHintNotTruncated(tester, '地址');
++      });
++    }
++  }
++
+   group('有查詢結果的卡片', () {
+     setUp(() {
+       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+diff --git a/lib/ZipcodeData.dart b/lib/ZipcodeData.dart
+new file mode 100644
+index 0000000..386193d
+--- /dev/null
++++ b/lib/ZipcodeData.dart
+@@ -0,0 +1,377 @@
++// 由 tools/zipcode/gen_zip3.py 產生，請勿手改。
++// 來源：中華郵政股份有限公司「3碼郵遞區號與行政區中心點經緯度對照表」
++// （政府資料開放平臺資料集 25489，1050812_行政區經緯度(toPost).xml，2026-12-01 下載）。
++// 授權：政府資料開放授權條款第 1 版 https://data.gov.tw/license
++// 371 個行政區、368 個 3 碼；300、600 一碼對多區。
++
++/// 3 碼郵遞區號 → 行政區全名（縣市＋鄉鎮市區）。
++const Map<String, List<String>> zip3Districts = <String, List<String>>{
++  '100': <String>['臺北市中正區'],
++  '103': <String>['臺北市大同區'],
++  '104': <String>['臺北市中山區'],
++  '105': <String>['臺北市松山區'],
++  '106': <String>['臺北市大安區'],
++  '108': <String>['臺北市萬華區'],
++  '110': <String>['臺北市信義區'],
++  '111': <String>['臺北市士林區'],
++  '112': <String>['臺北市北投區'],
++  '114': <String>['臺北市內湖區'],
++  '115': <String>['臺北市南港區'],
++  '116': <String>['臺北市文山區'],
++  '200': <String>['基隆市仁愛區'],
++  '201': <String>['基隆市信義區'],
++  '202': <String>['基隆市中正區'],
++  '203': <String>['基隆市中山區'],
++  '204': <String>['基隆市安樂區'],
++  '205': <String>['基隆市暖暖區'],
++  '206': <String>['基隆市七堵區'],
++  '207': <String>['新北市萬里區'],
++  '208': <String>['新北市金山區'],
++  '209': <String>['連江縣南竿鄉'],
++  '210': <String>['連江縣北竿鄉'],
++  '211': <String>['連江縣莒光鄉'],
++  '212': <String>['連江縣東引鄉'],
++  '220': <String>['新北市板橋區'],
++  '221': <String>['新北市汐止區'],
++  '222': <String>['新北市深坑區'],
++  '223': <String>['新北市石碇區'],
++  '224': <String>['新北市瑞芳區'],
++  '226': <String>['新北市平溪區'],
++  '227': <String>['新北市雙溪區'],
++  '228': <String>['新北市貢寮區'],
++  '231': <String>['新北市新店區'],
++  '232': <String>['新北市坪林區'],
++  '233': <String>['新北市烏來區'],
++  '234': <String>['新北市永和區'],
++  '235': <String>['新北市中和區'],
++  '236': <String>['新北市土城區'],
++  '237': <String>['新北市三峽區'],
++  '238': <String>['新北市樹林區'],
++  '239': <String>['新北市鶯歌區'],
++  '241': <String>['新北市三重區'],
++  '242': <String>['新北市新莊區'],
++  '243': <String>['新北市泰山區'],
++  '244': <String>['新北市林口區'],
++  '247': <String>['新北市蘆洲區'],
++  '248': <String>['新北市五股區'],
++  '249': <String>['新北市八里區'],
++  '251': <String>['新北市淡水區'],
++  '252': <String>['新北市三芝區'],
++  '253': <String>['新北市石門區'],
++  '260': <String>['宜蘭縣宜蘭市'],
++  '261': <String>['宜蘭縣頭城鎮'],
++  '262': <String>['宜蘭縣礁溪鄉'],
++  '263': <String>['宜蘭縣壯圍鄉'],
++  '264': <String>['宜蘭縣員山鄉'],
++  '265': <String>['宜蘭縣羅東鎮'],
++  '266': <String>['宜蘭縣三星鄉'],
++  '267': <String>['宜蘭縣大同鄉'],
++  '268': <String>['宜蘭縣五結鄉'],
++  '269': <String>['宜蘭縣冬山鄉'],
++  '270': <String>['宜蘭縣蘇澳鎮'],
++  '272': <String>['宜蘭縣南澳鄉'],
++  '290': <String>['宜蘭縣釣魚臺列嶼'],
++  '300': <String>['新竹市北區', '新竹市東區', '新竹市香山區'],
++  '302': <String>['新竹縣竹北市'],
++  '303': <String>['新竹縣湖口鄉'],
++  '304': <String>['新竹縣新豐鄉'],
++  '305': <String>['新竹縣新埔鎮'],
++  '306': <String>['新竹縣關西鎮'],
++  '307': <String>['新竹縣芎林鄉'],
++  '308': <String>['新竹縣寶山鄉'],
++  '310': <String>['新竹縣竹東鎮'],
++  '311': <String>['新竹縣五峰鄉'],
++  '312': <String>['新竹縣橫山鄉'],
++  '313': <String>['新竹縣尖石鄉'],
++  '314': <String>['新竹縣北埔鄉'],
++  '315': <String>['新竹縣峨眉鄉'],
++  '320': <String>['桃園市中壢區'],
++  '324': <String>['桃園市平鎮區'],
++  '325': <String>['桃園市龍潭區'],
++  '326': <String>['桃園市楊梅區'],
++  '327': <String>['桃園市新屋區'],
++  '328': <String>['桃園市觀音區'],
++  '330': <String>['桃園市桃園區'],
++  '333': <String>['桃園市龜山區'],
++  '334': <String>['桃園市八德區'],
++  '335': <String>['桃園市大溪區'],
++  '336': <String>['桃園市復興區'],
++  '337': <String>['桃園市大園區'],
++  '338': <String>['桃園市蘆竹區'],
++  '350': <String>['苗栗縣竹南鎮'],
++  '351': <String>['苗栗縣頭份市'],
++  '352': <String>['苗栗縣三灣鄉'],
++  '353': <String>['苗栗縣南庄鄉'],
++  '354': <String>['苗栗縣獅潭鄉'],
++  '356': <String>['苗栗縣後龍鎮'],
++  '357': <String>['苗栗縣通霄鎮'],
++  '358': <String>['苗栗縣苑裡鎮'],
++  '360': <String>['苗栗縣苗栗市'],
++  '361': <String>['苗栗縣造橋鄉'],
++  '362': <String>['苗栗縣頭屋鄉'],
++  '363': <String>['苗栗縣公館鄉'],
++  '364': <String>['苗栗縣大湖鄉'],
++  '365': <String>['苗栗縣泰安鄉'],
++  '366': <String>['苗栗縣銅鑼鄉'],
++  '367': <String>['苗栗縣三義鄉'],
++  '368': <String>['苗栗縣西湖鄉'],
++  '369': <String>['苗栗縣卓蘭鎮'],
++  '400': <String>['臺中市中區'],
++  '401': <String>['臺中市東區'],
++  '402': <String>['臺中市南區'],
++  '403': <String>['臺中市西區'],
++  '404': <String>['臺中市北區'],
++  '406': <String>['臺中市北屯區'],
++  '407': <String>['臺中市西屯區'],
++  '408': <String>['臺中市南屯區'],
++  '411': <String>['臺中市太平區'],
++  '412': <String>['臺中市大里區'],
++  '413': <String>['臺中市霧峰區'],
++  '414': <String>['臺中市烏日區'],
++  '420': <String>['臺中市豐原區'],
++  '421': <String>['臺中市后里區'],
++  '422': <String>['臺中市石岡區'],
++  '423': <String>['臺中市東勢區'],
++  '424': <String>['臺中市和平區'],
++  '426': <String>['臺中市新社區'],
++  '427': <String>['臺中市潭子區'],
++  '428': <String>['臺中市大雅區'],
++  '429': <String>['臺中市神岡區'],
++  '432': <String>['臺中市大肚區'],
++  '433': <String>['臺中市沙鹿區'],
++  '434': <String>['臺中市龍井區'],
++  '435': <String>['臺中市梧棲區'],
++  '436': <String>['臺中市清水區'],
++  '437': <String>['臺中市大甲區'],
++  '438': <String>['臺中市外埔區'],
++  '439': <String>['臺中市大安區'],
++  '500': <String>['彰化縣彰化市'],
++  '502': <String>['彰化縣芬園鄉'],
++  '503': <String>['彰化縣花壇鄉'],
++  '504': <String>['彰化縣秀水鄉'],
++  '505': <String>['彰化縣鹿港鎮'],
++  '506': <String>['彰化縣福興鄉'],
++  '507': <String>['彰化縣線西鄉'],
++  '508': <String>['彰化縣和美鎮'],
++  '509': <String>['彰化縣伸港鄉'],
++  '510': <String>['彰化縣員林市'],
++  '511': <String>['彰化縣社頭鄉'],
++  '512': <String>['彰化縣永靖鄉'],
++  '513': <String>['彰化縣埔心鄉'],
++  '514': <String>['彰化縣溪湖鎮'],
++  '515': <String>['彰化縣大村鄉'],
++  '516': <String>['彰化縣埔鹽鄉'],
++  '520': <String>['彰化縣田中鎮'],
++  '521': <String>['彰化縣北斗鎮'],
++  '522': <String>['彰化縣田尾鄉'],
++  '523': <String>['彰化縣埤頭鄉'],
++  '524': <String>['彰化縣溪州鄉'],
++  '525': <String>['彰化縣竹塘鄉'],
++  '526': <String>['彰化縣二林鎮'],
++  '527': <String>['彰化縣大城鄉'],
++  '528': <String>['彰化縣芳苑鄉'],
++  '530': <String>['彰化縣二水鄉'],
++  '540': <String>['南投縣南投市'],
++  '541': <String>['南投縣中寮鄉'],
++  '542': <String>['南投縣草屯鎮'],
++  '544': <String>['南投縣國姓鄉'],
++  '545': <String>['南投縣埔里鎮'],
++  '546': <String>['南投縣仁愛鄉'],
++  '551': <String>['南投縣名間鄉'],
++  '552': <String>['南投縣集集鎮'],
++  '553': <String>['南投縣水里鄉'],
++  '555': <String>['南投縣魚池鄉'],
++  '556': <String>['南投縣信義鄉'],
++  '557': <String>['南投縣竹山鎮'],
++  '558': <String>['南投縣鹿谷鄉'],
++  '600': <String>['嘉義市西區', '嘉義市東區'],
++  '602': <String>['嘉義縣番路鄉'],
++  '603': <String>['嘉義縣梅山鄉'],
++  '604': <String>['嘉義縣竹崎鄉'],
++  '605': <String>['嘉義縣阿里山鄉'],
++  '606': <String>['嘉義縣中埔鄉'],
++  '607': <String>['嘉義縣大埔鄉'],
++  '608': <String>['嘉義縣水上鄉'],
++  '611': <String>['嘉義縣鹿草鄉'],
++  '612': <String>['嘉義縣太保市'],
++  '613': <String>['嘉義縣朴子市'],
++  '614': <String>['嘉義縣東石鄉'],
++  '615': <String>['嘉義縣六腳鄉'],
++  '616': <String>['嘉義縣新港鄉'],
++  '621': <String>['嘉義縣民雄鄉'],
++  '622': <String>['嘉義縣大林鎮'],
++  '623': <String>['嘉義縣溪口鄉'],
++  '624': <String>['嘉義縣義竹鄉'],
++  '625': <String>['嘉義縣布袋鎮'],
++  '630': <String>['雲林縣斗南鎮'],
++  '631': <String>['雲林縣大埤鄉'],
++  '632': <String>['雲林縣虎尾鎮'],
++  '633': <String>['雲林縣土庫鎮'],
++  '634': <String>['雲林縣褒忠鄉'],
++  '635': <String>['雲林縣東勢鄉'],
++  '636': <String>['雲林縣臺西鄉'],
++  '637': <String>['雲林縣崙背鄉'],
++  '638': <String>['雲林縣麥寮鄉'],
++  '640': <String>['雲林縣斗六市'],
++  '643': <String>['雲林縣林內鄉'],
++  '646': <String>['雲林縣古坑鄉'],
++  '647': <String>['雲林縣莿桐鄉'],
++  '648': <String>['雲林縣西螺鎮'],
++  '649': <String>['雲林縣二崙鄉'],
++  '651': <String>['雲林縣北港鎮'],
++  '652': <String>['雲林縣水林鄉'],
++  '653': <String>['雲林縣口湖鄉'],
++  '654': <String>['雲林縣四湖鄉'],
++  '655': <String>['雲林縣元長鄉'],
++  '700': <String>['臺南市中西區'],
++  '701': <String>['臺南市東區'],
++  '702': <String>['臺南市南區'],
++  '704': <String>['臺南市北區'],
++  '708': <String>['臺南市安平區'],
++  '709': <String>['臺南市安南區'],
++  '710': <String>['臺南市永康區'],
++  '711': <String>['臺南市歸仁區'],
++  '712': <String>['臺南市新化區'],
++  '713': <String>['臺南市左鎮區'],
++  '714': <String>['臺南市玉井區'],
++  '715': <String>['臺南市楠西區'],
++  '716': <String>['臺南市南化區'],
++  '717': <String>['臺南市仁德區'],
++  '718': <String>['臺南市關廟區'],
++  '719': <String>['臺南市龍崎區'],
++  '720': <String>['臺南市官田區'],
++  '721': <String>['臺南市麻豆區'],
++  '722': <String>['臺南市佳里區'],
++  '723': <String>['臺南市西港區'],
++  '724': <String>['臺南市七股區'],
++  '725': <String>['臺南市將軍區'],
++  '726': <String>['臺南市學甲區'],
++  '727': <String>['臺南市北門區'],
++  '730': <String>['臺南市新營區'],
++  '731': <String>['臺南市後壁區'],
++  '732': <String>['臺南市白河區'],
++  '733': <String>['臺南市東山區'],
++  '734': <String>['臺南市六甲區'],
++  '735': <String>['臺南市下營區'],
++  '736': <String>['臺南市柳營區'],
++  '737': <String>['臺南市鹽水區'],
++  '741': <String>['臺南市善化區'],
++  '742': <String>['臺南市大內區'],
++  '743': <String>['臺南市山上區'],
++  '744': <String>['臺南市新市區'],
++  '745': <String>['臺南市安定區'],
++  '800': <String>['高雄市新興區'],
++  '801': <String>['高雄市前金區'],
++  '802': <String>['高雄市苓雅區'],
++  '803': <String>['高雄市鹽埕區'],
++  '804': <String>['高雄市鼓山區'],
++  '805': <String>['高雄市旗津區'],
++  '806': <String>['高雄市前鎮區'],
++  '807': <String>['高雄市三民區'],
++  '811': <String>['高雄市楠梓區'],
++  '812': <String>['高雄市小港區'],
++  '813': <String>['高雄市左營區'],
++  '814': <String>['高雄市仁武區'],
++  '815': <String>['高雄市大社區'],
++  '817': <String>['高雄市東沙群島'],
++  '819': <String>['高雄市南沙群島'],
++  '820': <String>['高雄市岡山區'],
++  '821': <String>['高雄市路竹區'],
++  '822': <String>['高雄市阿蓮區'],
++  '823': <String>['高雄市田寮區'],
++  '824': <String>['高雄市燕巢區'],
++  '825': <String>['高雄市橋頭區'],
++  '826': <String>['高雄市梓官區'],
++  '827': <String>['高雄市彌陀區'],
++  '828': <String>['高雄市永安區'],
++  '829': <String>['高雄市湖內區'],
++  '830': <String>['高雄市鳳山區'],
++  '831': <String>['高雄市大寮區'],
++  '832': <String>['高雄市林園區'],
++  '833': <String>['高雄市鳥松區'],
++  '840': <String>['高雄市大樹區'],
++  '842': <String>['高雄市旗山區'],
++  '843': <String>['高雄市美濃區'],
++  '844': <String>['高雄市六龜區'],
++  '845': <String>['高雄市內門區'],
++  '846': <String>['高雄市杉林區'],
++  '847': <String>['高雄市甲仙區'],
++  '848': <String>['高雄市桃源區'],
++  '849': <String>['高雄市那瑪夏區'],
++  '851': <String>['高雄市茂林區'],
++  '852': <String>['高雄市茄萣區'],
++  '880': <String>['澎湖縣馬公市'],
++  '881': <String>['澎湖縣西嶼鄉'],
++  '882': <String>['澎湖縣望安鄉'],
++  '883': <String>['澎湖縣七美鄉'],
++  '884': <String>['澎湖縣白沙鄉'],
++  '885': <String>['澎湖縣湖西鄉'],
++  '890': <String>['金門縣金沙鎮'],
++  '891': <String>['金門縣金湖鎮'],
++  '892': <String>['金門縣金寧鄉'],
++  '893': <String>['金門縣金城鎮'],
++  '894': <String>['金門縣烈嶼鄉'],
++  '896': <String>['金門縣烏坵鄉'],
++  '900': <String>['屏東縣屏東市'],
++  '901': <String>['屏東縣三地門鄉'],
++  '902': <String>['屏東縣霧臺鄉'],
++  '903': <String>['屏東縣瑪家鄉'],
++  '904': <String>['屏東縣九如鄉'],
++  '905': <String>['屏東縣里港鄉'],
++  '906': <String>['屏東縣高樹鄉'],
++  '907': <String>['屏東縣鹽埔鄉'],
++  '908': <String>['屏東縣長治鄉'],
++  '909': <String>['屏東縣麟洛鄉'],
++  '911': <String>['屏東縣竹田鄉'],
++  '912': <String>['屏東縣內埔鄉'],
++  '913': <String>['屏東縣萬丹鄉'],
++  '920': <String>['屏東縣潮州鎮'],
++  '921': <String>['屏東縣泰武鄉'],
++  '922': <String>['屏東縣來義鄉'],
++  '923': <String>['屏東縣萬巒鄉'],
++  '924': <String>['屏東縣崁頂鄉'],
++  '925': <String>['屏東縣新埤鄉'],
++  '926': <String>['屏東縣南州鄉'],
++  '927': <String>['屏東縣林邊鄉'],
++  '928': <String>['屏東縣東港鎮'],
++  '929': <String>['屏東縣琉球鄉'],
++  '931': <String>['屏東縣佳冬鄉'],
++  '932': <String>['屏東縣新園鄉'],
++  '940': <String>['屏東縣枋寮鄉'],
++  '941': <String>['屏東縣枋山鄉'],
++  '942': <String>['屏東縣春日鄉'],
++  '943': <String>['屏東縣獅子鄉'],
++  '944': <String>['屏東縣車城鄉'],
++  '945': <String>['屏東縣牡丹鄉'],
++  '946': <String>['屏東縣恆春鎮'],
++  '947': <String>['屏東縣滿州鄉'],
++  '950': <String>['臺東縣臺東市'],
++  '951': <String>['臺東縣綠島鄉'],
++  '952': <String>['臺東縣蘭嶼鄉'],
++  '953': <String>['臺東縣延平鄉'],
++  '954': <String>['臺東縣卑南鄉'],
++  '955': <String>['臺東縣鹿野鄉'],
++  '956': <String>['臺東縣關山鎮'],
++  '957': <String>['臺東縣海端鄉'],
++  '958': <String>['臺東縣池上鄉'],
++  '959': <String>['臺東縣東河鄉'],
++  '961': <String>['臺東縣成功鎮'],
++  '962': <String>['臺東縣長濱鄉'],
++  '963': <String>['臺東縣太麻里鄉'],
++  '964': <String>['臺東縣金峰鄉'],
++  '965': <String>['臺東縣大武鄉'],
++  '966': <String>['臺東縣達仁鄉'],
++  '970': <String>['花蓮縣花蓮市'],
++  '971': <String>['花蓮縣新城鄉'],
++  '972': <String>['花蓮縣秀林鄉'],
++  '973': <String>['花蓮縣吉安鄉'],
++  '974': <String>['花蓮縣壽豐鄉'],
++  '975': <String>['花蓮縣鳳林鎮'],
++  '976': <String>['花蓮縣光復鄉'],
++  '977': <String>['花蓮縣豐濱鄉'],
++  '978': <String>['花蓮縣瑞穗鄉'],
++  '979': <String>['花蓮縣萬榮鄉'],
++  '981': <String>['花蓮縣玉里鎮'],
++  '982': <String>['花蓮縣卓溪鄉'],
++  '983': <String>['花蓮縣富里鄉'],
++};
+diff --git a/lib/ZipcodeField.dart b/lib/ZipcodeField.dart
+new file mode 100644
+index 0000000..9647a76
+--- /dev/null
++++ b/lib/ZipcodeField.dart
+@@ -0,0 +1,185 @@
++import 'package:flutter/material.dart';
++import 'AppTheme.dart';
++import 'ZipcodeData.dart';
++
++// W-21：郵遞區號帶入地址（層級一，3 碼 → 縣市區）。規則見 docs/plans/zipcode-address.md §3.3。
++
++/// 3 碼 → 行政區全名；查無此碼回傳空清單。300、600 會回傳多區。
++List<String> listDistrictsOf(String strZip3) => zip3Districts[strZip3] ?? const <String>[];
++
++// 反查用：全名由長到短排，最長前綴優先（「新竹縣竹北市」不會被「新竹市」誤配）。
++final List<MapEntry<String, String>> _listByLength = <MapEntry<String, String>>[
++  for (final MapEntry<String, List<String>> e in zip3Districts.entries)
++    for (final String strName in e.value) MapEntry<String, String>(strName, e.key),
++]..sort((a, b) => b.key.length.compareTo(a.key.length));
++
++// 「台」和「臺」同為 1 個字，正規化後長度不變，前綴長度可以直接用在原字串上。
++String _strNormalize(String str) => str.replaceAll('台', '臺');
++
++/// 地址開頭的行政區與 3 碼；比對不到回傳 null。只用於比對，不改寫地址。
++({String strDistrict, String strZip})? districtOfAddress(String strAddress) {
++  final String str = _strNormalize(strAddress);
++  for (final MapEntry<String, String> e in _listByLength) {
++    if (str.startsWith(e.key)) return (strDistrict: e.key, strZip: e.value);
++  }
++  return null;
++}
++
++/// R1：把地址開頭換成行政區 [strDistrict]，保留後面的路名與門牌。
++/// 開頭沒有可辨識的行政區時加在最前面；只打了同一個縣市（例如「臺北市」）時換掉它，避免重複。
++String strApplyDistrict(String strAddress, String strDistrict) {
++  final ({String strDistrict, String strZip})? m = districtOfAddress(strAddress);
++  String strRest = m == null ? strAddress : strAddress.substring(m.strDistrict.length);
++  final String strCity = strDistrict.substring(0, 3);
++  if (m == null && _strNormalize(strRest).startsWith(strCity)) {
++    strRest = strRest.substring(strCity.length);
++  }
++  return strDistrict + strRest;
++}
++
++/// 郵遞區號欄的狀態與規則。頁面持有一份，換會員、清除時呼叫 [vReset]／[vResetFromAddress]。
++class ZipcodeAssist {
++  ZipcodeAssist({required this.controllerAddress});
++
++  final TextEditingController controllerZip = TextEditingController();
++  final TextEditingController controllerAddress;
++  final ValueNotifier<String?> error = ValueNotifier<String?>(null);
++
++  int _iLastLength = 0;
++  // 待選區：300／600 打完 3 碼時設定，失焦或按完成鍵才跳選單（reviewer #750）。
++  bool _bPendingPick = false;
++
++  /// T1～T4：只有使用者輸入會呼叫；只在長度「增加到」3 時處理，刪字不觸發。
++  void vOnZipChanged(String str) {
++    final bool bGrew = str.length > _iLastLength;
++    _iLastLength = str.length;
++    error.value = null;
++    _bPendingPick = false;
++    // shortcut: 6 碼（層級二）還沒做，打到 6 碼不做任何事；計畫 S4 接上候選路名清單。
++    if (!bGrew || str.length != 3) return;
++    final List<String> list = listDistrictsOf(str);
++    if (list.isEmpty) {
++      error.value = '查無此郵遞區號';
++    } else if (list.length == 1) {
++      _vFill(list.first);
++    } else {
++      _bPendingPick = true;
++    }
++  }
++
++  /// 失焦或按完成鍵：待選區且仍是 3 碼才跳選單，跳過一次就清掉，不會重複跳。
++  Future<void> vPickIfPending(BuildContext context) async {
++    final String strZip = controllerZip.text;
++    if (!_bPendingPick || strZip.length != 3) return;
++    _bPendingPick = false;
++    final List<String> list = listDistrictsOf(strZip);
++    final String? strPicked = await showDialog<String>(
++      context: context,
++      builder: (BuildContext ctx) => SimpleDialog(
++        title: Text('郵遞區號 $strZip 請選擇行政區'),
++        children: <Widget>[
++          for (final String strName in list)
++            SimpleDialogOption(
++              onPressed: () => Navigator.pop(ctx, strName),
++              child: Padding(
++                padding: const EdgeInsets.symmetric(vertical: 8),
++                child: Text(strName, style: Theme.of(ctx).textTheme.bodyLarge),
++              ),
++            ),
++          SimpleDialogOption(
++            onPressed: () => Navigator.pop(ctx),
++            child: Padding(
++              padding: const EdgeInsets.symmetric(vertical: 8),
++              child: Text('取消',
++                  style: Theme.of(ctx).textTheme.bodyLarge!
++                      .copyWith(color: Theme.of(ctx).colorScheme.primary)),
++            ),
++          ),
++        ],
++      ),
++    );
++    if (strPicked != null) _vFill(strPicked);
++  }
++
++  /// 地址欄的使用者輸入：郵遞區號欄空白時，由地址開頭反查 3 碼。已有值就不覆寫。
++  void vOnAddressChanged(String strAddress) {
++    if (controllerZip.text.isNotEmpty) return;
++    final ({String strDistrict, String strZip})? m = districtOfAddress(strAddress);
++    if (m == null) return;
++    controllerZip.text = m.strZip; // 程式設定不會觸發 onChanged（T1）
++    _iLastLength = m.strZip.length;
++  }
++
++  /// 清除鈕、vInitial：清空郵遞區號、錯誤文字、長度紀錄與待選區。
++  void vReset() {
++    controllerZip.clear();
++    error.value = null;
++    _iLastLength = 0;
++    _bPendingPick = false;
++  }
++
++  /// 換會員：先清空再由新地址反查，不會留著上一位會員的碼。
++  void vResetFromAddress(String strAddress) {
++    vReset();
++    vOnAddressChanged(strAddress);
++  }
++
++  void _vFill(String strDistrict) {
++    final String str = strApplyDistrict(controllerAddress.text, strDistrict);
++    controllerAddress.value = TextEditingValue(
++        text: str, selection: TextSelection.collapsed(offset: str.length));
++  }
++
++  void dispose() {
++    controllerZip.dispose();
++    error.dispose();
++  }
++}
++
++/// 郵遞區號欄：數字、最多 6 碼，失焦或按完成鍵時處理待選區。
++class ZipcodeField extends StatefulWidget {
++  const ZipcodeField({Key? key, required this.assist}) : super(key: key);
++  final ZipcodeAssist assist;
++
++  @override
++  State<ZipcodeField> createState() => _ZipcodeFieldState();
++}
++
++class _ZipcodeFieldState extends State<ZipcodeField> {
++  final FocusNode _focus = FocusNode();
++
++  @override
++  void initState() {
++    super.initState();
++    _focus.addListener(() {
++      if (!_focus.hasFocus && mounted) widget.assist.vPickIfPending(context);
++    });
++  }
++
++  @override
++  void dispose() {
++    _focus.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return ValueListenableBuilder<String?>(
++      valueListenable: widget.assist.error,
++      builder: (BuildContext context, String? strError, Widget? _) => AppField(
++        controller: widget.assist.controllerZip,
++        label: '郵遞區號',
++        hint: '3 或 6 碼',
++        keyboardType: TextInputType.number,
++        maxLength: 6,
++        digitsOnly: true,
++        focusNode: _focus,
++        errorText: strError,
++        textInputAction: TextInputAction.done,
++        onFieldSubmitted: (_) => widget.assist.vPickIfPending(context),
++        onChanged: widget.assist.vOnZipChanged,
++        onCleared: widget.assist.vReset,
++      ),
++    );
++  }
++}
+diff --git a/test/zipcode_test.dart b/test/zipcode_test.dart
+new file mode 100644
+index 0000000..8778940
+--- /dev/null
++++ b/test/zipcode_test.dart
+@@ -0,0 +1,293 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_point_app/AddCustomer.dart';
++import 'package:flutter_point_app/AppTheme.dart';
++import 'package:flutter_point_app/DataDB.dart';
++import 'package:flutter_point_app/SearchCustomer.dart';
++import 'package:flutter_point_app/SettingDB.dart';
++import 'package:flutter_point_app/ZipcodeData.dart';
++import 'package:flutter_point_app/ZipcodeField.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++// W-21：郵遞區號層級一（docs/plans/zipcode-address.md §3.3、§3.4）。
++
++/// 修改會員頁用：回傳固定會員，並記錄查詢次數（驗證帶入地址不會觸發即時模糊查詢）。
++class _FakeCustomerDB extends CustomerDBHelper {
++  int iQueries = 0;
++  @override
++  Future<List<Map<String, Object?>>> listGetRecords(CustomerInfo infoDataInfo) async {
++    iQueries++;
++    Map<String, Object?> m(int i, String strName, String strAddress) => {
++          'SerialNumber': i, 'ID': 900 + i, 'NAME': strName, 'TELEPHONE': '-',
++          'CELLPHONE': '091234567$i', 'POINT': 10, 'ADDRESS': strAddress,
++        };
++    return [
++      m(1, '甲會員', '台北市中山區南京東路1號'),
++      m(2, '乙會員', '高雄市苓雅區四維三路2號'),
++      m(3, '丙會員', '某處沒有縣市的地址'),
++    ];
++  }
++}
++
++Finder _field(Finder screen, int i) =>
++    find.descendant(of: screen, matching: find.byType(TextFormField)).at(i);
++// 欄位順序：ID、姓名、紅利、區碼、市話、手機、郵遞區號、地址。
++Finder _zipOf(Finder screen) => _field(screen, 6);
++Finder _addrOf(Finder screen) => _field(screen, 7);
++
++String _text(WidgetTester tester, Finder f) =>
++    tester.widget<TextFormField>(f).controller!.text;
++
++Future<void> _pump(WidgetTester tester, Widget screen) async {
++  tester.view.physicalSize = const Size(800, 1280);
++  tester.view.devicePixelRatio = 1.0;
++  addTearDown(tester.view.reset);
++  await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: Scaffold(body: screen)));
++  await tester.pumpAndSettle();
++}
++
++Future<void> _unfocus(WidgetTester tester) async {
++  FocusManager.instance.primaryFocus?.unfocus();
++  await tester.pumpAndSettle();
++}
++
++/// 修改會員頁打地址會即時模糊查詢，查無時跳 fluttertoast；結束前讓它的計時器跑完。
++void _testPage(String strName, Future<void> Function(WidgetTester) body) {
++  testWidgets(strName, (tester) async {
++    await body(tester);
++    await tester.pump(const Duration(seconds: 2));
++  });
++}
++
++void main() {
++  setUp(() {
++    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
++        const MethodChannel('PonnamKarthik/fluttertoast'), (call) async => true);
++  });
++
++  group('3 碼對照表與反查', () {
++    test('368 個 3 碼、371 個行政區，每一區都反查得回自己的 3 碼', () {
++      expect(zip3Districts.length, 368);
++      final int iCount = zip3Districts.values.fold(0, (n, l) => n + l.length);
++      expect(iCount, 371);
++      zip3Districts.forEach((strZip, list) {
++        expect(listDistrictsOf(strZip), list);
++        for (final String strName in list) {
++          expect(districtOfAddress('$strName某某路1號')?.strZip, strZip, reason: strName);
++        }
++      });
++    });
++
++    test('一碼多區、離島、查無此碼', () {
++      expect(listDistrictsOf('300'), ['新竹市北區', '新竹市東區', '新竹市香山區']);
++      expect(listDistrictsOf('600'), ['嘉義市西區', '嘉義市東區']);
++      expect(listDistrictsOf('817'), ['高雄市東沙群島']);
++      expect(listDistrictsOf('819'), ['高雄市南沙群島']);
++      expect(listDistrictsOf('999'), isEmpty);
++      expect(listDistrictsOf('000'), isEmpty);
++    });
++
++    test('反查：最長前綴、同名區不混淆、台／臺都可以', () {
++      expect(districtOfAddress('新竹縣竹北市光明六路1號')?.strZip, '302');
++      expect(districtOfAddress('臺北市大安區')?.strZip, '106');
++      expect(districtOfAddress('臺中市大安區')?.strZip, '439');
++      expect(districtOfAddress('台北市中正區重慶南路')?.strZip, '100');
++      expect(districtOfAddress('台北市'), isNull, reason: '只有縣市、沒有區時不反查');
++      expect(districtOfAddress('中正區'), isNull);
++      expect(districtOfAddress(''), isNull);
++    });
++
++    test('R1：空白、已有前綴、沒有前綴、只打縣市', () {
++      expect(strApplyDistrict('', '臺北市大安區'), '臺北市大安區');
++      expect(strApplyDistrict('台北市中正區一心路1號', '臺北市大安區'), '臺北市大安區一心路1號');
++      expect(strApplyDistrict('一心路1號', '臺北市大安區'), '臺北市大安區一心路1號');
++      expect(strApplyDistrict('台北市', '臺北市大安區'), '臺北市大安區');
++      expect(strApplyDistrict('高雄市', '臺北市大安區'), '臺北市大安區高雄市',
++          reason: '不同縣市時不刪使用者打的字');
++    });
++  });
++
++  final Map<String, Widget Function()> screens = <String, Widget Function()>{
++    '新增會員': () => AddCustomer(dbMyDBHelper: _FakeCustomerDB(), dbHistory: HistoryDBHelper()),
++    '修改會員': () => SearchCustomer(dbMyDBHelper: _FakeCustomerDB(), dbHistory: HistoryDBHelper()),
++  };
++
++  for (final MapEntry<String, Widget Function()> entry in screens.entries) {
++    group('${entry.key}頁', () {
++      final Finder screen = find.byType(entry.key == '新增會員' ? AddCustomer : SearchCustomer);
++
++      _testPage('單區 3 碼帶入縣市區；已有門牌時只換前綴', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '106');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市大安區');
++
++        await tester.enterText(_addrOf(screen), '臺北市大安區一心路1號');
++        await tester.enterText(_zipOf(screen), '');
++        await tester.enterText(_zipOf(screen), '100');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市中正區一心路1號');
++      });
++
++      _testPage('300：打完不跳，失焦才跳；選區帶入；選過再失焦不重複跳', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '300');
++        await tester.pumpAndSettle();
++        expect(find.byType(SimpleDialog), findsNothing, reason: '打完 3 碼不能立即跳選單');
++
++        await _unfocus(tester);
++        expect(find.byType(SimpleDialog), findsOneWidget);
++        await tester.tap(find.text('新竹市東區'));
++        await tester.pumpAndSettle();
++        expect(_text(tester, _addrOf(screen)), '新竹市東區');
++
++        await tester.showKeyboard(_zipOf(screen));
++        await _unfocus(tester);
++        expect(find.byType(SimpleDialog), findsNothing, reason: '選過區不能重複跳');
++      });
++
++      _testPage('600 按完成鍵跳選單；取消不改地址', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_addrOf(screen), '民族路1號');
++        await tester.enterText(_zipOf(screen), '600');
++        await tester.testTextInput.receiveAction(TextInputAction.done);
++        await tester.pumpAndSettle();
++        expect(find.byType(SimpleDialog), findsOneWidget);
++        await tester.tap(find.text('取消'));
++        await tester.pumpAndSettle();
++        expect(find.byType(SimpleDialog), findsNothing);
++        expect(_text(tester, _addrOf(screen)), '民族路1號');
++      });
++
++      _testPage('300 繼續打到 6 碼、或從 6 碼刪回 300，失焦都不跳', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '300');
++        await tester.enterText(_zipOf(screen), '3000');
++        await tester.enterText(_zipOf(screen), '300012');
++        await tester.pumpAndSettle();
++        expect(find.byType(SimpleDialog), findsNothing);
++        await tester.enterText(_zipOf(screen), '300');
++        await _unfocus(tester);
++        expect(find.byType(SimpleDialog), findsNothing, reason: '刪字不觸發，不設待選區');
++        expect(_text(tester, _addrOf(screen)), '');
++      });
++
++      _testPage('刪字不觸發：刪到 2 碼再打回 3 碼才重新帶入；6 碼刪回 3 碼地址不變', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '106');
++        await tester.enterText(_addrOf(screen), '臺北市大安區和平東路');
++        await tester.enterText(_zipOf(screen), '10');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市大安區和平東路');
++        await tester.enterText(_zipOf(screen), '100');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市中正區和平東路');
++
++        await tester.enterText(_zipOf(screen), '100123');
++        // 地址改成別區，刪回 3 碼時若誤觸發就會被換成「臺北市中正區」。
++        await tester.enterText(_addrOf(screen), '臺北市大安區某路');
++        await tester.enterText(_zipOf(screen), '100');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市大安區某路');
++      });
++
++      _testPage('查無此碼：顯示錯誤、不改地址；再改一個字錯誤消失', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_addrOf(screen), '某路1號');
++        await tester.enterText(_zipOf(screen), '999');
++        await tester.pump();
++        expect(find.text('查無此郵遞區號'), findsOneWidget);
++        expect(_text(tester, _addrOf(screen)), '某路1號');
++        await tester.enterText(_zipOf(screen), '99');
++        await tester.pump();
++        expect(find.text('查無此郵遞區號'), findsNothing);
++      });
++
++      _testPage('地址反查：空白才填、已有值不覆寫、手動清空後會填回', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_addrOf(screen), '台北市信義區松仁路');
++        await tester.pump();
++        expect(_text(tester, _zipOf(screen)), '110');
++
++        await tester.enterText(_zipOf(screen), '106123');
++        await tester.enterText(_addrOf(screen), '臺北市中正區');
++        await tester.pump();
++        expect(_text(tester, _zipOf(screen)), '106123', reason: '已有值不覆寫');
++
++        await tester.enterText(_zipOf(screen), '');
++        await tester.enterText(_addrOf(screen), '臺北市中正區重慶南路');
++        await tester.pump();
++        expect(_text(tester, _zipOf(screen)), '100');
++      });
++
++      _testPage('郵遞區號的清除鈕：清掉錯誤與待選區，之後照常帶入', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '999');
++        await tester.pump();
++        await tester.tap(find.descendant(of: _zipOf(screen), matching: find.byTooltip('清除')));
++        await tester.pump();
++        expect(find.text('查無此郵遞區號'), findsNothing);
++        expect(_text(tester, _zipOf(screen)), '');
++
++        await tester.enterText(_zipOf(screen), '300');
++        await tester.tap(find.descendant(of: _zipOf(screen), matching: find.byTooltip('清除')));
++        await _unfocus(tester);
++        expect(find.byType(SimpleDialog), findsNothing, reason: '清除後不能留著待選區');
++
++        await tester.enterText(_zipOf(screen), '106');
++        await tester.pump();
++        expect(_text(tester, _addrOf(screen)), '臺北市大安區');
++      });
++
++      _testPage('清除資料欄位（vInitial）：郵遞區號與錯誤文字都清空', (tester) async {
++        await _pump(tester, entry.value());
++        await tester.enterText(_zipOf(screen), '999');
++        await tester.pump();
++        await tester.tap(find.text(entry.key == '新增會員' ? '清除資料欄位' : '清除欄位'));
++        await tester.pumpAndSettle();
++        expect(_text(tester, _zipOf(screen)), '');
++        expect(find.text('查無此郵遞區號'), findsNothing);
++      });
++    });
++  }
++
++  group('修改會員頁：換會員', () {
++    final Finder screen = find.byType(SearchCustomer);
++
++    testWidgets('換會員時郵遞區號先清空再反查；不觸發即時模糊查詢', (tester) async {
++      final _FakeCustomerDB db = _FakeCustomerDB();
++      await _pump(tester, SearchCustomer(dbMyDBHelper: db, dbHistory: HistoryDBHelper()));
++      await tester.tap(find.text('查詢資料'));
++      await tester.pumpAndSettle();
++      final int iQueries = db.iQueries;
++
++      await tester.tap(find.text('甲會員'));
++      await tester.pumpAndSettle();
++      expect(_text(tester, _zipOf(screen)), '104');
++      expect(_text(tester, _addrOf(screen)), '台北市中山區南京東路1號', reason: '不改寫使用者的「台」');
++
++      await tester.tap(find.text('乙會員'));
++      await tester.pumpAndSettle();
++      expect(_text(tester, _zipOf(screen)), '802');
++
++      await tester.tap(find.text('丙會員'));
++      await tester.pumpAndSettle();
++      expect(_text(tester, _zipOf(screen)), '', reason: '地址沒有可辨識的縣市區時要清空，不能留著上一位的碼');
++
++      // 郵遞區號帶入地址、地址反查填碼，都不能觸發地址欄的即時模糊查詢（T1）。
++      await tester.enterText(_zipOf(screen), '106');
++      await tester.pumpAndSettle();
++      expect(db.iQueries, iQueries, reason: '程式帶入地址觸發了模糊查詢');
++      expect(_text(tester, _zipOf(screen)), '106', reason: '兩個欄位互相觸發');
++      await tester.pump(const Duration(seconds: 2)); // fluttertoast 計時器
++    });
++  });
++
++  testWidgets('資料庫設定頁有 OGDL 顯名聲明', (tester) async {
++    await _pump(tester, SettingDB(dbMyDBHelper: CustomerDBHelper(), dbHistory: HistoryDBHelper()));
++    await tester.scrollUntilVisible(find.text('資料來源'), 200);
++    expect(find.text(strZipcodeAttribution), findsOneWidget);
++    expect(strZipcodeAttribution, contains('政府資料開放授權條款 (Open Government Data License)'));
++    expect(strZipcodeAttribution, contains('https://data.gov.tw/license'));
++  });
++}
+diff --git a/tools/zipcode/gen_zip3.py b/tools/zipcode/gen_zip3.py
+new file mode 100644
+index 0000000..b84c1b9
+--- /dev/null
++++ b/tools/zipcode/gen_zip3.py
+@@ -0,0 +1,35 @@
++#!/usr/bin/env python3
++"""W-21：由中華郵政「3碼郵遞區號與行政區中心點經緯度對照表」產生 lib/ZipcodeData.dart。
++
++來源：政府資料開放平臺資料集 25489（https://data.gov.tw/dataset/25489）
++檔案：https://www.post.gov.tw/post/download/1050812_行政區經緯度(toPost).xml
++授權：政府資料開放授權條款第 1 版（https://data.gov.tw/license），需顯名聲明（App 的「資料庫設定」頁）。
++
++用法：python3 tools/zipcode/gen_zip3.py <下載的 xml> > lib/ZipcodeData.dart
++"""
++import re
++import sys
++from collections import OrderedDict
++
++rows = re.findall(
++    r'<行政區名>(.*?)</行政區名>\s*<_x0033_碼郵遞區號>(\d{3})</_x0033_碼郵遞區號>',
++    open(sys.argv[1], encoding='utf-8-sig').read())
++# 自我檢查：資料量與格式不符就停下，不寫出錯誤資料。
++assert len(rows) >= 360, f'只有 {len(rows)} 列'
++assert all(len(n) >= 5 and n[:3][-1] in '縣市' for n, _ in rows), '行政區名格式不符'
++
++byZip = OrderedDict()
++for name, zip3 in sorted(rows, key=lambda r: r[1]):
++    byZip.setdefault(zip3, []).append(name)
++
++print('// 由 tools/zipcode/gen_zip3.py 產生，請勿手改。')
++print('// 來源：中華郵政股份有限公司「3碼郵遞區號與行政區中心點經緯度對照表」')
++print('// （政府資料開放平臺資料集 25489，1050812_行政區經緯度(toPost).xml，2026-12-01 下載）。')
++print('// 授權：政府資料開放授權條款第 1 版 https://data.gov.tw/license')
++print(f'// {len(rows)} 個行政區、{len(byZip)} 個 3 碼；300、600 一碼對多區。')
++print()
++print('/// 3 碼郵遞區號 → 行政區全名（縣市＋鄉鎮市區）。')
++print('const Map<String, List<String>> zip3Districts = <String, List<String>>{')
++for zip3, names in byZip.items():
++    print(f"  '{zip3}': <String>[{', '.join(repr(n) for n in names)}],")
++print('};')

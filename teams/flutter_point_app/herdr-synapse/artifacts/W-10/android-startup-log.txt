@@ -1,0 +1,4 @@
+11-20 17:24:41.722  6036  6036 I flutter : Customerdb version 1
+11-20 17:24:42.126  6036  6036 I flutter : Historydb version 1
+11-20 17:24:42.462  6036  6036 I flutter : Historydb version 1
+11-20 17:24:42.476  6036  6036 I flutter : 歷程時間回溯修正：修正 3 筆，無法解析 0 筆（未修改）。

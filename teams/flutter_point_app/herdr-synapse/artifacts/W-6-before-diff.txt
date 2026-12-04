@@ -1,0 +1,4 @@
+?? .herdr-synapse/
+?? AGENTS.override.md
+?? CLAUDE.local.md
+?? docs/

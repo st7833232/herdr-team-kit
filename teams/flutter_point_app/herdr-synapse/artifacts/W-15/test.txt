@@ -1,0 +1,60 @@
+00:00 +0: loading /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart
+00:00 +0: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +1: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +2: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +3: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +4: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +4: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: CustomerDBHelper CRUD 新增、查詢、更新、刪除、刪除全部
+00:00 +5: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +6: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +6: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: HistoryDBHelper 寫入歷程用台灣時間，查詢依 SerialNumber 由新到舊、依 ID 查詢
+00:00 +7: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +7: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 首次開啟：建立備份並減 8 小時（含跨日），無法解析的 TIME 不動
+00:00 +8: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +8: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 第二次開啟不重複修正，也不再建立備份
+00:00 +9: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +9: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 匯入沒有標記表的舊備份後 reopen，會再修正一次
+00:00 +10: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +10: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 備份失敗：不修正、維持 pending；之後新增的紀錄在再開啟修正時不會被減 8 小時
+00:00 +11: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +11: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 全新安裝：直接標記 done、CUTOFF=0，不建立備份、不修改新紀錄
+00:00 +12: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +12: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 舊 DB 但沒有任何紀錄：CUTOFF=0 直接標記 done，不建立備份
+00:00 +13: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +13: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: 匯入前檢查（Q4 補充 P1／P2） 本 App 的備份通過；選錯檔、非 SQLite、user_version=0 都被擋下
+  Causing statement: SELECT name FROM sqlite_master WHERE type='table' AND name=?) sql 'SELECT name FROM sqlite_master WHERE type='table' AND name=?' args [CUSTOMERINFO] {details: {database: {path: /var/folders/p8/5bp49qgn7h53nz68gq2yl9mm0000gn/T/flutter_point_app_testyLGnON/note.db, id: 41, readOnly: true, singleInstance: false}}}
+00:00 +14: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +15: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +16: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:00 +17: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:00 +18: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:00 +19: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +20: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +21: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +22: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +23: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +24: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +25: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +26: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +27: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:01 +28: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:01 +29: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:01 +30: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:01 +31: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:01 +32: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +33: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +34: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +35: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +36: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:02 +37: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:02 +38: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:02 +39: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:02 +40: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:02 +41: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:02 +42: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 有查詢結果的卡片 會員紅利使用 直向＋字體 1.3 倍：5 張卡片不溢出（reviewer #464）
+00:02 +43: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B3：新增會員後切到歷程頁，看得到新增的歷程
+00:03 +44: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B3：新增會員後切到歷程頁，看得到新增的歷程
+00:03 +45: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: A7 橫向：經由主選單、鍵盤開啟時各頁按鈕都捲得到鍵盤上方
+00:03 +46: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: A7 直向：經由主選單、鍵盤開啟時各頁按鈕都捲得到鍵盤上方
+00:03 +47: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (tearDownAll)
+00:03 +47: All tests passed!
