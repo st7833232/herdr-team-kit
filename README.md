@@ -19,6 +19,8 @@
 
 前提：macOS，已安裝 [herdr](https://herdr.dev)、python3、node 22.6 以上、git、Claude Code（`claude`，已登入）；要用 codex-reviewer 的話再裝 Codex（`codex`，已登入）。以上就足以把團隊建起來。
 
+缺 git、python3、node（或 node 低於 22.6）、codex 時，`install.sh` 會先問你，同意就用 Homebrew 自動安裝（需要已安裝 [Homebrew](https://brew.sh)）；不同意就停下並說明缺什麼。codex 可以略過，只是 codex-reviewer 那一格會開不起來。herdr 與 Claude Code 需要登入，請依官方說明自行安裝。
+
 （選配）只有要讓成員在這台電腦實際編譯、測試或開模擬器時，才需要另外裝 Flutter、Android SDK、Xcode；不裝不影響團隊運作。
 
 ```sh

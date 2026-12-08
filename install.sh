@@ -10,11 +10,45 @@ BIN="$HOME/.local/bin"
 ok()   { printf '  ✓ %s\n' "$1"; }
 warn() { printf '  ⚠ %s\n' "$1"; }
 
+# 問一聲（y／Enter 同意）；沒有終端機可問（例如被其他程式呼叫）就當作不同意
+ask() {
+  { : </dev/tty; } 2>/dev/null || return 1
+  local a; printf '%s [Y/n] ' "$1" >/dev/tty; read -r a </dev/tty || return 1
+  case "$a" in ""|y|Y|yes|YES) return 0 ;; *) return 1 ;; esac
+}
+# 指令要「能執行」才算有：macOS 沒裝開發者工具時 /usr/bin/git、python3 只是會跳安裝視窗的空殼
+works() { "$1" --version >/dev/null 2>&1; }
+node_ok() { node -e 'const[a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=6)?0:1)' 2>/dev/null; }
+brew_or_die() { command -v brew >/dev/null || { echo "找不到 Homebrew，請先安裝 https://brew.sh 後再執行；或自行安裝 $1"; exit 1; }; }
+# need <指令> <brew 套件> [版本檢查函式]：缺少時問一聲，同意就用 brew 安裝
+need() {
+  local cmd=$1 pkg=$2 check=${3:-}
+  if works "$cmd" && { [ -z "$check" ] || $check; }; then return 0; fi
+  local why="找不到 $cmd"; works "$cmd" && why="$cmd 版本太舊（需要 node 22.6 以上，目前 $(node -v)）"
+  ask "${why}，要用 brew 安裝（brew install ${pkg}）嗎？" || { echo "${why}，請安裝後再執行"; exit 1; }
+  brew_or_die "$pkg"
+  if works "$cmd"; then brew upgrade "$pkg" || brew install "$pkg"; else brew install "$pkg"; fi
+  hash -r
+  works "$cmd" && { [ -z "$check" ] || $check; } || { echo "$pkg 安裝後仍無法使用，請手動確認（which ${cmd}）"; exit 1; }
+  ok "$cmd 已安裝（$("$cmd" --version 2>&1 | head -1)）"
+}
+
 echo "== 0 檢查必要工具"
-for c in herdr python3 node git; do
-  command -v "$c" >/dev/null || { echo "找不到 ${c}，請先安裝再執行（herdr：https://herdr.dev）"; exit 1; }
-done
-command -v claude >/dev/null || warn "找不到 claude（Claude Code），之後的 Claude 外掛與 hook 步驟會略過"
+command -v herdr >/dev/null || { echo "找不到 herdr，請先依 https://herdr.dev 安裝後再執行"; exit 1; }
+need git git
+need python3 python
+need node node node_ok
+command -v claude >/dev/null || warn "找不到 claude（Claude Code），之後的 Claude 外掛與 hook 步驟會略過；請依官方說明安裝並登入後重跑本腳本"
+if ! command -v codex >/dev/null; then
+  if ask "找不到 codex（codex-reviewer 成員要用；不裝也能建團隊，只是那一格開不起來），要用 brew 安裝嗎？"; then
+    brew_or_die codex
+    brew install --cask codex || brew install codex || warn "codex 安裝失敗，可稍後手動安裝"
+    hash -r
+    command -v codex >/dev/null && ok "codex 已安裝，請執行一次 codex 登入"
+  else
+    warn "略過 codex：codex-reviewer 成員會無法啟動，其他成員不受影響"
+  fi
+fi
 mkdir -p "$BIN"
 case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN 不在 PATH，請在 ~/.zshrc 加上：export PATH=\"\$HOME/.local/bin:\$PATH\"";; esac
 
