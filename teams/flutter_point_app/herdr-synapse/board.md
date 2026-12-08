@@ -1,8 +1,8 @@
 <!-- herdr-synapse:workdir v2 managed file; check project sync mode before editing -->
 # Team board: flutter_point_app
 
-1291 records, posts 1-1291.
-As of post 1291 at 2026-12-04T09:33:00.210Z.
+1300 records, posts 1-1300.
+As of post 1300 at 2026-12-08T06:43:46.707Z.
 
 ## Charter
 
@@ -5768,5 +5768,41 @@ nudged flutter_point_app-claude-manager for #1288
 [scheduled s1] 例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工
 
 ### #1291 · 2026-12-04T09:33:00.210Z · human → flutter_point_app-claude-manager · request
+
+[scheduled s1] 例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工
+
+### #1292 · 2026-12-04T09:43:00.047Z · human → flutter_point_app-claude-manager · request
+
+[scheduled s1] 例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工
+
+### #1293 · 2026-12-04T09:48:23.709Z · system → flutter_point_app-claude-manager · system nudged
+
+nudged flutter_point_app-claude-manager for #1292
+
+### #1294 · 2026-12-04T09:53:00.188Z · human → flutter_point_app-claude-manager · request
+
+[scheduled s1] 例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工
+
+### #1295 · 2026-12-04T09:58:07.779Z · system → flutter_point_app-claude-manager · system nudged
+
+nudged flutter_point_app-claude-manager for #1294
+
+### #1296 · 2026-12-08T06:43:46.413Z · system → all · system member_restarted
+
+flutter_point_app-claude-dev restarted (generation 4)
+
+### #1297 · 2026-12-08T06:43:46.419Z · system → all · system member_restarted
+
+flutter_point_app-codex-reviewer restarted (generation 4)
+
+### #1298 · 2026-12-08T06:43:46.422Z · system → all · system member_restarted
+
+flutter_point_app-claude-manager restarted (generation 3)
+
+### #1299 · 2026-12-08T06:43:46.426Z · system → all · system member_restarted
+
+flutter_point_app-reviewer restarted (generation 3)
+
+### #1300 · 2026-12-08T06:43:46.707Z · human → flutter_point_app-claude-manager · request
 
 [scheduled s1] 例行關心：讀看板、看 who 與 work list，問卡住的成員需要什麼協助，閒置成員派工
