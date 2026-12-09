@@ -44,3 +44,4 @@
 - W-31 計畫審查 REVISE（B1～B5 WSL2 卡點，P1 可先派），報告 artifacts/flutter_point_app-reviewer-W31-plan-review.md，已回報 #看板。
 - W-31 第 2 輪 PASS（P2 注意：bash 選檔順序、CR 自檢不可靠）。
 - W-32（herdr 鎖版 P1）驗收通過，報告 artifacts/flutter_point_app-reviewer-W32-review.md。
+- W-33（install-mods.ps1）靜態審查通過，報告 artifacts/flutter_point_app-reviewer-W33-review.md。

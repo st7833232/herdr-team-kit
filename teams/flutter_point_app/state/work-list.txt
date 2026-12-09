@@ -30,3 +30,4 @@ W-29   done              flutter_point_app-claude-dev 修 herdr-team-kit 低嚴�
 W-30   done              flutter_point_app-claude-dev 草擬 android/key.properties 移出版控方案（只寫文件）
 W-31   done              flutter_point_app-claude-dev herdr-team-kit 支援 Windows＋鎖定 herdr 版本：可行性調查與計畫（只寫文件）
 W-32   done              flutter_point_app-claude-dev herdr-team-kit P1：鎖定 herdr CLI 版本（mac/Linux）
+W-33   done              flutter_point_app-claude-dev herdr-team-kit：新增 Windows 原生 install-mods.ps1（只裝 Claude mod…

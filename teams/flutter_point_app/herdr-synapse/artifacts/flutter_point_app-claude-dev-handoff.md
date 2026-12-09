@@ -18,6 +18,7 @@
 - W-30：`docs/analysis/signing-secrets.md`（key.properties 移出版控方案，建議 A＋B、不做 C），未提交；證據在 `artifacts/W-30/`。
 - W-31：herdr-team-kit `docs/plans/windows-and-herdr-pin.md`（原生 Windows 不可行、建議 WSL2；herdr 用 herdr.lock 鎖版），未提交；證據在 `artifacts/W-31/`。
 - W-32：herdr-team-kit 鎖 herdr 版本（herdr.lock、install.sh ensure_herdr／--herdr-only、README），未提交；證據在 `artifacts/W-32/`。
+- W-33：herdr-team-kit `install-mods.ps1`（Windows 原生只裝 Claude mods）＋`.gitattributes`＋README；只做語法層級檢查；使用者決定不下載 pwsh、Windows 實裝由使用者自己驗（#1515），未提交；證據在 `artifacts/W-33/`。
 
 ## 已定決策
 - 層級二（6 碼查路名）：使用者決定不做（#789）。官方 API 沒有「郵遞區號→路名」。
