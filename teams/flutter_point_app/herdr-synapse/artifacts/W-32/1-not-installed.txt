@@ -1,0 +1,3 @@
+== 0 檢查必要工具
+  下載 herdr 0.9.5（herdr-macos-aarch64）
+  ✓ herdr 0.9.5 → <scratch>/h1/.local/bin/herdr（已核對 SHA-256）

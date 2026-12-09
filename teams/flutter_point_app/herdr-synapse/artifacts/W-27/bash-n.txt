@@ -1,0 +1,6 @@
+bash3.2 -n install.sh ok
+bash -n install.sh ok
+bash3.2 -n restore-team.sh ok
+bash -n restore-team.sh ok
+bash3.2 -n snapshot-team.sh ok
+bash -n snapshot-team.sh ok

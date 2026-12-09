@@ -1,0 +1,12 @@
+== 1 claude-mods（任務牆、交接按鈕等 Claude Code mods）
+== 2 herdr-synapse 團隊範本
+== 3 團隊 t1
+== 4 掃描機密（只警告，不中止）
+<scratch>/fakekit/teams/t1/herdr-synapse/artifacts/key.properties.txt
+<scratch>/fakekit/teams/t1/herdr-synapse/artifacts/gradle-ref.txt
+<scratch>/fakekit/teams/t1/herdr-synapse/artifacts/notes.md
+⚠ 上面的檔案疑似含機密，提交前請先確認
+<scratch>/fakekit/teams/t1/herdr-synapse/artifacts/release.keystore
+<scratch>/fakekit/teams/t1/herdr-synapse/artifacts/upload.jks
+⚠ 上面是簽章檔（.jks／.keystore），請移出後再提交
+完成。接著：cd <scratch>/fakekit && git add -A && git commit -m '更新 t1 快照' && git push

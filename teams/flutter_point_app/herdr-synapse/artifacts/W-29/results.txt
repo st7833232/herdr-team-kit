@@ -1,0 +1,8 @@
+L1 第 1 次安裝 exit=0
+L1 加入 .DS_Store、node_modules 後重跑 exit=0，claude-mods.bak-* 數量=0（預期 0）
+L1 對照組：改了一般檔後重跑 exit=0，claude-mods.bak-* 數量=1（預期 1）
+L3 專案有 AGENTS.md：exit=0，AGENTS.override.md 存在=no（預期 no），CLAUDE.local.md 存在=yes
+  ⚠ 略過 AGENTS.override.md：專案已有 AGENTS.md，放 override 會讓 codex 讀不到它；需要時手動參考 /Users/chengchenchih/GIT/herdr-team-kit/teams/flutter_point_app/AGENTS.override.md
+L3 對照組 專案沒有 AGENTS.md：AGENTS.override.md 存在=yes（快照有這個檔時預期 yes；快照內有此檔=yes）
+L4/L5 第 1 次 snapshot（沒有 TEAM_STATE）exit=0
+L5 對照組 建立 TEAM_STATE 後 exit=0，警告數=0（預期 0），board.jsonl 有備份=yes

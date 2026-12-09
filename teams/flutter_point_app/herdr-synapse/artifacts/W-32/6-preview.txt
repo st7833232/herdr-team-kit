@@ -1,0 +1,2 @@
+== 0 檢查必要工具
+  ✗ herdr.lock 的 version（preview-2026-12-05-47171967debc）不是 stable 版號 x.y.z

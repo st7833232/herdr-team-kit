@@ -1,0 +1,2 @@
+== 0 檢查必要工具
+  ✗ herdr 在 <scratch>/brewbin/herdr（版本 0.9.4），不是 kit 管理的 <scratch>/h5/.local/bin/herdr；請先移除它（例如 brew uninstall herdr）再重跑

@@ -1,0 +1,6 @@
+== 0 檢查必要工具
+目前 herdr 是 0.9.4 版，herdr.lock 鎖定 0.9.5，要換成 0.9.5 嗎？（舊檔會備份） [Y/n] y
+  下載 herdr 0.9.5（herdr-macos-aarch64）
+  ⚠ 舊的 herdr（0.9.4 版）已備份到 <scratch>/h3/.local/bin/herdr.bak-20261208154636
+  ✓ herdr 0.9.5 → <scratch>/h3/.local/bin/herdr（已核對 SHA-256）
+  ⚠ herdr 換版後，已開著的 herdr 要重開才會用新版；herdr 整合要重裝（完整執行 install.sh 會自動做，--herdr-only 時請手動：herdr integration install claude）

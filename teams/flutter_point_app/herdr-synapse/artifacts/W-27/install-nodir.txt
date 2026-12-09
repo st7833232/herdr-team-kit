@@ -1,0 +1,6 @@
+== 0 檢查必要工具
+  ⚠ /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-nodir/.local/bin 不在 PATH，herdr-team-up 會找不到。請手動執行：
+     echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
+     然後開新的終端機視窗再做下一步
+== 1 herdr-synapse 外掛
+  ✗ 找不到 herdr-synapse 外掛目錄（/private/tmp/claude-501/s/659462045233/scratchpad/w27/home-nodir/.config/herdr/plugins/github/herdr-synapse-*），外掛可能沒裝成功；請用 herdr plugin list 確認

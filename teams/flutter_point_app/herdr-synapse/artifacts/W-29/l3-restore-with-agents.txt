@@ -1,0 +1,15 @@
+== 1 專案規則檔（覆蓋 herdr-team-new 產生的空白骨架）
+  ✓ CLAUDE.local.md
+  ⚠ 略過 AGENTS.override.md：專案已有 AGENTS.md，放 override 會讓 codex 讀不到它；需要時手動參考 /Users/chengchenchih/GIT/herdr-team-kit/teams/flutter_point_app/AGENTS.override.md
+== 2 團隊文件與 artifacts
+  ✓ artifacts（交接檔、截圖、審查紀錄）
+  ✓ 舊看板、工單、規則紀錄 → <scratch>/proj-agents/.herdr-synapse/flutter_point_app/artifacts/_previous-machine/
+== 3 不讓私人檔進版控
+  ✓ <scratch>/proj-agents/.git/info/exclude
+
+完成。成員在還原前就已啟動，讀到的是空白的規則檔；請先在每個成員窗格開新對話
+（Claude 輸入 /clear，Codex 輸入 /new），讓它重讀 CLAUDE.local.md／AGENTS.override.md，再開場說：
+  讀 <scratch>/proj-agents/.herdr-synapse/flutter_point_app/artifacts/flutter_point_app-claude-dev-handoff.md 接手
+  讀 <scratch>/proj-agents/.herdr-synapse/flutter_point_app/artifacts/flutter_point_app-claude-manager-handoff.md 接手
+  讀 <scratch>/proj-agents/.herdr-synapse/flutter_point_app/artifacts/flutter_point_app-reviewer-handoff.md 接手
+（規則若要沿用舊電腦的版本，可參考 <scratch>/proj-agents/.herdr-synapse/flutter_point_app/artifacts/_previous-machine-knowledge.md，用 herdr-synapse knowledge 設定）

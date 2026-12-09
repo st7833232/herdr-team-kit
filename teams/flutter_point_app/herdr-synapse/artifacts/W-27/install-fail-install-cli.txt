@@ -1,0 +1,7 @@
+== 0 檢查必要工具
+  ⚠ /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-install-cli/.local/bin 不在 PATH，herdr-team-up 會找不到。請手動執行：
+     echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
+     然後開新的終端機視窗再做下一步
+== 1 herdr-synapse 外掛
+stub: install-cli error
+  ✗ herdr-synapse 指令安裝失敗，請手動：/private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-install-cli/.config/herdr/plugins/github/herdr-synapse-stub/bin/herdr-synapse install-cli --yes --dir /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-install-cli/.local/bin

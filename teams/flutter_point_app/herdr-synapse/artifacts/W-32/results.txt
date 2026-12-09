@@ -1,0 +1,13 @@
+1 未安裝：exit=0，安裝的 sha 符合 lock=yes，--version=herdr 0.9.5
+2 版本相符：exit=0，有下載=0（預期 0），訊息：✓ herdr 0.9.5（符合 herdr.lock）
+3 不符＋同意：exit/問=0 1，新檔 sha 符合 lock=yes，備份=舊檔=yes
+4 不符＋不同意：exit/問=1 1（預期 1 1），舊檔未動=yes，備份數=0
+4b 不符＋沒有終端機：exit=1（預期 1）
+5 herdr 在其他目錄（模擬 brew）：exit=1（預期 1），~/.local/bin 未建立 herdr=yes
+6-sha-mismatch：exit=1，herdr 未安裝=yes，下載=1，訊息：✗ herdr 檔案的 SHA-256 不符（預期 0000000000000000000000000000000000000000000000000000000000000000，實際 fb77c2232a05a8035421382c894392f4174e4e38a18e48af3dd0290157c3a7e2），已停止，沒有安裝
+6-v0.10.0：exit=1，herdr 未安裝=yes，下載=0，訊息：✗ herdr.lock 的版本 0.10.0 超出 herdr-synapse 支援的 0.8.2～0.9.x，請改回支援的版本
+6-v0.8.1：exit=1，herdr 未安裝=yes，下載=0，訊息：✗ herdr.lock 的版本 0.8.1 超出 herdr-synapse 支援的 0.8.2～0.9.x，請改回支援的版本
+6-preview：exit=1，herdr 未安裝=yes，下載=0，訊息：✗ herdr.lock 的 version（preview-2026-12-05-47171967debc）不是 stable 版號 x.y.z
+6-no-platform-sha：exit=1，herdr 未安裝=yes，下載=0，訊息：✗ herdr.lock 沒有 sha256-macos-aarch64
+7 完整安裝（替身 herdr 0.9.5 在 PATH）：exit=0，安裝完成=1，herdr 檢查=✓ herdr 0.9.5（符合 herdr.lock）
+7b 完整安裝＋hook 失敗（W-27 M1 回歸）：exit=1（預期 1），安裝完成=0

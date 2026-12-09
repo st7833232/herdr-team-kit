@@ -1,0 +1,11 @@
+== 0 檢查必要工具
+  ⚠ /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-hooks/.local/bin 不在 PATH，herdr-team-up 會找不到。請手動執行：
+     echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
+     然後開新的終端機視窗再做下一步
+== 1 herdr-synapse 外掛
+  ✓ herdr-synapse 指令 → /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-hooks/.local/bin
+== 2 herdr 與 Claude／Codex 的整合、團隊 hook
+stub integration claude
+  ✓ herdr integration（claude）
+stub: hooks error
+  ✗ herdr-synapse 的 Claude hook 安裝失敗，請手動：/private/tmp/claude-501/s/659462045233/scratchpad/w27/home-fail-hooks/.local/bin/herdr-synapse hooks install claude

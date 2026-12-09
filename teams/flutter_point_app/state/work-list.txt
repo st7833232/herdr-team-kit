@@ -22,3 +22,11 @@ W-21   done              flutter_point_app-claude-dev 郵遞區號層級一實�
 W-22   done              flutter_point_app-claude-dev W-21 小修：清除地址時一併清郵遞區號＋規格補註
 W-23   done              flutter_point_app-claude-dev 郵遞區號提示改『3 碼』＋計畫文件三處修正
 W-24   done              flutter_point_app-claude-dev 郵遞區號規格文件（計畫 S5，層級一）
+W-25   done              flutter_point_app-reviewer 唯讀審查 herdr-team-kit 三支腳本（第二台電腦還沒跑過）
+W-26   done              flutter_point_app-claude-dev flutter_point_app main 基線驗證（analyze＋test）
+W-27   done              flutter_point_app-claude-dev 修 herdr-team-kit 審查問題 H1、H2、M1、M2、M3、M5
+W-28   done              flutter_point_app-reviewer 預備 W-27 驗收清單
+W-29   done              flutter_point_app-claude-dev 修 herdr-team-kit 低嚴重度 L1、L3、L4、L5
+W-30   done              flutter_point_app-claude-dev 草擬 android/key.properties 移出版控方案（只寫文件）
+W-31   done              flutter_point_app-claude-dev herdr-team-kit 支援 Windows＋鎖定 herdr 版本：可行性調查與計畫（只寫文件）
+W-32   done              flutter_point_app-claude-dev herdr-team-kit P1：鎖定 herdr CLI 版本（mac/Linux）

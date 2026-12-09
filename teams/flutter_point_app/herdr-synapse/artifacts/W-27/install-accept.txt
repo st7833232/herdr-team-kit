@@ -1,0 +1,28 @@
+== 0 檢查必要工具
+/private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin 不在 PATH，要寫入 ~/.zprofile 嗎？（加一行：export PATH="$HOME/.local/bin:$PATH"） [Y/n] y
+  ✓ 已寫入 ~/.zprofile
+  ⚠ 已把 /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin 加進 ~/.zprofile，請開新的終端機視窗再做下一步
+== 1 herdr-synapse 外掛
+  ✓ herdr-synapse 指令 → /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin
+== 2 herdr 與 Claude／Codex 的整合、團隊 hook
+stub integration claude
+  ✓ herdr integration（claude）
+stub hooks claude
+  ✓ herdr-synapse hook（claude）
+stub integration codex
+  ✓ herdr integration（codex）
+== 3 claude-mods（任務牆、交接按鈕、用量列、提示高亮）
+  ✓ herdr-team-new / herdr-team-up / herdr-idle-watch → /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin
+  ✓ 任務牆自動啟動外掛（herdr 重開後自動打開任務牆）
+  ✓ Claude 外掛 task-wall
+  ✓ Claude 外掛 handoff
+  ✓ Claude 外掛 usage-band
+  ✓ Claude 外掛 prompt-highlight
+== 4 團隊範本
+  ✓ 範本 → /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.config/herdr/plugins/config/herdr-synapse/templates
+
+安裝完成。接著把專案 clone 下來，再依 README 的「還原團隊」步驟執行：
+  1) 在 herdr 以外的終端機：cd <專案> && herdr-team-up <團隊名>
+  2) 團隊建好後：/Users/chengchenchih/GIT/herdr-team-kit/restore-team.sh <團隊名> <專案路徑>
+
+  ⚠ 已把 /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin 加進 ~/.zprofile，請開新的終端機視窗再做下一步

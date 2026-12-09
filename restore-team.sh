@@ -5,6 +5,7 @@
 # 帶過去的：規則與成員文件、artifacts（交接檔、截圖、審查紀錄）、CLAUDE.local.md、AGENTS.override.md、
 #           舊看板與工單的完整紀錄（放在 artifacts/_previous-machine/，唯讀參考）。
 # 不會覆蓋新看板：新電腦的看板從新的開始，舊的對話紀錄另存參考。
+# 只需要跑一次；重跑時 artifacts 裡會被覆蓋的檔先備份成 *.bak-<時間>。
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")" && pwd)"
 team="${1:?用法：./restore-team.sh <團隊名> <專案路徑>}"
@@ -17,13 +18,26 @@ live="$project/.herdr-synapse/$team"
 echo "== 1 專案規則檔（覆蓋 herdr-team-new 產生的空白骨架）"
 for f in CLAUDE.local.md AGENTS.override.md; do
   if [ -f "$src/$f" ]; then
+    # 專案有 AGENTS.md 時 herdr-team-new 刻意不建 override（否則 codex 看不到 AGENTS.md），這裡照做
+    if [ "$f" = AGENTS.override.md ] && [ -f "$project/AGENTS.md" ]; then
+      echo "  ⚠ 略過 ${f}：專案已有 AGENTS.md，放 override 會讓 codex 讀不到它；需要時手動參考 ${src}/${f}"
+      continue
+    fi
     [ -f "$project/$f" ] && cp "$project/$f" "$project/$f.bak-$(date +%Y%m%d%H%M%S)"
     cp "$src/$f" "$project/$f" && echo "  ✓ $f"
   fi
 done
 
 echo "== 2 團隊文件與 artifacts"
-rsync -a "$src/herdr-synapse/artifacts/" "$live/artifacts/" && echo "  ✓ artifacts（交接檔、截圖、審查紀錄）"
+# 重跑時新電腦的交接檔可能比快照新：會被覆蓋的檔先改名成 *.bak-<時間>，不靜默蓋掉
+ts="$(date +%Y%m%d%H%M%S)"
+rsync -a --backup --suffix=".bak-${ts}" "$src/herdr-synapse/artifacts/" "$live/artifacts/"
+echo "  ✓ artifacts（交接檔、截圖、審查紀錄）"
+baks="$(find "$live/artifacts" -name "*.bak-${ts}" 2>/dev/null)"
+if [ -n "$baks" ]; then
+  echo "  ⚠ 新電腦上原有、和快照不同（大小或時間）的檔已備份（快照版本已覆蓋原檔名；新電腦的版本較新時請改回備份）："
+  printf '%s\n' "$baks" | sed 's/^/      /'
+fi
 for f in knowledge.md; do
   [ -f "$src/herdr-synapse/$f" ] && cp "$src/herdr-synapse/$f" "$live/artifacts/_previous-machine-$f"
 done
@@ -45,7 +59,8 @@ if [ -d "$project/.git" ]; then
 fi
 
 echo
-echo "完成。請在 herdr 裡讓各成員開場說："
+echo "完成。成員在還原前就已啟動，讀到的是空白的規則檔；請先在每個成員窗格開新對話"
+echo "（Claude 輸入 /clear，Codex 輸入 /new），讓它重讀 CLAUDE.local.md／AGENTS.override.md，再開場說："
 for h in "$live"/artifacts/*-handoff.md; do
   [ -f "$h" ] && echo "  讀 $h 接手"
 done

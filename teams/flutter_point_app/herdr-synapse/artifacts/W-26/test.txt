@@ -1,0 +1,229 @@
+00:00 +0: loading /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart
+00:00 +0: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: dark 主題文字對比 ≥ 4.5
+00:00 +1: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: dark 主題文字對比 ≥ 4.5
+00:00 +2: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: dark 主題文字對比 ≥ 4.5
+00:00 +3: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: dark 主題文字對比 ≥ 4.5
+00:00 +4: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: dark 主題文字對比 ≥ 4.5
+dark	primary	#B4C5FF	#002A78	7.72
+dark	primaryContainer	#2563EB	#EEEFFF	4.54
+dark	secondaryContainer	#33467E	#A4B6F5	4.57
+dark	tertiary	#FFB596	#581E00	7.69
+dark	error	#FFB4AB	#690005	7.72
+dark	surface	#11131B	#E1E2ED	14.39
+dark	surface/variant 文字	#11131B	#C3C6D7	10.93
+dark	surfaceContainerLow（卡片）	#191B23	#E1E2ED	13.34
+dark	surfaceContainerHighest（輸入框）	#32343D	#C3C6D7	7.31
+dark	surface 上的主色文字	#191B23	#B4C5FF	10.12
+dark	success	#4ADE80	#052E16	8.55
+dark	surface 上的成功色（歷程圖示）	#191B23	#4ADE80	9.86
+dark	warning（提案）	#FBBF24	#451A03	8.97
+00:00 +5: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +6: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +7: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +7: /Users/chengchenchih/GIT/flutter_point_app/test/theme_test.dart: light 主題文字對比 ≥ 4.5
+light	primary	#004AC6	#FFFFFF	7.51
+light	primaryContainer	#2563EB	#EEEFFF	4.54
+light	secondaryContainer	#ACBFFF	#394C84	4.59
+light	tertiary	#943700	#FFFFFF	7.48
+light	error	#BA1A1A	#FFFFFF	6.46
+light	surface	#FAF8FF	#191B23	16.31
+light	surface/variant 文字	#FAF8FF	#434655	8.88
+light	surfaceContainerLow（卡片）	#F3F3FE	#191B23	15.59
+light	surfaceContainerHighest（輸入框）	#E1E2ED	#434655	7.26
+light	surface 上的主色文字	#F3F3FE	#004AC6	6.82
+light	success	#15803D	#FFFFFF	5.02
+light	surface 上的成功色（歷程圖示）	#F3F3FE	#15803D	4.55
+light	warning（提案）	#B45309	#FFFFFF	5.02
+00:00 +8: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +9: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +10: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: (setUpAll)
+00:00 +10: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: CustomerDBHelper CRUD 新增、查詢、更新、刪除、刪除全部
+Customerdb version 1
+00:00 +11: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +12: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +12: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: HistoryDBHelper 寫入歷程用台灣時間，查詢依 SerialNumber 由新到舊、依 ID 查詢
+Historydb version 1
+00:00 +13: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +13: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 首次開啟：建立備份並減 8 小時（含跨日），無法解析的 TIME 不動
+Historydb version 1
+Historydb version 1
+歷程時間回溯修正：修正 2 筆，無法解析 2 筆（未修改）。
+00:00 +14: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +14: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 第二次開啟不重複修正，也不再建立備份
+Historydb version 1
+Historydb version 1
+歷程時間回溯修正：修正 1 筆，無法解析 0 筆（未修改）。
+Historydb version 1
+00:00 +15: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +15: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 匯入沒有標記表的舊備份後 reopen，會再修正一次
+Historydb version 1
+Historydb version 1
+Historydb version 1
+歷程時間回溯修正：修正 1 筆，無法解析 0 筆（未修改）。
+00:00 +16: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +16: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 備份失敗：不修正、維持 pending；之後新增的紀錄在再開啟修正時不會被減 8 小時
+Historydb version 1
+歷程時間回溯修正：備份失敗，這次不修正，下次開啟再試。FileSystemException: 模擬備份失敗, path = ''
+Historydb version 1
+Historydb version 1
+Historydb version 1
+歷程時間回溯修正：修正 1 筆，無法解析 0 筆（未修改）。
+00:00 +17: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +17: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 全新安裝：直接標記 done、CUTOFF=0，不建立備份、不修改新紀錄
+Historydb version 1
+Historydb version 1
+00:00 +18: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +18: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: Q2 舊歷程回溯修正（計畫 5.1） 舊 DB 但沒有任何紀錄：CUTOFF=0 直接標記 done，不建立備份
+Historydb version 1
+歷程時間回溯修正：修正 0 筆，無法解析 0 筆（未修改）。
+00:00 +19: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +19: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: 匯入前檢查（Q4 補充 P1／P2） 本 App 的備份通過；選錯檔、非 SQLite、user_version=0 都被擋下
+Customerdb version 1
+匯入檔檢查失敗：DatabaseException(ffi sqlite_error 26: SqliteException(26): while preparing statement, file is not a database, file is not a database (code 26)
+  Causing statement: SELECT name FROM sqlite_master WHERE type='table' AND name=?) sql 'SELECT name FROM sqlite_master WHERE type='table' AND name=?' args [CUSTOMERINFO] {details: {database: {path: /var/folders/p8/5bp49qgn7h53nz68gq2yl9mm0000gn/T/flutter_point_app_testruWSUD/note.db, id: 41, readOnly: true, singleInstance: false}}}
+00:00 +20: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +21: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +21: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: W-19 查詢參數化 姓名、地址含單引號可以新增也查得到，不丟例外
+Customerdb version 1
+00:00 +22: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +22: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: W-19 查詢參數化 % 和 _ 和 \ 只比對字面，不當萬用字元
+Customerdb version 1
+00:00 +23: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +23: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: W-19 查詢參數化 手機輸入 4 碼或完整 10 碼都查得到
+Customerdb version 1
+00:00 +24: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +24: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: W-19 查詢參數化 市話：區碼＋號碼、只填號碼、只填區碼、即時查詢單一段
+Customerdb version 1
+00:00 +25: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 新增會員頁 單區 3 碼帶入縣市區；已有門牌時只換前綴
+00:00 +26: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:00 +26: /Users/chengchenchih/GIT/flutter_point_app/test/data_db_test.dart: W-19 查詢參數化 ID 查詢與歷程依 ID 查詢用參數
+Customerdb version 1
+Historydb version 1
+00:01 +27: /Users/chengchenchih/GIT/flutter_point_app/test/layout_test.dart: 新增會員 橫向：不溢出、提示字不截斷
+00:01 +28: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +29: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +30: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +31: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +32: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +33: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +34: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +35: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +36: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +37: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:01 +38: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 預設停在「會員紅利使用」；選單名稱與順序不變
+00:02 +39: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +40: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +41: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +42: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +43: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +44: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +45: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +46: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +47: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +48: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +49: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +50: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +51: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +52: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +53: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +54: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +55: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +56: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +57: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B1：紅利頁 100 → 修改頁改成 60 → 切回加 10 點 → 應為 70（不會用過期的 100 寫回）
+00:02 +58: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:02 +59: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:03 +60: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:03 +61: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:03 +62: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: 查詢與輸入後切到別頁再切回，結果與輸入仍保留
+00:03 +63: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:03 +64: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:03 +65: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: B2：匯入成功（reset 通知）後，紅利頁、修改頁、歷程頁的舊結果都清空
+00:03 +66: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:03 +67: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:03 +68: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:03 +69: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:03 +70: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+
+Warning: A call to tap() with finder "Found 1 widget with text "深色": [
+  Text("深色", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(1208.0, 156.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#abf39 relayoutBoundary=up40
+The hit test result at that offset is: HitTestResult(RenderPointerListener#e27f9@Offset(104.0, 28.0), RenderSemanticsAnnotations#94803@Offset(104.0, 28.0), RenderMouseRegion#6c992@Offset(104.0, 28.0), RenderSemanticsAnnotations#8656b@Offset(104.0, 28.0), RenderSemanticsAnnotations#65af9@Offset(104.0, 28.0), RenderMergeSemantics#5910b@Offset(104.0, 28.0), RenderAnimatedOpacity#82968@Offset(104.0, 28.0), _RenderMenuItem#5ae20@Offset(104.0, 28.0), RenderListBody#b7de3@Offset(104.0, 140.0), RenderPadding#6b443@Offset(104.0, 148.0), _RenderSingleChildViewport#3281d@Offset(104.0, 148.0), RenderIgnorePointer#8d5a4@Offset(104.0, 148.0), RenderSemanticsAnnotations#0af40@Offset(104.0, 148.0), RenderPointerListener#86227@Offset(104.0, 148.0), RenderSemanticsGestureHandler#ead84@Offset(104.0, 148.0), RenderPointerListener#a5663@Offset(104.0, 148.0), _RenderScrollSemantics#e440c@Offset(104.0, 148.0), RenderClipRect#22fa7@Offset(104.0, 148.0), RenderSemanticsAnnotations#9e2aa@Offset(104.0, 148.0), RenderIntrinsicWidth#a819b@Offset(104.0, 148.0), RenderConstrainedBox#b308b@Offset(104.0, 148.0), RenderPositionedBox#1db2c@Offset(104.0, 148.0), _RenderInkFeatures#fc820@Offset(104.0, 148.0), RenderCustomPaint#67f28@Offset(104.0, 148.0), RenderPhysicalShape#fe9db@Offset(104.0, 148.0), RenderAnimatedOpacity#bdf8d@Offset(104.0, 148.0), RenderCustomSingleChildLayoutBox#97b9f@Offset(1208.0, 156.0), _RenderLayoutBuilder#71e14@Offset(1208.0, 156.0), RenderRepaintBoundary#0ee5d@Offset(1208.0, 156.0), RenderIgnorePointer#e9344@Offset(1208.0, 156.0), RenderRepaintBoundary#e7004@Offset(1208.0, 156.0), RenderSemanticsAnnotations#f649e@Offset(1208.0, 156.0), RenderOffstage#9c04e@Offset(1208.0, 156.0), RenderSemanticsAnnotations#d2b6e@Offset(1208.0, 156.0), _RenderTheater#bb4b4@Offset(1208.0, 156.0), RenderAbsorbPointer#af42c@Offset(1208.0, 156.0), RenderPointerListener#ca283@Offset(1208.0, 156.0), RenderSemanticsAnnotations#00da1@Offset(1208.0, 156.0), RenderCustomPaint#3554a@Offset(1208.0, 156.0), RenderSemanticsAnnotations#c5ce4@Offset(1208.0, 156.0), RenderSemanticsAnnotations#b6278@Offset(1208.0, 156.0), RenderSemanticsAnnotations#9e3b6@Offset(1208.0, 156.0), RenderTapRegionSurface#caa93@Offset(1208.0, 156.0), RenderSemanticsAnnotations#0ab0d@Offset(1208.0, 156.0), RenderSemanticsAnnotations#08df5@Offset(1208.0, 156.0), HitTestEntry<HitTestTarget>#e5be8(_ReusableRenderView#fe539), HitTestEntry<HitTestTarget>#9d6d0(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart:128:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+主題設定儲存失敗：FileSystemException: 測試不存檔, path = ''
+00:03 +71: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:03 +72: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +73: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +74: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +75: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +76: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +77: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+
+Warning: A call to tap() with finder "Found 1 widget with text "淺色": [
+  Text("淺色", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(1208.0, 100.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#f5f23 relayoutBoundary=up40
+The hit test result at that offset is: HitTestResult(RenderPointerListener#bbae3@Offset(104.0, 28.0), RenderSemanticsAnnotations#e744d@Offset(104.0, 28.0), RenderMouseRegion#4a57b@Offset(104.0, 28.0), RenderSemanticsAnnotations#6e586@Offset(104.0, 28.0), RenderSemanticsAnnotations#f5746@Offset(104.0, 28.0), RenderMergeSemantics#c393c@Offset(104.0, 28.0), RenderAnimatedOpacity#eaac8@Offset(104.0, 28.0), _RenderMenuItem#2a635@Offset(104.0, 28.0), RenderListBody#32208@Offset(104.0, 84.0), RenderPadding#c8eeb@Offset(104.0, 92.0), _RenderSingleChildViewport#7e28d@Offset(104.0, 92.0), RenderIgnorePointer#0b898@Offset(104.0, 92.0), RenderSemanticsAnnotations#8a66d@Offset(104.0, 92.0), RenderPointerListener#4fc4a@Offset(104.0, 92.0), RenderSemanticsGestureHandler#d78cf@Offset(104.0, 92.0), RenderPointerListener#91038@Offset(104.0, 92.0), _RenderScrollSemantics#93d9d@Offset(104.0, 92.0), RenderClipRect#eda53@Offset(104.0, 92.0), RenderSemanticsAnnotations#f46bc@Offset(104.0, 92.0), RenderIntrinsicWidth#132fa@Offset(104.0, 92.0), RenderConstrainedBox#52923@Offset(104.0, 92.0), RenderPositionedBox#7d035@Offset(104.0, 92.0), _RenderInkFeatures#7289f@Offset(104.0, 92.0), RenderCustomPaint#88185@Offset(104.0, 92.0), RenderPhysicalShape#27f70@Offset(104.0, 92.0), RenderAnimatedOpacity#d0484@Offset(104.0, 92.0), RenderCustomSingleChildLayoutBox#56c5d@Offset(1208.0, 100.0), _RenderLayoutBuilder#b6f5c@Offset(1208.0, 100.0), RenderRepaintBoundary#44f01@Offset(1208.0, 100.0), RenderIgnorePointer#9ee19@Offset(1208.0, 100.0), RenderRepaintBoundary#a6f87@Offset(1208.0, 100.0), RenderSemanticsAnnotations#b2bbb@Offset(1208.0, 100.0), RenderOffstage#b0a21@Offset(1208.0, 100.0), RenderSemanticsAnnotations#cc0d8@Offset(1208.0, 100.0), _RenderTheater#bb4b4@Offset(1208.0, 100.0), RenderAbsorbPointer#af42c@Offset(1208.0, 100.0), RenderPointerListener#ca283@Offset(1208.0, 100.0), RenderSemanticsAnnotations#00da1@Offset(1208.0, 100.0), RenderCustomPaint#3554a@Offset(1208.0, 100.0), RenderSemanticsAnnotations#c5ce4@Offset(1208.0, 100.0), RenderSemanticsAnnotations#b6278@Offset(1208.0, 100.0), RenderSemanticsAnnotations#9e3b6@Offset(1208.0, 100.0), RenderTapRegionSurface#caa93@Offset(1208.0, 100.0), RenderSemanticsAnnotations#0ab0d@Offset(1208.0, 100.0), RenderSemanticsAnnotations#08df5@Offset(1208.0, 100.0), HitTestEntry<HitTestTarget>#15666(_ReusableRenderView#fe539), HitTestEntry<HitTestTarget>#67d81(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart:128:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+主題設定儲存失敗：FileSystemException: 測試不存檔, path = ''
+00:04 +78: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +79: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +80: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+00:04 +81: /Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart: W-17：AppBar 右上角切換深淺色，整個 App 跟著換
+
+Warning: A call to tap() with finder "Found 1 widget with text "跟隨系統": [
+  Text("跟隨系統", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(1208.0, 44.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#ac64e relayoutBoundary=up40
+The hit test result at that offset is: HitTestResult(RenderPointerListener#bde17@Offset(104.0, 28.0), RenderSemanticsAnnotations#0b523@Offset(104.0, 28.0), RenderMouseRegion#65c82@Offset(104.0, 28.0), RenderSemanticsAnnotations#6db4c@Offset(104.0, 28.0), RenderSemanticsAnnotations#40a81@Offset(104.0, 28.0), RenderMergeSemantics#783a5@Offset(104.0, 28.0), RenderAnimatedOpacity#6d7dd@Offset(104.0, 28.0), _RenderMenuItem#4f879@Offset(104.0, 28.0), RenderListBody#8cb3f@Offset(104.0, 28.0), RenderPadding#d0a4c@Offset(104.0, 36.0), _RenderSingleChildViewport#f50e9@Offset(104.0, 36.0), RenderIgnorePointer#21241@Offset(104.0, 36.0), RenderSemanticsAnnotations#c3189@Offset(104.0, 36.0), RenderPointerListener#96629@Offset(104.0, 36.0), RenderSemanticsGestureHandler#824c0@Offset(104.0, 36.0), RenderPointerListener#81297@Offset(104.0, 36.0), _RenderScrollSemantics#44315@Offset(104.0, 36.0), RenderClipRect#965a8@Offset(104.0, 36.0), RenderSemanticsAnnotations#a1e12@Offset(104.0, 36.0), RenderIntrinsicWidth#b8c71@Offset(104.0, 36.0), RenderConstrainedBox#bea36@Offset(104.0, 36.0), RenderPositionedBox#bdb92@Offset(104.0, 36.0), _RenderInkFeatures#56791@Offset(104.0, 36.0), RenderCustomPaint#2a10c@Offset(104.0, 36.0), RenderPhysicalShape#fdd7b@Offset(104.0, 36.0), RenderAnimatedOpacity#c9ea6@Offset(104.0, 36.0), RenderCustomSingleChildLayoutBox#8af6c@Offset(1208.0, 44.0), _RenderLayoutBuilder#32072@Offset(1208.0, 44.0), RenderRepaintBoundary#6ee0b@Offset(1208.0, 44.0), RenderIgnorePointer#e75ef@Offset(1208.0, 44.0), RenderRepaintBoundary#41423@Offset(1208.0, 44.0), RenderSemanticsAnnotations#ebdcf@Offset(1208.0, 44.0), RenderOffstage#46885@Offset(1208.0, 44.0), RenderSemanticsAnnotations#05baa@Offset(1208.0, 44.0), _RenderTheater#bb4b4@Offset(1208.0, 44.0), RenderAbsorbPointer#af42c@Offset(1208.0, 44.0), RenderPointerListener#ca283@Offset(1208.0, 44.0), RenderSemanticsAnnotations#00da1@Offset(1208.0, 44.0), RenderCustomPaint#3554a@Offset(1208.0, 44.0), RenderSemanticsAnnotations#c5ce4@Offset(1208.0, 44.0), RenderSemanticsAnnotations#b6278@Offset(1208.0, 44.0), RenderSemanticsAnnotations#9e3b6@Offset(1208.0, 44.0), RenderTapRegionSurface#caa93@Offset(1208.0, 44.0), RenderSemanticsAnnotations#0ab0d@Offset(1208.0, 44.0), RenderSemanticsAnnotations#08df5@Offset(1208.0, 44.0), HitTestEntry<HitTestTarget>#f4757(_ReusableRenderView#fe539), HitTestEntry<HitTestTarget>#5a8a4(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///Users/chengchenchih/GIT/flutter_point_app/test/drawer_test.dart:136:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+主題設定儲存失敗：FileSystemException: 測試不存檔, path = ''
+00:05 +82: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: A7 直向：經由主選單、鍵盤開啟時各頁按鈕都捲得到鍵盤上方
+00:05 +83: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: A7 直向：經由主選單、鍵盤開啟時各頁按鈕都捲得到鍵盤上方
+00:05 +84: /Users/chengchenchih/GIT/flutter_point_app/test/sync_test.dart: A7 直向：經由主選單、鍵盤開啟時各頁按鈕都捲得到鍵盤上方
+00:05 +85: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 修改會員頁 清除資料欄位（vInitial）：郵遞區號與錯誤文字都清空
+00:05 +86: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 修改會員頁：換會員 換會員時郵遞區號先清空再反查；不觸發即時模糊查詢
+00:05 +87: /Users/chengchenchih/GIT/flutter_point_app/test/zipcode_test.dart: 資料庫設定頁有 OGDL 顯名聲明
+00:05 +88: All tests passed!

@@ -1,0 +1,12 @@
+== ok-decline exit=0 1x安裝完成 zprofile=no
+== fail-install-cli exit=1 0x安裝完成 zprofile=no
+== fail-hooks exit=1 0x安裝完成 zprofile=no
+== fail-integration exit=1 0x安裝完成 zprofile=no
+== fail-plugin-install exit=1 0x安裝完成 zprofile=no
+== nodir exit=1 0x安裝完成 zprofile=no
+== inpath exit=0 PATH 警告=0
+== accept（假終端機回答 y）exit=0，~/.zprofile 寫入 1 行
+== accept-rerun：偵測已有設定，不再詢問、不重複寫入（仍 1 行）
+== 新開 zsh login shell 讀 ~/.zprofile 後找得到：
+   /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin/herdr-synapse
+   /private/tmp/claude-501/s/659462045233/scratchpad/w27/home-accept/.local/bin/herdr-team-up

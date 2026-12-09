@@ -1,7 +1,7 @@
 # claude-dev 交接檔
 
-- 更新時間：2026-12-01 約 14:30（台灣時間）
-- 分支 `main`，HEAD `56ff3e7`，工作區乾淨，已推送 origin/main。
+- 更新時間：2026-12-08（台灣時間）
+- 分支 `main`，HEAD `56ff3e7`；工作區有未提交的 `docs/analysis/signing-secrets.md`（W-30）。
 - 目前沒有進行中的工單，待命中。
 
 ## 工單狀態（都已核准、提交）
@@ -11,6 +11,13 @@
 - W-20：郵遞區號計畫與資料來源查證，計畫在 `docs/plans/zipcode-address.md`。
 - W-21＋W-22：郵遞區號層級一（3 碼帶入縣市區），`f324e82`。
 - W-23：提示文字改成「3 碼」、計畫修正，`8df4d7f`。
+- W-24：郵遞區號規格文件，`56ff3e7`。
+- W-26：main 基線驗證（唯讀），0 error、88 測試通過，證據在 `artifacts/W-26/`。
+- W-27：herdr-team-kit 審查修正（H1、H2、M1、M2、M3、M5），只改 `~/GIT/herdr-team-kit` 工作區的 install.sh、restore-team.sh、README.md，未提交；證據在 `artifacts/W-27/`。
+- W-29：herdr-team-kit 低嚴重度 L1、L3、L4、L5，加改 snapshot-team.sh，保留 W-27，未提交；證據在 `artifacts/W-29/`。
+- W-30：`docs/analysis/signing-secrets.md`（key.properties 移出版控方案，建議 A＋B、不做 C），未提交；證據在 `artifacts/W-30/`。
+- W-31：herdr-team-kit `docs/plans/windows-and-herdr-pin.md`（原生 Windows 不可行、建議 WSL2；herdr 用 herdr.lock 鎖版），未提交；證據在 `artifacts/W-31/`。
+- W-32：herdr-team-kit 鎖 herdr 版本（herdr.lock、install.sh ensure_herdr／--herdr-only、README），未提交；證據在 `artifacts/W-32/`。
 
 ## 已定決策
 - 層級二（6 碼查路名）：使用者決定不做（#789）。官方 API 沒有「郵遞區號→路名」。

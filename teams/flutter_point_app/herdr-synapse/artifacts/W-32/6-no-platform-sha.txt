@@ -1,0 +1,2 @@
+== 0 檢查必要工具
+  ✗ herdr.lock 沒有 sha256-macos-aarch64

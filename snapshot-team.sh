@@ -31,12 +31,21 @@ if [ -d "$TEAM_STATE" ]; then
     [ -f "$TEAM_STATE/$f" ] && cp "$TEAM_STATE/$f" "$dst/state/$f"
   done
   [ -d "$TEAM_STATE/instructions" ] && rsync -a --delete "$TEAM_STATE/instructions/" "$dst/state/instructions/"
+else
+  echo "  ⚠ 找不到 ${TEAM_STATE}，state/ 沒有備份（herdr session 名稱可能和團隊名不同）"
 fi
 herdr-synapse work list --all --team "$team" > "$dst/state/work-list.txt" 2>/dev/null || true
 date '+%Y-%m-%d %H:%M' > "$dst/SNAPSHOT_AT"
 
 echo "== 4 掃描機密（只警告，不中止）"
-if grep -rIlE 'ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$KIT/claude-mods" "$KIT/teams" 2>/dev/null; then
+# 用 POSIX 字元類別，macOS 內建 grep 也能用；只列檔名，不印出值
+if grep -rIlE 'ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(store|key)Password[[:space:]]*=[[:space:]]*[^[:space:]]' "$KIT/claude-mods" "$KIT/teams" 2>/dev/null; then
   echo "⚠ 上面的檔案疑似含機密，提交前請先確認"
+fi
+# 簽章檔不該進這個庫
+keys="$(find "$KIT/claude-mods" "$KIT/teams" \( -name '*.jks' -o -name '*.keystore' \) 2>/dev/null)"
+if [ -n "$keys" ]; then
+  printf '%s\n' "$keys"
+  echo "⚠ 上面是簽章檔（.jks／.keystore），請移出後再提交"
 fi
 echo "完成。接著：cd $KIT && git add -A && git commit -m '更新 $team 快照' && git push"

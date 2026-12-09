@@ -8,7 +8,8 @@
 
 | 路徑 | 內容 |
 | --- | --- |
-| `install.sh` | 新電腦執行一次：裝 herdr-synapse 外掛、Claude／Codex 整合與 hook、claude-mods、任務牆、團隊範本 |
+| `herdr.lock` | 鎖定的 herdr 版本與各平台 SHA-256（見「herdr 版本」） |
+| `install.sh` | 新電腦執行一次：依 `herdr.lock` 安裝或檢查 herdr，裝 herdr-synapse 外掛、Claude／Codex 整合與 hook、claude-mods、任務牆、團隊範本 |
 | `restore-team.sh` | 新電腦建好團隊後執行：帶入舊電腦的交接檔、artifacts、專案規則檔與舊看板紀錄 |
 | `snapshot-team.sh` | 舊電腦執行：把最新的工具與團隊狀態複製進本庫（之後 commit、push） |
 | `claude-mods/` | 任務牆（task-wall）、交接按鈕（handoff）、用量列、提示高亮；含 `herdr-team-new`、`herdr-team-up`、`herdr-idle-watch` |
@@ -17,11 +18,15 @@
 
 ## 新電腦怎麼用
 
-前提：macOS，已安裝 [herdr](https://herdr.dev)、python3、node 22.6 以上、git、Claude Code（`claude`，已登入）；要用 codex-reviewer 的話再裝 Codex（`codex`，已登入）。以上就足以把團隊建起來。
+前提：macOS，已安裝 python3、node 22.6 以上、git、Claude Code（`claude`，已登入）；要用 codex-reviewer 的話再裝 Codex（`codex`，已登入）。以上就足以把團隊建起來。
 
-缺 git、python3、node（或 node 低於 22.6）、codex 時，`install.sh` 會先問你，同意就用 Homebrew 自動安裝（需要已安裝 [Homebrew](https://brew.sh)）；不同意就停下並說明缺什麼。codex 可以略過，只是 codex-reviewer 那一格會開不起來。herdr 與 Claude Code 需要登入，請依官方說明自行安裝。
+缺 git、python3、node（或 node 低於 22.6）、codex 時，`install.sh` 會先問你，同意就用 Homebrew 自動安裝（需要已安裝 [Homebrew](https://brew.sh)）；不同意就停下並說明缺什麼。codex 可以略過，只是 codex-reviewer 那一格會開不起來。herdr 不用自己裝：`install.sh` 會依 `herdr.lock` 從 GitHub 下載鎖定的版本（見「herdr 版本」）。Claude Code 需要登入，請依官方說明自行安裝。
 
 （選配）只有要讓成員在這台電腦實際編譯、測試或開模擬器時，才需要另外裝 Flutter、Android SDK、Xcode；不裝不影響團隊運作。
+
+全新的 Mac 先做這兩件事，否則第 1 步的 `git clone` 會失敗：
+- 裝開發者工具：`xcode-select --install`（裝 Homebrew 時也會順便裝）。沒裝的話，第一次執行 `git` 會跳出安裝視窗。
+- 登入 GitHub：這兩個庫都是私人庫，GitHub 不接受用密碼 clone。執行 `brew install gh && gh auth login`，問到「Authenticate Git with your GitHub credentials?」時選 Yes，之後 `git clone https://…` 就能用。
 
 ```sh
 # 1. 取得工具包並安裝（可重複執行）
@@ -34,13 +39,38 @@ git clone https://github.com/st7833232/flutter_point_app.git ~/GIT/flutter_point
 # 3. 建團隊：在「herdr 以外」的終端機執行，會開 herdr、建四個成員、例行排程、版面與任務牆
 cd ~/GIT/flutter_point_app && herdr-team-up flutter_point_app
 
-# 4. 團隊建好後（另一個終端機或 herdr 的 shell 窗格都可以），帶入舊電腦的資料
+# 4. 團隊建好後（另一個終端機或 herdr 的 shell 窗格都可以），帶入舊電腦的資料（只需要跑一次）
 ~/GIT/herdr-team-kit/restore-team.sh flutter_point_app ~/GIT/flutter_point_app
+
+# 5. 每個成員窗格開新對話（Claude 輸入 /clear，Codex 輸入 /new），再開場說「讀 <交接檔路徑> 接手」
 ```
 
-第 4 步結束會列出每位成員的交接檔，在各成員窗格開場說「讀 <交接檔路徑> 接手」即可接續。
+- `install.sh` 會檢查 `~/.local/bin` 在不在 PATH。不在時會問你要不要寫入 `~/.zprofile`；寫入或手動加好之後，**要開新的終端機視窗再做第 3 步**，否則會出現 `command not found: herdr-team-up`。
+- 第 5 步不能省：第 3 步建團隊時成員就已經啟動，讀到的是空白的規則檔；第 4 步才把舊電腦的 `CLAUDE.local.md`、`AGENTS.override.md` 放回去，正在跑的對話不會重讀。
+- 第 4 步結束會列出每位成員的交接檔路徑。
+- `restore-team.sh` 只需要跑一次。萬一重跑，artifacts 裡會被快照覆蓋的檔（例如新電腦上已更新的交接檔）會先備份成 `<檔名>.bak-<時間>`，腳本會列出來，要保留新電腦的版本就把備份改回原檔名。
 
 herdr 重開後版面跑掉：`herdr-team-new --layout flutter_point_app`（任務牆會由外掛自動打開）。
+
+## herdr 版本
+
+herdr 鎖定在 `herdr.lock` 的版本（目前 0.9.5）。原因是 herdr-synapse 只支援 herdr 0.8.2～0.9.x，herdr 自己升級可能讓團隊起不來。
+
+- `install.sh` 會檢查 `~/.local/bin/herdr`：
+  - 沒裝：從 GitHub release（`herdrdev/herdr`）下載這台電腦平台的檔案，核對 `herdr.lock` 裡的 SHA-256 後才安裝。不符就停下，不會安裝。
+  - 版本相同：略過。
+  - 版本不同：問你要不要換。同意就把舊檔備份成 `herdr.bak-<時間>` 再換；不同意就停下。
+  - herdr 裝在別的地方（例如用 Homebrew 裝的）：停下，請先移除它（`brew uninstall herdr`），避免同時有兩個版本。
+- `herdr.lock` 只接受正式版（x.y.z），版本超出 0.8.2～0.9.x 時 `install.sh` 會停下。
+- 只想檢查或修正 herdr 版本：`~/GIT/herdr-team-kit/install.sh --herdr-only`。
+- 換版後，已開著的 herdr 要重開才會用新版；完整執行 `install.sh` 會順便重裝 herdr 整合。
+- **不要執行 `herdr update`**：它只會更新到最新版，不看 `herdr.lock`。
+- 只管 herdr CLI，`~/.local/bin` 裡的 `herdr-app`、`herdr-core`（Herdr 桌面 App）不受影響。
+
+**升級流程**（手動）：
+1. 先在一台電腦測過新版 herdr 和 herdr-synapse、任務牆都正常。
+2. 改 `herdr.lock` 的 `version`，以及 4 個 `sha256-…`。值用 `gh api repos/herdrdev/herdr/releases/tags/v<版本> --jq '.assets[] | "\(.name) \(.digest | ltrimstr("sha256:"))"'` 取得。
+3. 提交、推送，各電腦拉下來後重跑 `install.sh`，回答同意換版。
 
 ## 舊電腦更新快照
 

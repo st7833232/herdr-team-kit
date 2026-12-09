@@ -1,0 +1,3 @@
+bash -n install.sh ok（/bin/bash 3.2.57 與 brew bash）
+bash -n restore-team.sh ok（/bin/bash 3.2.57 與 brew bash）
+bash -n snapshot-team.sh ok（/bin/bash 3.2.57 與 brew bash）

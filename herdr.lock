@@ -1,0 +1,9 @@
+# herdr CLI 鎖定版本（install.sh 讀這個檔）。
+# 只接受 stable 版（x.y.z，GitHub release 的 prerelease=false），而且要在 herdr-synapse 支援的 0.8.2～0.9.x 內。
+# 升級：先在一台電腦測過 herdr-synapse 與任務牆，再改 version 和下面 4 個 SHA-256，提交後各電腦重跑 install.sh。
+# SHA-256 取自 GitHub release 的 digest：gh api repos/herdrdev/herdr/releases/tags/v<版本> --jq '.assets[] | "\(.name) \(.digest | ltrimstr("sha256:"))"'
+version=0.9.5
+sha256-macos-aarch64=fb77c2232a05a8035421382c894392f4174e4e38a18e48af3dd0290157c3a7e2
+sha256-macos-x86_64=5fb0a908ec7f6745e3e245738b06bfad56c46391c391ab3c0955fbead01f1369
+sha256-linux-x86_64=14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+sha256-linux-aarch64=17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c

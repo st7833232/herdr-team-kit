@@ -1,0 +1,192 @@
+diff --git a/README.md b/README.md
+index f1c3067..dca2106 100644
+--- a/README.md
++++ b/README.md
+@@ -23,6 +23,10 @@
+ 
+ （選配）只有要讓成員在這台電腦實際編譯、測試或開模擬器時，才需要另外裝 Flutter、Android SDK、Xcode；不裝不影響團隊運作。
+ 
++全新的 Mac 先做這兩件事，否則第 1 步的 `git clone` 會失敗：
++- 裝開發者工具：`xcode-select --install`（裝 Homebrew 時也會順便裝）。沒裝的話，第一次執行 `git` 會跳出安裝視窗。
++- 登入 GitHub：這兩個庫都是私人庫，GitHub 不接受用密碼 clone。執行 `brew install gh && gh auth login`，問到「Authenticate Git with your GitHub credentials?」時選 Yes，之後 `git clone https://…` 就能用。
++
+ ```sh
+ # 1. 取得工具包並安裝（可重複執行）
+ git clone https://github.com/st7833232/herdr-team-kit.git ~/GIT/herdr-team-kit
+@@ -34,11 +38,16 @@ git clone https://github.com/st7833232/flutter_point_app.git ~/GIT/flutter_point
+ # 3. 建團隊：在「herdr 以外」的終端機執行，會開 herdr、建四個成員、例行排程、版面與任務牆
+ cd ~/GIT/flutter_point_app && herdr-team-up flutter_point_app
+ 
+-# 4. 團隊建好後（另一個終端機或 herdr 的 shell 窗格都可以），帶入舊電腦的資料
++# 4. 團隊建好後（另一個終端機或 herdr 的 shell 窗格都可以），帶入舊電腦的資料（只需要跑一次）
+ ~/GIT/herdr-team-kit/restore-team.sh flutter_point_app ~/GIT/flutter_point_app
++
++# 5. 每個成員窗格開新對話（Claude 輸入 /clear，Codex 輸入 /new），再開場說「讀 <交接檔路徑> 接手」
+ ```
+ 
+-第 4 步結束會列出每位成員的交接檔，在各成員窗格開場說「讀 <交接檔路徑> 接手」即可接續。
++- `install.sh` 會檢查 `~/.local/bin` 在不在 PATH。不在時會問你要不要寫入 `~/.zprofile`；寫入或手動加好之後，**要開新的終端機視窗再做第 3 步**，否則會出現 `command not found: herdr-team-up`。
++- 第 5 步不能省：第 3 步建團隊時成員就已經啟動，讀到的是空白的規則檔；第 4 步才把舊電腦的 `CLAUDE.local.md`、`AGENTS.override.md` 放回去，正在跑的對話不會重讀。
++- 第 4 步結束會列出每位成員的交接檔路徑。
++- `restore-team.sh` 只需要跑一次。萬一重跑，artifacts 裡會被快照覆蓋的檔（例如新電腦上已更新的交接檔）會先備份成 `<檔名>.bak-<時間>`，腳本會列出來，要保留新電腦的版本就把備份改回原檔名。
+ 
+ herdr 重開後版面跑掉：`herdr-team-new --layout flutter_point_app`（任務牆會由外掛自動打開）。
+ 
+diff --git a/install.sh b/install.sh
+index 32423f8..e9755e7 100755
+--- a/install.sh
++++ b/install.sh
+@@ -9,6 +9,8 @@ SYNAPSE_REF="395b44c21a47a67a2303da3ae6b461ce7ffcb8f6"   # 原電腦使用的版
+ BIN="$HOME/.local/bin"
+ ok()   { printf '  ✓ %s\n' "$1"; }
+ warn() { printf '  ⚠ %s\n' "$1"; }
++# 必要步驟失敗：說明後以非 0 結束，不會印「安裝完成」
++die()  { printf '  ✗ %s\n' "$1" >&2; exit 1; }
+ 
+ # 問一聲（y／Enter 同意）；沒有終端機可問（例如被其他程式呼叫）就當作不同意
+ ask() {
+@@ -50,29 +52,54 @@ if ! command -v codex >/dev/null; then
+   fi
+ fi
+ mkdir -p "$BIN"
+-case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN 不在 PATH，請在 ~/.zshrc 加上：export PATH=\"\$HOME/.local/bin:\$PATH\"";; esac
++# herdr-team-up、herdr-team-new、herdr-synapse 都裝在 $BIN；全新 Mac 的 zsh 預設不含這個資料夾
++PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
++PATH_NOTE=""
++case ":$PATH:" in
++  *":$BIN:"*) ;;
++  *)
++    if grep -qsF "$PATH_LINE" "$HOME/.zprofile"; then
++      PATH_NOTE="~/.zprofile 已有 PATH 設定，請開新的終端機視窗再做下一步"
++    elif ask "${BIN} 不在 PATH，要寫入 ~/.zprofile 嗎？（加一行：${PATH_LINE}）"; then
++      printf '\n# herdr-team-kit：herdr-team-up 等指令\n%s\n' "$PATH_LINE" >> "$HOME/.zprofile"
++      ok "已寫入 ~/.zprofile"
++      PATH_NOTE="已把 ${BIN} 加進 ~/.zprofile，請開新的終端機視窗再做下一步"
++    else
++      PATH_NOTE="${BIN} 不在 PATH，herdr-team-up 會找不到。請手動執行：
++     echo '${PATH_LINE}' >> ~/.zprofile
++     然後開新的終端機視窗再做下一步"
++    fi
++    warn "$PATH_NOTE"
++    export PATH="$BIN:$PATH" ;;
++esac
+ 
+ echo "== 1 herdr-synapse 外掛"
+ if herdr plugin list 2>/dev/null | grep -q '^- herdr-synapse '; then
+   ok "已安裝，略過"
+ else
+-  herdr plugin install "$SYNAPSE_REPO" --ref "$SYNAPSE_REF" -y
++  herdr plugin install "$SYNAPSE_REPO" --ref "$SYNAPSE_REF" -y || die "herdr-synapse 外掛安裝失敗，請手動：herdr plugin install $SYNAPSE_REPO --ref $SYNAPSE_REF -y"
+ fi
+-PLUG="$(ls -d "$HOME"/.config/herdr/plugins/github/herdr-synapse-* 2>/dev/null | head -1)"
+-[ -n "$PLUG" ] || { echo "找不到 herdr-synapse 外掛目錄，安裝可能失敗"; exit 1; }
+-"$PLUG/bin/herdr-synapse" install-cli --yes --dir "$BIN" >/dev/null && ok "herdr-synapse 指令 → $BIN"
++# 找不到時 ls 會失敗；加 || true 才不會在 set -e 下沒說明就結束
++PLUG="$(ls -d "$HOME"/.config/herdr/plugins/github/herdr-synapse-* 2>/dev/null | head -1)" || true
++[ -n "$PLUG" ] || die "找不到 herdr-synapse 外掛目錄（$HOME/.config/herdr/plugins/github/herdr-synapse-*），外掛可能沒裝成功；請用 herdr plugin list 確認"
++"$PLUG/bin/herdr-synapse" install-cli --yes --dir "$BIN" >/dev/null || die "herdr-synapse 指令安裝失敗，請手動：$PLUG/bin/herdr-synapse install-cli --yes --dir $BIN"
++ok "herdr-synapse 指令 → $BIN"
+ 
+ echo "== 2 herdr 與 Claude／Codex 的整合、團隊 hook"
+ if command -v claude >/dev/null; then
+-  herdr integration install claude && ok "herdr integration（claude）"
+-  "$BIN/herdr-synapse" hooks install claude && ok "herdr-synapse hook（claude）"
++  # 這兩步失敗時成員收不到看板通知，必須停下
++  herdr integration install claude || die "herdr 的 Claude 整合安裝失敗，請手動：herdr integration install claude"
++  ok "herdr integration（claude）"
++  "$BIN/herdr-synapse" hooks install claude || die "herdr-synapse 的 Claude hook 安裝失敗，請手動：$BIN/herdr-synapse hooks install claude"
++  ok "herdr-synapse hook（claude）"
+ fi
+ if command -v codex >/dev/null; then
+   herdr integration install codex && ok "herdr integration（codex）" || warn "codex 整合安裝失敗，可稍後手動：herdr integration install codex"
+ fi
+ 
+ echo "== 3 claude-mods（任務牆、交接按鈕、用量列、提示高亮）"
+-if [ -d "$HOME/claude-mods" ] && ! diff -rq "$KIT/claude-mods" "$HOME/claude-mods" >/dev/null 2>&1; then
++if [ -d "$HOME/claude-mods" ] && ! diff -rq -x .DS_Store -x node_modules "$KIT/claude-mods" "$HOME/claude-mods" >/dev/null 2>&1; then
++  # 排除項和 snapshot-team.sh 一致；否則用 Finder 打開過就每次都判定不同、多一份備份
+   bak="$HOME/claude-mods.bak-$(date +%Y%m%d%H%M%S)"
+   mv "$HOME/claude-mods" "$bak" && warn "既有 ~/claude-mods 已備份到 $bak"
+ fi
+@@ -100,3 +127,4 @@ echo
+ echo "安裝完成。接著把專案 clone 下來，再依 README 的「還原團隊」步驟執行："
+ echo "  1) 在 herdr 以外的終端機：cd <專案> && herdr-team-up <團隊名>"
+ echo "  2) 團隊建好後：$KIT/restore-team.sh <團隊名> <專案路徑>"
++[ -z "$PATH_NOTE" ] || { echo; warn "$PATH_NOTE"; }
+diff --git a/restore-team.sh b/restore-team.sh
+index 3f9af7d..1408b0b 100755
+--- a/restore-team.sh
++++ b/restore-team.sh
+@@ -5,6 +5,7 @@
+ # 帶過去的：規則與成員文件、artifacts（交接檔、截圖、審查紀錄）、CLAUDE.local.md、AGENTS.override.md、
+ #           舊看板與工單的完整紀錄（放在 artifacts/_previous-machine/，唯讀參考）。
+ # 不會覆蓋新看板：新電腦的看板從新的開始，舊的對話紀錄另存參考。
++# 只需要跑一次；重跑時 artifacts 裡會被覆蓋的檔先備份成 *.bak-<時間>。
+ set -euo pipefail
+ KIT="$(cd "$(dirname "$0")" && pwd)"
+ team="${1:?用法：./restore-team.sh <團隊名> <專案路徑>}"
+@@ -17,13 +18,26 @@ live="$project/.herdr-synapse/$team"
+ echo "== 1 專案規則檔（覆蓋 herdr-team-new 產生的空白骨架）"
+ for f in CLAUDE.local.md AGENTS.override.md; do
+   if [ -f "$src/$f" ]; then
++    # 專案有 AGENTS.md 時 herdr-team-new 刻意不建 override（否則 codex 看不到 AGENTS.md），這裡照做
++    if [ "$f" = AGENTS.override.md ] && [ -f "$project/AGENTS.md" ]; then
++      echo "  ⚠ 略過 ${f}：專案已有 AGENTS.md，放 override 會讓 codex 讀不到它；需要時手動參考 ${src}/${f}"
++      continue
++    fi
+     [ -f "$project/$f" ] && cp "$project/$f" "$project/$f.bak-$(date +%Y%m%d%H%M%S)"
+     cp "$src/$f" "$project/$f" && echo "  ✓ $f"
+   fi
+ done
+ 
+ echo "== 2 團隊文件與 artifacts"
+-rsync -a "$src/herdr-synapse/artifacts/" "$live/artifacts/" && echo "  ✓ artifacts（交接檔、截圖、審查紀錄）"
++# 重跑時新電腦的交接檔可能比快照新：會被覆蓋的檔先改名成 *.bak-<時間>，不靜默蓋掉
++ts="$(date +%Y%m%d%H%M%S)"
++rsync -a --backup --suffix=".bak-${ts}" "$src/herdr-synapse/artifacts/" "$live/artifacts/"
++echo "  ✓ artifacts（交接檔、截圖、審查紀錄）"
++baks="$(find "$live/artifacts" -name "*.bak-${ts}" 2>/dev/null)"
++if [ -n "$baks" ]; then
++  echo "  ⚠ 新電腦上原有、和快照不同（大小或時間）的檔已備份（快照版本已覆蓋原檔名；新電腦的版本較新時請改回備份）："
++  printf '%s\n' "$baks" | sed 's/^/      /'
++fi
+ for f in knowledge.md; do
+   [ -f "$src/herdr-synapse/$f" ] && cp "$src/herdr-synapse/$f" "$live/artifacts/_previous-machine-$f"
+ done
+@@ -45,7 +59,8 @@ if [ -d "$project/.git" ]; then
+ fi
+ 
+ echo
+-echo "完成。請在 herdr 裡讓各成員開場說："
++echo "完成。成員在還原前就已啟動，讀到的是空白的規則檔；請先在每個成員窗格開新對話"
++echo "（Claude 輸入 /clear，Codex 輸入 /new），讓它重讀 CLAUDE.local.md／AGENTS.override.md，再開場說："
+ for h in "$live"/artifacts/*-handoff.md; do
+   [ -f "$h" ] && echo "  讀 $h 接手"
+ done
+diff --git a/snapshot-team.sh b/snapshot-team.sh
+index 086406c..7249787 100755
+--- a/snapshot-team.sh
++++ b/snapshot-team.sh
+@@ -31,12 +31,21 @@ if [ -d "$TEAM_STATE" ]; then
+     [ -f "$TEAM_STATE/$f" ] && cp "$TEAM_STATE/$f" "$dst/state/$f"
+   done
+   [ -d "$TEAM_STATE/instructions" ] && rsync -a --delete "$TEAM_STATE/instructions/" "$dst/state/instructions/"
++else
++  echo "  ⚠ 找不到 ${TEAM_STATE}，state/ 沒有備份（herdr session 名稱可能和團隊名不同）"
+ fi
+ herdr-synapse work list --all --team "$team" > "$dst/state/work-list.txt" 2>/dev/null || true
+ date '+%Y-%m-%d %H:%M' > "$dst/SNAPSHOT_AT"
+ 
+ echo "== 4 掃描機密（只警告，不中止）"
+-if grep -rIlE 'ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$KIT/claude-mods" "$KIT/teams" 2>/dev/null; then
++# 用 POSIX 字元類別，macOS 內建 grep 也能用；只列檔名，不印出值
++if grep -rIlE 'ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(store|key)Password[[:space:]]*=[[:space:]]*[^[:space:]]' "$KIT/claude-mods" "$KIT/teams" 2>/dev/null; then
+   echo "⚠ 上面的檔案疑似含機密，提交前請先確認"
+ fi
++# 簽章檔不該進這個庫
++keys="$(find "$KIT/claude-mods" "$KIT/teams" \( -name '*.jks' -o -name '*.keystore' \) 2>/dev/null)"
++if [ -n "$keys" ]; then
++  printf '%s\n' "$keys"
++  echo "⚠ 上面是簽章檔（.jks／.keystore），請移出後再提交"
++fi
+ echo "完成。接著：cd $KIT && git add -A && git commit -m '更新 $team 快照' && git push"

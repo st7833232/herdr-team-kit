@@ -36,3 +36,11 @@
 - W-24（S5 規格 docs/specs/zipcode-field.md）已派給 claude-dev，等送審。驗收重點：和 lib/ZipcodeField.dart 行為一致（T1/T2/T4、_bPendingPick、R1、台→臺、maxLength 6 只用前 3 碼、貼上 6 碼不帶入）、只改 docs/、LF、不提交。
 - W-24 已核准（docs 3 檔，行號與行為全對；nit：T1 可補 :116）。待 Manager 問使用者提交。
 - W-24 已提交 56ff3e7（docs 3 檔，核對無誤，與 origin/main 同步）。目前沒有待審工單，待命中。
+- W-25（herdr-team-kit 唯讀審查）完成，報告 artifacts/W-review-team-kit.md：高 2、中 5、低 5，已 work done 並回報 Manager。
+- W-28：W-27 驗收清單在 artifacts/W-28-checklist.md（腳手架已試跑可用）。W-27 結算後照清單驗收，再 work done W-28。
+- W-28 完成：W-27＋W-29 驗收全過（小問題：.bak 後綴只到秒），結果在 W-28-checklist.md 末節；W-27/29 work review 回 author_mismatch，已請 Manager 處理。
+- W-30（signing-secrets.md）審查通過，nit：8→9 個 commit；已回報 Manager（work review author_mismatch）。
+- W-31（kit Windows＋鎖 herdr 版本計畫，~/GIT/herdr-team-kit/docs/plans/windows-and-herdr-pin.md）claude-dev 撰寫中，完成後審：可執行性＋證據屬實（抽查官方連結、release 資產、檔名:行號）。
+- W-31 計畫審查 REVISE（B1～B5 WSL2 卡點，P1 可先派），報告 artifacts/flutter_point_app-reviewer-W31-plan-review.md，已回報 #看板。
+- W-31 第 2 輪 PASS（P2 注意：bash 選檔順序、CR 自檢不可靠）。
+- W-32（herdr 鎖版 P1）驗收通過，報告 artifacts/flutter_point_app-reviewer-W32-review.md。
